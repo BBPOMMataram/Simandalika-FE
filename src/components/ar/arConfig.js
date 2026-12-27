@@ -13,7 +13,7 @@
  * - model.src boleh kosong / file belum ada: arEngine.js otomatis memakai model placeholder.
  * - Teks bertanda [CEK AHLI] masih draft dan perlu diperiksa oleh analis/ahli lab.
  */
-const ASET_VERSI = "2026-12-22";
+const ASET_VERSI = "2026-12-27";
 const GAMBAR = "/assets/images/ar";
 const MODEL = "/models/ar";
 
@@ -21,10 +21,13 @@ const arConfig = {
   app: {
     judul: "InsideLab",
     subjudul: "BBPOM di MATARAM",
-    // targets.mind berisi 3 gambar (urutan = targetIndex):
+    // targets.mind berisi 6 gambar (urutan = targetIndex):
     //   0 = mkr_002_uhplc-postcard.png (postcard UHPLC desain Nurul, versi contoh)
     //   1 = mkr_003_gcms-postcard.png  (postcard GC-MS FINAL desain Nurul, 21 Des 2026)
     //   2 = mkr_004_icpms-postcard.png (postcard ICP-MS desain Nurul, 22 Des 2026)
+    //   3 = mkr_005_aas-postcard.png   (postcard AAS desain Nurul, 27 Des 2026, SEMENTARA sampai versi cetak final)
+    //   4 = mkr_006_tlc-postcard.png   (postcard TLC, idem)
+    //   5 = mkr_007_lcmsms-postcard.png (postcard LC-MS/MS, idem)
     // Kalau desain postcard yang dicetak berubah, compile ulang targets.mind dari file finalnya.
     targetSrc: `${MODEL}/targets.mind?v=${ASET_VERSI}`,
     maxTrack: 1,
@@ -362,6 +365,306 @@ const arConfig = {
           isi: "Pompa turbo menjaga ruang spektrometer massa hampa udara, supaya ion bisa bergerak tanpa menabrak molekul udara." },
         { part: "DATA_Spectrum", nama: "Grafik hasil", langkah: "data",
           isi: "Contoh hasil untuk arsen (As), kadmium (Cd), merkuri (Hg), dan timbal (Pb). Tinggi batang hanya ilustrasi, bukan data asli." },
+      ],
+
+      fitur: { bongkar: false },
+    },
+
+    {
+      id: "004",
+      targetIndex: 3,
+      nama: "AAS",
+      namaPanjang: "Atomic Absorption Spectrometry",
+      kategori: "Instrumen analisis kimia",
+      lokasi: "Laboratorium [CEK AHLI: nama ruang]",
+      // Ilustrasi buatan sendiri (postcard-ar/design/source/aas_tlc_lcmsms_alur_gen.py), jadi tidak perlu `sumberGambar`.
+      // Nomor di gambar = urutan `diagram.langkah` di bawah. Kalau langkah berubah, gambarnya ikut diubah.
+      gambar: `${GAMBAR}/img_037_aas-alur.webp`,
+      // Sumber isi (rincian per kalimat: postcard-ar/docs/info_aas_tlc_lcmsms.md):
+      // - Univ. Toronto, Flame AAS; LibreTexts, Analytical Chemistry 2.1 bab 10.4; Whitman College, FAAS bab 3
+      // - PPPOMN BPOM, artikel edukasi laboratorium pangan 6; Laporan Tahunan BBPOM di Mataram 2019
+      ringkas:
+        "AAS (Spektrometri Serapan Atom) adalah alat untuk mengukur kadar unsur logam dalam sampel. Sampel dipanaskan sampai terurai jadi atom bebas, lalu dilihat seberapa banyak atom itu menyerap cahaya dari lampu khusus.",
+      fungsi:
+        "Mengukur logam seperti timbal, kadmium, atau tembaga pada pangan. Di BBPOM di Mataram, AAS tercatat dipakai untuk menguji kosmetik, obat tradisional, dan suplemen kesehatan (Laporan Tahunan 2019).",
+
+      model: {
+        src: `${MODEL}/mdl_004_aas.glb?v=${ASET_VERSI}`,
+        // Lebar postcard = 1 unit. Pengguna juga bisa cubit 2 jari untuk zoom.
+        scale: 0.72,
+        position: "0 -0.38 0.1",
+        rotation: "0 0 0",
+        // Klip animasi dari Blender (mdl_004_aas.py). Diputar otomatis saat postcard terdeteksi.
+        animasi: { klip: "AAS_Animasi", autoplay: true, kecepatan: 1 },
+      },
+
+      info: [
+        {
+          judul: "Cara kerja singkat",
+          isi: "Bayangkan atom logam seperti kacamata hitam yang hanya menahan satu warna cahaya. Lampu khusus memancarkan warna itu melewati nyala api berisi atom sampel. Makin banyak cahaya yang hilang, makin banyak logamnya.",
+        },
+        {
+          judul: "Kenapa lampunya khusus?",
+          isi: "Tiap unsur hanya menyerap cahaya dengan panjang gelombang tertentu. Karena itu katoda lampunya dibuat dari unsur yang mau diukur, misalnya lampu timbal untuk mengukur timbal.",
+        },
+        {
+          judul: "Ada versi tanpa api",
+          isi: "Model 3D ini menunjukkan versi nyala api. Ada juga versi tungku grafit: sampel dipanaskan listrik di tabung kecil, sehingga lebih peka untuk kadar yang sangat rendah. [CEK AHLI: versi yang dipakai di BBPOM di Mataram]",
+        },
+      ],
+
+      // `part` = nama/awalan objek di model Blender (anak langsung "AAS"). Saat langkah dipilih, bagian itu disorot.
+      diagram: {
+        judul: "Alur proses di dalam AAS",
+        langkah: [
+          { id: "sampel", label: "Autosampler", part: "AS_Autosampler", tahap: "Persiapan",
+            isi: "Piringan berputar membawa botol sampel ke bawah jarum, lalu jarum mengambil sampel yang sudah jadi larutan. [CEK AHLI]" },
+          { id: "nebulizer", label: "Nebulizer", part: "AA_Nebulizer", tahap: "Sampel masuk",
+            isi: "Aliran gas menyedot larutan sampel dan mengubahnya jadi kabut halus (aerosol)." },
+          { id: "kabut", label: "Ruang kabut", part: "AA_SprayChamber", tahap: "Sampel masuk",
+            isi: "Tetesan besar tertahan dan dibuang lewat saluran pembuangan. Sampai 95% sampel tidak ikut ke nyala api, hanya kabut paling halus yang lanjut." },
+          { id: "nyala", label: "Pembakar & nyala api", part: "AA_Burner", tahap: "Atomisasi",
+            isi: "Kabut masuk ke nyala api udara-asetilena bersuhu sekitar 2.100–2.400 °C. Pelarutnya menguap, lalu senyawanya terurai jadi atom bebas." },
+          { id: "lampu", label: "Lampu katoda berongga", part: "AA_Lamp", tahap: "Penyerapan cahaya",
+            isi: "Lampu memancarkan cahaya khas unsur yang diukur, menembus nyala api. Atom unsur itu menyerap sebagian cahayanya." },
+          { id: "monokromator", label: "Monokromator", part: "AA_Monochromator", tahap: "Pembacaan",
+            isi: "Cahaya dipisahkan menurut panjang gelombangnya, lalu hanya yang dibutuhkan yang diteruskan. Cahaya lain yang mengganggu ditahan." },
+          { id: "detektor", label: "Detektor", part: "AA_Detector", tahap: "Pembacaan",
+            isi: "Sisa cahaya diubah jadi sinyal listrik dan diperkuat. Makin redup cahayanya, makin banyak yang diserap atom." },
+          { id: "data", label: "Hasil", part: "DATA_Calibration", tahap: "Data",
+            isi: "Serapan sampel dicocokkan ke kurva kalibrasi, yaitu grafik dari larutan standar yang kadarnya sudah diketahui. Dari situ kadar logam bisa dihitung." },
+        ],
+      },
+
+      // Bagian yang bisa DIKETUK di model 3D (mode fokus). Dicek dari atas, yang pertama cocok dipakai.
+      modul: [
+        { part: "AS_Autosampler", nama: "Autosampler", langkah: "sampel",
+          isi: "Piringan berisi botol sampel dan jarum pengambil. Banyak sampel bisa diukur bergantian secara otomatis. [CEK AHLI: ada atau tidaknya di BBPOM di Mataram]" },
+        { part: "GAS_Supply", nama: "Selang gas", langkah: "nyala",
+          isi: "Menyalurkan udara dan asetilena untuk nyala api. Perbandingan dan laju kedua gas diatur karena ikut memengaruhi hasil pengukuran." },
+        { part: "AA_Nebulizer", nama: "Nebulizer (pembuat kabut)", langkah: "nebulizer",
+          isi: "Aliran gas menurunkan tekanan di ujung pipa kecil, sehingga larutan sampel tersedot lalu keluar sebagai kabut halus." },
+        { part: "AA_SprayChamber", nama: "Ruang kabut", langkah: "kabut",
+          isi: "Menahan tetesan yang terlalu besar dan mengalirkannya ke pembuangan, sehingga yang sampai ke pembakar hanya kabut halus." },
+        { part: "AA_Burner", nama: "Pembakar & nyala api", langkah: "nyala",
+          isi: "Kepala pembakar punya celah panjang, sehingga nyalanya melebar dan cahaya lampu melewati lebih banyak atom. Pengukuran jadi lebih peka." },
+        { part: "AA_Chimney", nama: "Cerobong gas buang",
+          isi: "Jalan keluar asap dan uap logam dari nyala api. Di laboratorium, gas ini harus disedot keluar ruangan." },
+        { part: "AA_Lamp", nama: "Lampu katoda berongga", langkah: "lampu",
+          isi: "Tabung kaca berisi gas neon atau argon bertekanan rendah. Katodanya dibuat dari unsur yang diukur, jadi biasanya satu lampu untuk satu unsur." },
+        { part: "AA_Lens", nama: "Lensa",
+          isi: "Mengarahkan cahaya yang sudah melewati nyala api ke bagian pembaca. [CEK AHLI]" },
+        { part: "AA_Monochromator", nama: "Monokromator", langkah: "monokromator",
+          isi: "Kisi memecah cahaya menurut panjang gelombang, lalu celah sempit meloloskan yang dibutuhkan saja. [CEK AHLI: susunan cermin di model 3D]" },
+        { part: "AA_Detector", nama: "Detektor cahaya", langkah: "detektor",
+          isi: "Tabung pengganda foton (photomultiplier) memperkuat cahaya yang sangat lemah jadi sinyal listrik. [CEK AHLI: jenis detektor di alat BBPOM]" },
+        { part: "AA_Housing", nama: "Badan alat AAS",
+          isi: "Melindungi lampu, nyala api, dan bagian optik. Di animasi pintunya terbuka supaya isinya kelihatan, sedangkan saat dipakai pelindung nyala harus tertutup. [CEK AHLI]" },
+        { part: "DATA_Calibration", nama: "Kurva kalibrasi", langkah: "data",
+          isi: "Contoh hasil untuk timbal (Pb). Garis dibuat dari beberapa larutan standar, titik oranye adalah sampel. Angkanya hanya ilustrasi, bukan data asli." },
+      ],
+
+      fitur: { bongkar: false },
+    },
+
+    {
+      id: "005",
+      targetIndex: 4,
+      nama: "TLC",
+      namaPanjang: "Thin Layer Chromatography (Kromatografi Lapis Tipis)",
+      kategori: "Instrumen analisis kimia",
+      lokasi: "Laboratorium [CEK AHLI: nama ruang]",
+      // Ilustrasi buatan sendiri (postcard-ar/design/source/aas_tlc_lcmsms_alur_gen.py). Nomor = `diagram.langkah`.
+      gambar: `${GAMBAR}/img_038_tlc-alur.webp`,
+      // Sumber isi (rincian per kalimat: postcard-ar/docs/info_aas_tlc_lcmsms.md):
+      // - LibreTexts, Thin Layer Chromatography; Processes 2025, 13(11), 3497 (review TLC/HPTLC)
+      // - Halaman produk alat penotol, visualizer, dan scanner TLC; Laporan Tahunan BBPOM di Mataram 2019
+      ringkas:
+        "TLC atau Kromatografi Lapis Tipis (KLT) adalah teknik untuk memisahkan senyawa dalam campuran. Sampel ditaruh di pelat berlapis tipis, lalu pelarut yang merambat naik membawa tiap senyawa dengan kecepatan berbeda.",
+      fungsi:
+        "Mengenali senyawa di dalam sampel dan mengukur kadarnya, dengan membandingkannya ke zat standar di pelat yang sama. Di BBPOM di Mataram, KLT tercatat dipakai untuk menguji kosmetik, obat tradisional, dan suplemen kesehatan (Laporan Tahunan 2019).",
+
+      model: {
+        src: `${MODEL}/mdl_005_tlc.glb?v=${ASET_VERSI}`,
+        // Lebar postcard = 1 unit. Pengguna juga bisa cubit 2 jari untuk zoom.
+        scale: 0.78,
+        position: "0 -0.5 0.1",
+        rotation: "0 0 0",
+        // Klip animasi dari Blender (mdl_005_tlc.py). Diputar otomatis saat postcard terdeteksi.
+        animasi: { klip: "TLC_Animasi", autoplay: true, kecepatan: 1 },
+      },
+
+      info: [
+        {
+          judul: "Cara kerja singkat",
+          isi: "Pernah lihat tinta spidol di tisu basah yang melebar jadi beberapa warna? Prinsipnya mirip. Senyawa yang lebih suka ikut pelarut naik lebih jauh, yang lebih suka menempel di pelat tertinggal di bawah.",
+        },
+        {
+          judul: "Apa itu nilai Rf?",
+          isi: "Rf adalah jarak tempuh senyawa dibagi jarak tempuh pelarut, nilainya antara 0 dan 1. Di kondisi yang sama, senyawa yang sama punya Rf yang sama, jadi bisa dibandingkan dengan zat standar.",
+        },
+        {
+          judul: "Satu sistem, beberapa alat",
+          isi: "TLC di sini terdiri dari alat penotol sampel, bejana pengembang, alat foto, dan pemindai. Pelatnya berpindah dari satu alat ke alat berikutnya. [CEK AHLI: susunan alat di BBPOM di Mataram]",
+        },
+      ],
+
+      // `part` = nama/awalan objek di model Blender (anak langsung "TLC"). Saat langkah dipilih, bagian itu disorot.
+      diagram: {
+        judul: "Alur proses TLC",
+        langkah: [
+          { id: "sampel", label: "Rak sampel", part: "TS_VialRack", tahap: "Persiapan",
+            isi: "Sampel cair dan zat standar disiapkan di botol kecil (vial), lalu diambil jarum suntik secara otomatis." },
+          { id: "totol", label: "Penotolan", part: "TS_Syringe", tahap: "Penotolan",
+            isi: "Jarum menyemprotkan sampel jadi pita-pita tipis di dekat tepi bawah pelat." },
+          { id: "bejana", label: "Bejana pengembang", part: "DC_Chamber", tahap: "Pemisahan",
+            isi: "Pelat berdiri di bejana tertutup berisi sedikit pelarut. Pelarut merambat naik lewat celah-celah halus di lapisan pelat dan membawa senyawa dengan kecepatan berbeda." },
+          { id: "lampu", label: "Cahaya putih & UV", part: "VZ_Cabinet", tahap: "Pemotretan",
+            isi: "Pelat kering disinari cahaya putih, UV 254 nm, atau UV 366 nm. Banyak senyawa tidak berwarna, tapi kelihatan di bawah UV." },
+          { id: "foto", label: "Kamera", part: "VZ_Camera", tahap: "Pemotretan",
+            isi: "Kamera memotret seluruh pelat, sehingga sampel dan standar bisa dibandingkan berdampingan." },
+          { id: "pindai", label: "Pemindai", part: "SC_Optics", tahap: "Pengukuran",
+            isi: "Berkas cahaya menyusuri tiap jalur di pelat. Alat mengukur cahaya yang dipantulkan untuk tahu di mana senyawa berada dan seberapa banyak." },
+          { id: "data", label: "Densitogram", part: "DATA_Densitogram", tahap: "Data",
+            isi: "Hasilnya grafik puncak. Letak puncak (Rf) membantu mengenali senyawa, tinggi atau luas puncak dibandingkan dengan standar untuk menghitung kadar." },
+        ],
+      },
+
+      // Bagian yang bisa DIKETUK di model 3D (mode fokus). Dicek dari atas, yang pertama cocok dipakai.
+      modul: [
+        { part: "TS_VialRack", nama: "Rak vial", langkah: "sampel",
+          isi: "Tempat botol kecil berisi sampel dan zat standar yang menunggu giliran diambil." },
+        { part: "TS_Syringe", nama: "Jarum penotol", langkah: "totol",
+          isi: "Jarum suntik yang bergeser di atas pelat dan menyemprotkan sampel jadi pita atau titik. Jarum dibilas saat berganti sampel." },
+        { part: "TS_PlateTable", nama: "Meja pelat", langkah: "totol",
+          isi: "Tempat pelat saat ditotol. Pelatnya dari kaca, aluminium, atau plastik yang dilapisi silika gel tipis. Di model 3D mejanya dimiringkan supaya pelat kelihatan." },
+        { part: "TS_Solvent", nama: "Botol pembilas", langkah: "totol",
+          isi: "Pelarut untuk membilas jarum supaya sampel sebelumnya tidak terbawa. [CEK AHLI: isi tiap botol]" },
+        { part: "TS_Sampler", nama: "Alat penotol otomatis", langkah: "totol",
+          isi: "Menaruh sampel di pelat dengan letak dan jumlah yang diatur, sehingga lebih seragam daripada ditotol dengan tangan. [CEK AHLI]" },
+        { part: "DC_Chamber", nama: "Bejana pengembang", langkah: "bejana",
+          isi: "Bejana kaca bertutup. Letak sampel harus di atas permukaan pelarut supaya tidak larut ke dalam bejana. Tutupnya mengurangi penguapan." },
+        { part: "VZ_Lamp", nama: "Lampu putih & UV", langkah: "lampu",
+          isi: "UV 254 nm membuat senyawa penyerap UV tampak gelap di pelat berpendar. UV 366 nm menampilkan senyawa yang bisa berpendar sendiri." },
+        { part: "VZ_Camera", nama: "Kamera", langkah: "foto",
+          isi: "Merekam gambar seluruh pelat sebagai dokumentasi hasil pengujian." },
+        { part: "VZ_Cabinet", nama: "Lemari foto (visualizer)", langkah: "lampu",
+          isi: "Kotak tertutup tempat pelat disinari dan difoto, supaya cahaya ruangan tidak mengganggu. [CEK AHLI]" },
+        { part: "SC_Optics", nama: "Kepala optik", langkah: "pindai",
+          isi: "Mengirim berkas cahaya dengan panjang gelombang yang dipilih ke pelat, lalu membaca pantulan atau pendarannya." },
+        { part: "SC_Stage", nama: "Meja pemindai", langkah: "pindai",
+          isi: "Digerakkan motor supaya pelat bergeser dengan sangat teliti di bawah berkas cahaya." },
+        { part: "SC_Scanner", nama: "Pemindai (densitometer)", langkah: "pindai",
+          isi: "Alat yang mengubah pita-pita di pelat jadi grafik puncak, sehingga kadar senyawa bisa dihitung." },
+        { part: "DATA_Densitogram", nama: "Foto pelat & densitogram", langkah: "data",
+          isi: "Kiri: foto pelat setelah pemisahan. Kanan: densitogram satu jalur. Jarak pita dan tinggi puncak hanya ilustrasi, bukan data asli." },
+      ],
+
+      fitur: { bongkar: false },
+    },
+
+    {
+      id: "006",
+      targetIndex: 5,
+      nama: "LC-MS/MS",
+      namaPanjang: "Liquid Chromatography – Tandem Mass Spectrometry",
+      kategori: "Instrumen analisis kimia",
+      lokasi: "Laboratorium [CEK AHLI: nama ruang]",
+      // Ilustrasi buatan sendiri (postcard-ar/design/source/aas_tlc_lcmsms_alur_gen.py). Nomor = `diagram.langkah`.
+      gambar: `${GAMBAR}/img_039_lcmsms-alur.webp`,
+      // Sumber isi (rincian per kalimat: postcard-ar/docs/info_aas_tlc_lcmsms.md):
+      // - Thomas dkk. 2022, Nat Rev Methods Primers (PMC9735147): ESI, triple quadrupole, SRM, kurva kalibrasi
+      // - LibreTexts, Analytical Chemistry 2.1 bab 12.5: pelarut, degasser, pompa, autosampler, kolom
+      // - PPPOMN BPOM, artikel edukasi laboratorium pangan 6; Laporan Tahunan BBPOM di Mataram 2019
+      ringkas:
+        "LC-MS/MS (Kromatografi Cair – Spektrometri Massa Tandem) adalah alat untuk mengenali dan mengukur senyawa dalam campuran, walau kadarnya sangat kecil. Senyawa dipisahkan dulu, lalu ditimbang massanya dua kali.",
+      fungsi:
+        "Mendeteksi residu pestisida, racun jamur (mikotoksin), residu obat hewan, dan cemaran kimia lain pada pangan. Di BBPOM di Mataram, LC-MS/MS tercatat dipakai untuk menguji kosmetik (Laporan Tahunan 2019).",
+
+      model: {
+        src: `${MODEL}/mdl_006_lcmsms.glb?v=${ASET_VERSI}`,
+        // Lebar postcard = 1 unit. Pengguna juga bisa cubit 2 jari untuk zoom.
+        scale: 0.74,
+        position: "0 -0.38 0.1",
+        rotation: "0 0 0",
+        // Klip animasi dari Blender (mdl_006_lcmsms.py). Diputar otomatis saat postcard terdeteksi.
+        animasi: { klip: "LCMSMS_Animasi", autoplay: true, kecepatan: 1 },
+      },
+
+      info: [
+        {
+          judul: "Cara kerja singkat",
+          isi: "Bayangkan dua petugas pemeriksa. Petugas pertama hanya meloloskan senyawa dengan massa yang dicari. Senyawa itu dipecah, lalu petugas kedua mencocokkan pecahannya. Kalau dua-duanya cocok, hasilnya jauh lebih meyakinkan.",
+        },
+        {
+          judul: "Kenapa ada dua \"MS\"?",
+          isi: "MS yang pertama memilih ion utuh (ion induk), MS yang kedua memilih pecahannya (ion produk). Pasangan ion induk dan produk ini khas untuk tiap senyawa.",
+        },
+        {
+          judul: "Bedanya dengan GC-MS",
+          isi: "GC-MS memakai gas dan cocok untuk senyawa yang mudah menguap. LC-MS/MS memakai cairan, jadi bisa untuk senyawa yang sulit menguap atau tidak tahan panas. [CEK AHLI]",
+        },
+      ],
+
+      // `part` = nama/awalan objek di model Blender (anak langsung "LCMSMS"). Saat langkah dipilih, bagian itu disorot.
+      diagram: {
+        judul: "Alur proses di dalam LC-MS/MS",
+        langkah: [
+          { id: "botol", label: "Botol pelarut", part: "LC_Bottle", tahap: "Persiapan",
+            isi: "Pelarut (fase gerak) disedot dari botol, lalu gelembung udaranya dibuang dulu supaya pembacaan tidak terganggu." },
+          { id: "pompa", label: "Pompa", part: "LC_Pump", tahap: "LC",
+            isi: "Piston bergantian mendorong pelarut dengan aliran yang stabil dan tekanan sampai ratusan atmosfer." },
+          { id: "autosampler", label: "Autosampler", part: "LC_Autosampler", tahap: "LC",
+            isi: "Jarum otomatis mengambil sampel dari vial lalu memasukkannya ke aliran pelarut." },
+          { id: "kolom", label: "Kolom", part: "LC_Column", tahap: "LC",
+            isi: "Tabung baja berisi butiran silika sangat halus. Tiap senyawa tertahan berbeda-beda, sehingga keluar satu per satu di waktu yang berbeda." },
+          { id: "ion", label: "Sumber ion", part: "MS_IonSource", tahap: "Ionisasi",
+            isi: "Cairan disemprotkan dari jarum bertegangan tinggi jadi tetesan bermuatan. Gas panas menguapkan pelarutnya, sehingga tersisa ion senyawa (elektrospray)." },
+          { id: "q1", label: "Quadrupole 1 (Q1)", part: "MS_Q1", tahap: "MS pertama",
+            isi: "Batang bertegangan listrik menyaring ion menurut massa per muatan (m/z). Hanya ion induk yang dicari yang lolos." },
+          { id: "sel", label: "Sel tumbukan", part: "MS_CollisionCell", tahap: "Pemecahan",
+            isi: "Ion induk menabrak gas inert, misalnya argon atau nitrogen, sampai pecah jadi ion produk." },
+          { id: "q3", label: "Quadrupole 3 (Q3)", part: "MS_Q3", tahap: "MS kedua",
+            isi: "Pecahan ion disaring sekali lagi. Hanya ion produk yang khas untuk senyawa itu yang diteruskan." },
+          { id: "detektor", label: "Detektor", part: "MS_Detector", tahap: "Deteksi",
+            isi: "Ion yang lolos mengenai detektor dan diubah jadi sinyal listrik. Makin banyak ion, makin kuat sinyalnya." },
+          { id: "data", label: "Hasil", part: "DATA_Chromatogram", tahap: "Data",
+            isi: "Sinyal digambar jadi puncak. Waktu munculnya membantu mengenali senyawa, luas puncaknya dibandingkan dengan standar untuk menghitung kadar." },
+        ],
+      },
+
+      // Bagian yang bisa DIKETUK di model 3D (mode fokus). Dicek dari atas, yang pertama cocok dipakai.
+      modul: [
+        { part: "LC_Bottle", nama: "Botol pelarut", langkah: "botol",
+          isi: "Berisi pelarut yang membawa sampel melewati kolom. Beberapa pelarut bisa dicampur dengan perbandingan yang diatur." },
+        { part: "LC_Degasser", nama: "Degasser", langkah: "botol",
+          isi: "Membuang gas yang terlarut di pelarut. Kalau tidak dibuang, gas bisa jadi gelembung dan mengganggu pembacaan." },
+        { part: "LC_Pump", nama: "Pompa", langkah: "pompa",
+          isi: "Saat satu piston mendorong, piston lain mengisi ulang. Hasilnya aliran pelarut tetap rata tanpa denyut." },
+        { part: "LC_Autosampler", nama: "Autosampler", langkah: "autosampler",
+          isi: "Rak vial sampel dan jarum otomatis yang memasukkan sampel ke aliran pelarut bertekanan tinggi." },
+        { part: "LC_Column", nama: "Kolom kromatografi", langkah: "kolom",
+          isi: "Tempat campuran dipisahkan. Pita oranye, kuning, dan ungu di animasi mewakili tiga senyawa yang bergerak dengan kecepatan berbeda. [CEK AHLI: arah aliran di model 3D]" },
+        { part: "LC_Oven", nama: "Oven kolom", langkah: "kolom",
+          isi: "Menjaga suhu kolom tetap, supaya waktu keluar tiap senyawa konsisten. [CEK AHLI]" },
+        { part: "MS_IonSource", nama: "Sumber ion (elektrospray)", langkah: "ion",
+          isi: "Penghubung bagian LC dan MS. Di sini cairan berubah jadi kabut bermuatan, lalu jadi ion berbentuk gas yang bisa dibaca MS." },
+        { part: "MS_Inlet", nama: "Lubang masuk ion", langkah: "ion",
+          isi: "Celah kecil yang melewatkan ion dari ruang semprot ke ruang hampa udara. [CEK AHLI]" },
+        { part: "MS_Q1", nama: "Quadrupole 1 (Q1)", langkah: "q1",
+          isi: "Penyaring massa pertama. Tegangan listrik di batangnya diatur supaya hanya ion dengan m/z tertentu yang bisa lewat." },
+        { part: "MS_CollisionCell", nama: "Sel tumbukan (Q2)", langkah: "sel",
+          isi: "Ruang berisi gas tempat ion induk dipecah. Pola pecahannya khas, seperti sidik jari senyawa." },
+        { part: "MS_Q3", nama: "Quadrupole 3 (Q3)", langkah: "q3",
+          isi: "Penyaring massa kedua, khusus memilih pecahan ion. Penyaringan dua kali inilah yang membuat LC-MS/MS sangat selektif." },
+        { part: "MS_Detector", nama: "Detektor ion", langkah: "detektor",
+          isi: "Menghitung ion yang lolos dari Q3 dan mengubahnya jadi sinyal listrik. [CEK AHLI: jenis detektor]" },
+        { part: "MS_Vacuum", nama: "Pompa vakum",
+          isi: "Menjaga ruang MS hampa udara, supaya ion bisa bergerak sampai ke detektor tanpa menabrak molekul udara." },
+        { part: "MS_Unit", nama: "Spektrometer massa",
+          isi: "Badan MS berisi Q1, sel tumbukan, Q3, dan detektor. Jendelanya terbuka di animasi supaya isinya kelihatan. [CEK AHLI: susunan bagian dalam disederhanakan]" },
+        { part: "DATA_Chromatogram", nama: "Kromatogram", langkah: "data",
+          isi: "Tiga puncak untuk senyawa A, B, dan C sesuai urutan keluarnya dari kolom. Tinggi puncak hanya ilustrasi, bukan data asli." },
       ],
 
       fitur: { bongkar: false },

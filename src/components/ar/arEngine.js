@@ -255,7 +255,7 @@ export function startInsideLabAR(root, CFG, opsi = {}) {
     // "parts" = anak langsung yang bernama (dipakai untuk efek bongkar)
     const parts = [];
     root.traverse((o) => {
-      if (o !== root && o.name && /^(GC|MS|AS|GAS|PC|SI|ICP)_/i.test(o.name) && !/^(GC|MS|AS|GAS|PC|SI|ICP)_/i.test(o.parent.name || "")) {
+      if (o !== root && o.name && /^(GC|MS|AS|GAS|PC|SI|ICP|AA|TS|DC|VZ|SC)_/i.test(o.name) && !/^(GC|MS|AS|GAS|PC|SI|ICP|AA|TS|DC|VZ|SC)_/i.test(o.parent.name || "")) {
         parts.push({ obj: o, asal: o.position.clone() });
       }
     });
@@ -281,8 +281,8 @@ export function startInsideLabAR(root, CFG, opsi = {}) {
   /* 4b. Analisis model: kotak tiap modul + jalur alur proses            */
   /* ------------------------------------------------------------------ */
   // Objek aliran/partikel animasi: tidak dihitung sebagai modul & tidak bisa diketuk
-  const BUKAN_MODUL = /^(LC_(Flow|Tube)|GAS_Flow|GC_Band|MS_Ion(_|$)|AS_Flow|SI_Mist)/i;
-  const AWALAN_MODUL = /^(LC|GC|MS|AS|GAS|DATA|SI|ICP)_/;
+  const BUKAN_MODUL = /^(LC_(Flow|Tube)|GAS_Flow|GC_Band|MS_Ion(_|$)|AS_Flow|SI_Mist|AA_(Atom|Light)(_|$)|TLC_(Meja|Pelat))/i;
+  const AWALAN_MODUL = /^(LC|GC|MS|AS|GAS|DATA|SI|ICP|AA|TS|DC|VZ|SC)_/;
   const _m4 = new THREE.Matrix4();
   const _b3 = new THREE.Box3();
 
@@ -305,7 +305,7 @@ export function startInsideLabAR(root, CFG, opsi = {}) {
   };
 
   function siapkanModul(md, m) {
-    // Wadah = objek induk yang anak-anaknya adalah modul (UHPLC: "LC_UHPLC", GC-MS: "GCMS", ICP-MS: "ICPMS")
+    // Wadah = objek induk yang anak-anaknya adalah modul (UHPLC: "LC_UHPLC", GC-MS: "GCMS", ICP-MS: "ICPMS", dst.)
     let wadah = null;
     md.root.traverse((o) => { if (!wadah && o.children.filter((c) => AWALAN_MODUL.test(c.name)).length > 2) wadah = o; });
     md.wadah = wadah || md.root;
@@ -1185,7 +1185,8 @@ export function startInsideLabAR(root, CFG, opsi = {}) {
     // Bagian kecil (mis. kuadrupol GC-MS) boleh diperbesar lebih banyak, maks `app.fokusMaks` kali
     const skala = THREE.MathUtils.clamp((0.5 * Math.max(sA.x, sA.y)) / Math.max(sB.x, sB.y, 0.001), 1.2, CFG.app.fokusMaks || 3);
     const P = new THREE.Vector3(cA.x, cA.y, A.max.z + sB.z * skala * 0.5 + 0.06);
-    mod.tujuanPos = P.sub(cB.clone().multiplyScalar(skala)).add(mod.asalPos);
+    // Sebagian modul titik porosnya tidak di 0 (mis. meja pelat TLC), jadi letak asalnya ikut diskalakan
+    mod.tujuanPos = P.sub(cB.clone().sub(mod.asalPos).multiplyScalar(skala));
     mod.tujuanScale = skala;
     state.fokus = { md, mod, cfg: mod.cfg };
     state.fokusT = 0;
