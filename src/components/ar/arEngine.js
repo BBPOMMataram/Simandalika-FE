@@ -639,11 +639,12 @@ export function startInsideLabAR(root, CFG, opsi = {}) {
     const fig = $("#dt-gambar");
     fig.hidden = !m.gambar;
     if (m.gambar) { fig.querySelector("img").src = m.gambar; fig.querySelector("img").alt = "Diagram alur " + m.nama; }
-    // Sumber gambar (opsional, dari config `sumberGambar`)
+    // Keterangan & sumber gambar (opsional, dari config `keteranganGambar` dan `sumberGambar`)
     let cap = fig.querySelector("figcaption");
     if (!cap) { cap = document.createElement("figcaption"); fig.appendChild(cap); }
     cap.textContent = "";
-    cap.hidden = !m.sumberGambar;
+    cap.hidden = !m.sumberGambar && !m.keteranganGambar;
+    if (m.keteranganGambar) cap.append(m.keteranganGambar + (m.sumberGambar ? " " : ""));
     if (m.sumberGambar) {
       const tautan = (label, url) => {
         const a = document.createElement("a");

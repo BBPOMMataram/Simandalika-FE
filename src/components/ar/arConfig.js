@@ -380,6 +380,7 @@ const arConfig = {
       // Ilustrasi buatan sendiri (postcard-ar/design/source/aas_tlc_lcmsms_alur_gen.py), jadi tidak perlu `sumberGambar`.
       // Nomor di gambar = urutan `diagram.langkah` di bawah. Kalau langkah berubah, gambarnya ikut diubah.
       gambar: `${GAMBAR}/img_037_aas-alur.webp`,
+      keteranganGambar: "Skema sederhana. Nomor di gambar sama dengan nomor penjelasan di Mekanisme Alat.",
       // Sumber isi (rincian per kalimat: postcard-ar/docs/info_aas_tlc_lcmsms.md):
       // - Univ. Toronto, Flame AAS; LibreTexts, Analytical Chemistry 2.1 bab 10.4; Whitman College, FAAS bab 3
       // - PPPOMN BPOM, artikel edukasi laboratorium pangan 6; Laporan Tahunan BBPOM di Mataram 2019
@@ -425,7 +426,7 @@ const arConfig = {
             isi: "Tetesan besar tertahan dan dibuang lewat saluran pembuangan. Sampai 95% sampel tidak ikut ke nyala api, hanya kabut paling halus yang lanjut." },
           { id: "nyala", label: "Pembakar & nyala api", part: "AA_Burner", tahap: "Atomisasi",
             isi: "Kabut masuk ke nyala api udara-asetilena bersuhu sekitar 2.100–2.400 °C. Pelarutnya menguap, lalu senyawanya terurai jadi atom bebas." },
-          { id: "lampu", label: "Lampu katoda berongga", part: "AA_Lamp", tahap: "Penyerapan cahaya",
+          { id: "lampu", label: "Lampu katoda", part: "AA_Lamp", tahap: "Penyerapan",
             isi: "Lampu memancarkan cahaya khas unsur yang diukur, menembus nyala api. Atom unsur itu menyerap sebagian cahayanya." },
           { id: "monokromator", label: "Monokromator", part: "AA_Monochromator", tahap: "Pembacaan",
             isi: "Cahaya dipisahkan menurut panjang gelombangnya, lalu hanya yang dibutuhkan yang diteruskan. Cahaya lain yang mengganggu ditahan." },
@@ -476,6 +477,7 @@ const arConfig = {
       lokasi: "Laboratorium [CEK AHLI: nama ruang]",
       // Ilustrasi buatan sendiri (postcard-ar/design/source/aas_tlc_lcmsms_alur_gen.py). Nomor = `diagram.langkah`.
       gambar: `${GAMBAR}/img_038_tlc-alur.webp`,
+      keteranganGambar: "Skema sederhana. Nomor di gambar sama dengan nomor penjelasan di Mekanisme Alat.",
       // Sumber isi (rincian per kalimat: postcard-ar/docs/info_aas_tlc_lcmsms.md):
       // - LibreTexts, Thin Layer Chromatography; Processes 2025, 13(11), 3497 (review TLC/HPTLC)
       // - Halaman produk alat penotol, visualizer, dan scanner TLC; Laporan Tahunan BBPOM di Mataram 2019
@@ -572,6 +574,7 @@ const arConfig = {
       lokasi: "Laboratorium [CEK AHLI: nama ruang]",
       // Ilustrasi buatan sendiri (postcard-ar/design/source/aas_tlc_lcmsms_alur_gen.py). Nomor = `diagram.langkah`.
       gambar: `${GAMBAR}/img_039_lcmsms-alur.webp`,
+      keteranganGambar: "Skema sederhana. Nomor di gambar sama dengan nomor penjelasan di Mekanisme Alat.",
       // Sumber isi (rincian per kalimat: postcard-ar/docs/info_aas_tlc_lcmsms.md):
       // - Thomas dkk. 2022, Nat Rev Methods Primers (PMC9735147): ESI, triple quadrupole, SRM, kurva kalibrasi
       // - LibreTexts, Analytical Chemistry 2.1 bab 12.5: pelarut, degasser, pompa, autosampler, kolom
