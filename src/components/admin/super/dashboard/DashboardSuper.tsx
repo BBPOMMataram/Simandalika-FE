@@ -107,7 +107,7 @@ export default function DashboardSuper({ user, charts }: { user: User | null; ch
             {/* Kegiatan Aula & Status Mobil Dinas (PAULA Live) */}
             <PaulaLiveSuper />
 
-            {/* Daftar Modul / Aplikasi */}
+            {/* Satu baris aplikasi yang sering dibuka; daftar lengkap di /our-apps */}
             <OurAppsSuper user={user} onLoadedStats={setModulStats} />
         </div>
     );

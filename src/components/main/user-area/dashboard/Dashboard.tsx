@@ -5,7 +5,8 @@ import Link from "next/link";
 import { User } from "@/types/auth";
 import api from "@/utils/axios";
 import { AlertTriangle, LayoutGrid, UserCog, Users } from "lucide-react";
-import OurApps, { ModuleStats } from "../our-apps/OurApps";
+import DashboardApps from "../our-apps/DashboardApps";
+import type { ModuleStats } from "../our-apps/OurApps";
 import PaulaLiveWidget from "./PaulaLiveWidget";
 import SiprovalSummary from "./SiprovalSummary";
 
@@ -145,8 +146,8 @@ export default function Dashboard({ user }: { user: User | null }) {
             {/* Kegiatan Aula & Status Mobil Dinas (PAULA Live) */}
             <PaulaLiveWidget />
 
-            {/* Daftar Modul / Aplikasi */}
-            <OurApps user={user} onLoadedStats={setModulStats} />
+            {/* Satu baris aplikasi yang sering dibuka; daftar lengkap di /our-apps */}
+            <DashboardApps user={user} onLoadedStats={setModulStats} />
         </div>
     );
 }

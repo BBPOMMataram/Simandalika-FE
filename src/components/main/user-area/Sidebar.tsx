@@ -69,6 +69,12 @@ export default function Sidebar() {
                     </span>
                     <span className="hidden lg:block whitespace-nowrap">Dashboard</span>
                 </Link>
+                <Link href={'/our-apps'} className={`flex gap-2 lg:w-full tooltip tooltip-right p-2 rounded-lg ${isActive('/our-apps')}`} data-tip="Our Apps">
+                    <span className="material-symbols-outlined">
+                        apps
+                    </span>
+                    <span className="hidden lg:block whitespace-nowrap">Our Apps</span>
+                </Link>
                 <Link href={'/forum'} className={`flex gap-2 lg:w-full tooltip tooltip-right p-2 rounded-lg ${isActive('/forum')}`} data-tip="Forum">
                     <span className="material-symbols-outlined">
                         forum

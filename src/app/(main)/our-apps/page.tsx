@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import UserArea from "@/components/main/user-area/UserArea";
 
-export default function OurAppsRedirectPage() {
-    redirect("/dashboard");
+export default function OurAppsPage() {
+    return <UserArea />;
 }

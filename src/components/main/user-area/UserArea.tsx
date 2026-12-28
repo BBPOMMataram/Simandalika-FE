@@ -8,6 +8,7 @@ import FooterUserArea from "./Footer";
 import HeaderUserArea from "./Header";
 import NotificationDetail from "./notification/NotificationDetail";
 import NotificationList from "./notification/NotificationList";
+import OurApps from "./our-apps/OurApps";
 import Dashboard from "./dashboard/Dashboard";
 import ForumFeed from "./forum/ForumFeed";
 import Profile from "./profile/Profile";
@@ -48,8 +49,12 @@ export default function UserArea() {
                         <Settings user={user} />
                     }
                     {
-                        (pathname === '/dashboard' || pathname === '/our-apps') && user &&
+                        pathname === '/dashboard' && user &&
                         <Dashboard user={user} />
+                    }
+                    {
+                        pathname === '/our-apps' && user &&
+                        <OurApps user={user} />
                     }
                     {
                         pathname === '/notification' && user &&
