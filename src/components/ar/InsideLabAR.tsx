@@ -19,8 +19,9 @@ const ubuntu = Ubuntu({
     display: "swap",
 });
 
-const AFRAME_SRC = "https://aframe.io/releases/1.5.0/aframe.min.js";
-const MINDAR_SRC = "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js";
+// Disimpan di repo sendiri (bukan dari CDN) supaya tampilan AR tidak bisa diubah lewat situs lain.
+const AFRAME_SRC = "/assets/js/ar/aframe-1.5.0.min.js";
+const MINDAR_SRC = "/assets/js/ar/mindar-image-aframe-1.2.5.prod.js";
 
 declare global {
     interface Window {
