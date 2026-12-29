@@ -1,0 +1,115 @@
+/*
+ * Efek kaca untuk area SIPROVAL setelah login (pola sama dengan simanris-glass.css).
+ * Hanya tampilan: warna tetap palet SIPROVAL (biru BPOM #014083 / #005baa), tidak ada logika yang berubah.
+ * Blur hanya dipakai pada elemen yang menutupi isi lain (header, latar menu HP); sidebar tetap biru pekat.
+ * Kartu cukup putih tembus tipis TANPA blur supaya tabel besar tetap ringan.
+ * Untuk mematikan efek: hapus kelas siproval-glass dan import file ini di app/siproval/layout.tsx.
+ */
+.siproval-glass {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Latar abu-biru muda dengan semburat biru BPOM tipis, diam saat halaman digulir. */
+.siproval-glass::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(44rem 34rem at 0% 0%, rgb(1 64 131 / 0.14), transparent 70%),
+    radial-gradient(48rem 36rem at 100% 10%, rgb(0 91 170 / 0.09), transparent 70%),
+    radial-gradient(52rem 34rem at 65% 100%, rgb(0 91 170 / 0.08), transparent 70%),
+    #f8fafc;
+}
+
+/*
+ * Sidebar: latar tetap biru BPOM pekat (tanpa blur). Yang dibuat seperti kaca hanya menunya:
+ * ikon dalam kotak kaca, dan menu aktif timbul sebagai kartu kaca.
+ * Hanya daftar menu utama (kotak flex-1 langsung di bawah sidebar), dropdown ganti aktor tidak ikut.
+ */
+.siproval-glass .siproval-glass-sidebar > .flex-1 ul > li > a > svg {
+  box-sizing: content-box;
+  padding: 0.4rem;
+  border-radius: 0.75rem;
+  background-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 2px 6px rgb(0 0 0 / 0.12);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.siproval-glass .siproval-glass-sidebar > .flex-1 ul > li > a:hover > svg {
+  background-color: rgb(255 255 255 / 0.18);
+}
+
+/* Menu aktif: kartu kaca timbul (dikenali dari aria-current, tanpa ubah kode). */
+.siproval-glass .siproval-glass-sidebar > .flex-1 ul > li > a[aria-current="page"] {
+  background-color: rgb(255 255 255 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    0 8px 20px rgb(0 0 0 / 0.18);
+}
+
+/* Ikon menu aktif: kotak putih dengan ikon biru BPOM. */
+.siproval-glass .siproval-glass-sidebar > .flex-1 ul > li > a[aria-current="page"] > svg {
+  color: #014083;
+  background-color: #fff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.2);
+}
+
+/* Header: putih tembus dengan blur, seperti header SIMANRIS. */
+.siproval-glass .siproval-glass-header {
+  background-color: rgb(255 255 255 / 0.62);
+  border-bottom-color: rgb(1 64 131 / 0.08);
+  box-shadow: 0 1px 0 rgb(1 64 131 / 0.05);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Latar gelap saat menu HP terbuka: diburamkan sedikit. */
+.siproval-glass .siproval-glass-overlay {
+  background-color: rgb(15 23 42 / 0.32);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/*
+ * Kartu di area isi: putih tembus tipis dengan tepi putih terang.
+ * Hanya kotak pembungkus (div/section/article) yang membulat; tombol, input, dan isi pop-up tidak ikut.
+ */
+.siproval-glass main :is(div, section, article).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+  background-color: rgb(255 255 255 / 0.8);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.95),
+    0 0 0 1px rgb(1 64 131 / 0.08),
+    0 6px 20px rgb(1 64 131 / 0.07);
+}
+
+/* Kartu yang berisi tabel tetap putih pekat supaya angka mudah dibaca. */
+.siproval-glass main :is(div, section, article).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl):has(table) {
+  background-color: #fff;
+}
+
+/* Kartu di dalam pop-up tetap hampir pekat. */
+.siproval-glass main .fixed.inset-0 :is(div, section, article).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+  background-color: rgb(255 255 255 / 0.97);
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 20px 50px rgb(15 23 42 / 0.18);
+}
+
+/* Pengguna yang mematikan transparansi di perangkatnya mendapat tampilan pekat. */
+@media (prefers-reduced-transparency: reduce) {
+  .siproval-glass .siproval-glass-header,
+  .siproval-glass main :is(div, section, article).bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+    background-color: #fff;
+  }
+  .siproval-glass .siproval-glass-header,
+  .siproval-glass .siproval-glass-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

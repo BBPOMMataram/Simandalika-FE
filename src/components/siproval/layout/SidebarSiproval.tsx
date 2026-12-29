@@ -422,12 +422,12 @@ export default function SidebarSiproval({ actor }: Props) {
           type="button"
           onClick={() => setSidebarOpen(false)}
           aria-label="Tutup menu"
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          className="siproval-glass-overlay fixed inset-0 z-40 bg-black/40 lg:hidden"
         />
       )}
 
       <nav
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-64 xl:w-72 flex-col bg-[#014083] p-4 sm:p-5 xl:p-6 text-white transition-transform duration-300 ${
+        className={`siproval-glass-sidebar fixed inset-y-0 left-0 z-50 flex h-screen w-64 xl:w-72 flex-col bg-[#014083] p-4 sm:p-5 xl:p-6 text-white transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >

@@ -73,7 +73,7 @@ export default function HeaderSiproval({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 backdrop-blur-sm px-4 sm:px-6 lg:px-7 py-3 shadow-xs"
+      className="siproval-glass-header sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 backdrop-blur-sm px-4 sm:px-6 lg:px-7 py-3 shadow-xs"
     >
       {/* Judul halaman */}
       <div className="min-w-0">
