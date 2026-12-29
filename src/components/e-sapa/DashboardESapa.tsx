@@ -103,154 +103,109 @@ export default function DashboardESapa() {
   }, [recentPerjadin, searchPerjadin]);
 
   return (
-    <div className={`${plusJakartaSans.className} min-h-full w-full bg-[#f8fafc] text-slate-800 p-6 sm:p-8 space-y-7`}>
-      <div className="max-w-[1440px] mx-auto space-y-7">
+    <div className={`${plusJakartaSans.className} min-h-full w-full bg-[#f8fafc] text-slate-800 p-4 sm:p-5 space-y-4`}>
+      <div className="max-w-[1440px] mx-auto space-y-4">
 
-        {/* =====================================================================
-            1. MODERN DASHBOARD PAGE HEADER (CLEAN, FOCUSED & PROFESSIONAL)
-        ====================================================================== */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-6 border-b border-slate-200 gap-4">
+        {/* 1. HEADER */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-3.5 border-b border-slate-200 gap-3">
           <div>
-            
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
               Selamat Datang, <span className="text-teal-700">{userName}</span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-xs text-slate-500 mt-0.5">
               Pantau surat tugas, kegiatan perjalanan dinas, dan akuntabilitas administrasi anggaran secara real-time
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Date & Period Indicator */}
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 shadow-xs">
-              <Icon icon="solar:calendar-date-bold" width={16} className="text-teal-600" />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
+              <Icon icon="solar:calendar-date-bold" width={14} className="text-teal-600" />
               <span>{dayjs().format("dddd, DD MMMM YYYY")}</span>
               <span className="text-slate-300">|</span>
               <span className="text-slate-500 font-bold">T.A. {dayjs().format("YYYY")}</span>
             </div>
 
-            {/* Primary Action Button */}
             <Link
               href="/e-sapa/surat-tugas"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm shadow-teal-700/20 transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-[0.98]"
             >
-              <Icon icon="solar:add-circle-bold" width={17} />
+              <Icon icon="solar:add-circle-bold" width={15} />
               <span>Buat Surat Tugas Baru</span>
             </Link>
           </div>
         </div>
 
-        {/* =====================================================================
-            2. HIGH-SIGNAL KPI METRIC CARDS (CLEAN NUMERICAL CONTRAST)
-        ====================================================================== */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          
-          {/* Card 1: ST Hari Ini */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-teal-500/50 transition-all duration-200 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  ST Hari Ini
-                </span>
-                <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 ring-1 ring-teal-600/15 flex items-center justify-center shrink-0">
-                  <Icon icon="solar:document-add-bold" width={20} />
-                </div>
+        {/* 2. KPI METRIC CARDS */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-white p-3.5 rounded-xl border border-slate-200/90 shadow-2xs hover:border-teal-500/50 transition-all">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ST Hari Ini</span>
+              <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                <Icon icon="solar:document-add-bold" width={16} />
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
-                  {dashboardData.countStToday}
-                </span>
-                <span className="text-xs font-medium text-slate-500">berkas diterbitkan</span>
-              </div>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-extrabold text-slate-900 tracking-tight">{dashboardData.countStToday}</span>
+              <span className="text-[11px] text-slate-500">berkas diterbitkan</span>
             </div>
           </div>
 
-          {/* Card 2: ST Bulan Ini */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-blue-500/50 transition-all duration-200 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  ST Bulan Ini
-                </span>
-                <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 ring-1 ring-teal-600/15 flex items-center justify-center shrink-0">
-                  <Icon icon="solar:document-add-bold" width={20} />
-                </div>
+          <div className="bg-white p-3.5 rounded-xl border border-slate-200/90 shadow-2xs hover:border-blue-500/50 transition-all">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">ST Bulan Ini</span>
+              <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                <Icon icon="solar:document-add-bold" width={16} />
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
-                  {dashboardData.countStThisMonth}
-                </span>
-                <span className="text-xs font-medium text-slate-500">total penugasan</span>
-              </div>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-extrabold text-slate-900 tracking-tight">{dashboardData.countStThisMonth}</span>
+              <span className="text-[11px] text-slate-500">total penugasan</span>
             </div>
           </div>
 
-          {/* Card 3: Perjadin Hari Ini */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-indigo-500/50 transition-all duration-200 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  Perjadin Hari Ini
-                </span>
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/15 flex items-center justify-center shrink-0">
-                  <Icon icon="solar:bus-bold" width={20} />
-                </div>
+          <div className="bg-white p-3.5 rounded-xl border border-slate-200/90 shadow-2xs hover:border-indigo-500/50 transition-all">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Perjadin Hari Ini</span>
+              <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                <Icon icon="solar:bus-bold" width={16} />
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
-                  {dashboardData.countPerjadinToday}
-                </span>
-                <span className="text-xs font-medium text-slate-500">perjalanan aktif</span>
-              </div>
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-extrabold text-slate-900 tracking-tight">{dashboardData.countPerjadinToday}</span>
+              <span className="text-[11px] text-slate-500">perjalanan aktif</span>
             </div>
           </div>
 
-          {/* Card 4: Perjadin Bulan Ini */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md hover:border-amber-500/50 transition-all duration-200 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                  Perjadin Bulan Ini
-                </span>
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/15 flex items-center justify-center shrink-0">
-                  <Icon icon="solar:bus-bold" width={20} />
-                </div>
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
-                  {dashboardData.countPerjadinThisMonth}
-                </span>
-                <span className="text-xs font-medium text-slate-500">total kegiatan</span>
+          <div className="bg-white p-3.5 rounded-xl border border-slate-200/90 shadow-2xs hover:border-amber-500/50 transition-all">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Perjadin Bulan Ini</span>
+              <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                <Icon icon="solar:bus-bold" width={16} />
               </div>
             </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-extrabold text-slate-900 tracking-tight">{dashboardData.countPerjadinThisMonth}</span>
+              <span className="text-[11px] text-slate-500">total kegiatan</span>
+            </div>
           </div>
-
         </div>
 
-        {/* =====================================================================
-            3. MAIN CONTENT: DATA TABLES (SURAT TUGAS & PERJADIN) & QUICK ACTIONS
-        ====================================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        {/* 3. MAIN CONTENT */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           
           {/* Left Column (8 cols): Data Tables */}
-          <div className="lg:col-span-8 flex flex-col gap-7">
+          <div className="lg:col-span-8 flex flex-col gap-4">
             
             {/* Table 1: Surat Tugas Terbaru */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
-              
-              {/* Card Header with Search & Link */}
-              <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 ring-1 ring-teal-600/10">
-                    <Icon icon="solar:document-text-bold" width={20} />
+            <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+              <div className="px-4 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                    <Icon icon="solar:document-text-bold" width={16} />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                      Surat Tugas Terbaru
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      5 berkas penugasan dinas yang terakhir kali diterbitkan
-                    </p>
+                    <h3 className="text-sm font-bold text-slate-900 leading-tight">Surat Tugas Terbaru</h3>
+                    <p className="text-[11px] text-slate-500">5 berkas penugasan dinas terakhir</p>
                   </div>
                 </div>
 
@@ -292,21 +247,21 @@ export default function DashboardESapa() {
 
               {/* High-density Table */}
               <div className="overflow-x-auto w-full">
-                <table className="w-full text-left text-xs whitespace-nowrap">
-                  <thead className="bg-slate-50/80 text-slate-500 font-bold text-[11px] uppercase tracking-wider border-b border-slate-100">
+                <table className="w-full text-left text-[11px] whitespace-nowrap">
+                  <thead className="bg-slate-50/80 text-slate-500 font-bold text-[10px] uppercase tracking-wider border-b border-slate-100">
                     <tr>
-                      <th className="px-5 py-3.5">No. Surat Tugas</th>
-                      <th className="px-5 py-3.5">Nama Kegiatan &amp; Lokasi</th>
-                      <th className="px-5 py-3.5">Pelaksanaan</th>
-                      <th className="px-5 py-3.5 text-center">Aksi</th>
+                      <th className="px-3.5 py-2.5">No. Surat Tugas</th>
+                      <th className="px-3.5 py-2.5">Nama Kegiatan &amp; Lokasi</th>
+                      <th className="px-3.5 py-2.5">Pelaksanaan</th>
+                      <th className="px-3.5 py-2.5 text-center">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700">
                     {isLoading ? (
                       <tr>
-                        <td colSpan={4} className="px-5 py-10 text-center text-slate-400">
-                          <span className="loading loading-spinner loading-md text-teal-600"></span>
-                          <p className="mt-2 text-xs font-medium">Memuat data surat tugas...</p>
+                        <td colSpan={4} className="px-4 py-6 text-center text-slate-400">
+                          <span className="loading loading-spinner loading-sm text-teal-600"></span>
+                          <p className="mt-1.5 text-xs">Memuat data surat tugas...</p>
                         </td>
                       </tr>
                     ) : filteredST.length > 0 ? (
@@ -317,36 +272,36 @@ export default function DashboardESapa() {
 
                         return (
                           <tr key={`st-${item.id}`} className="hover:bg-slate-50/80 transition-colors">
-                            <td className="px-5 py-3.5">
+                            <td className="px-3.5 py-2">
                               <div className="font-bold text-slate-900 font-mono">
                                 {item.nomor_surat || "-"}
                               </div>
-                              <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                              <div className="text-[10px] text-slate-400 font-mono">
                                 MAK: {item.mak_kegiatan || "-"}
                               </div>
                             </td>
-                            <td className="px-5 py-3.5">
-                              <div className="font-semibold text-slate-800 max-w-[280px] truncate" title={item.nama_kegiatan}>
+                            <td className="px-3.5 py-2">
+                              <div className="font-semibold text-slate-800 max-w-[230px] truncate" title={item.nama_kegiatan}>
                                 {item.nama_kegiatan || "-"}
                               </div>
-                              <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-teal-700">
-                                <Icon icon="solar:map-point-bold" width={13} className="shrink-0" />
-                                <span className="truncate max-w-[260px]">{item.wilayah_tugas || "-"}</span>
+                              <div className="flex items-center gap-1 text-[10px] font-semibold text-teal-700">
+                                <Icon icon="solar:map-point-bold" width={11} className="shrink-0" />
+                                <span className="truncate max-w-[210px]">{item.wilayah_tugas || "-"}</span>
                               </div>
                             </td>
-                            <td className="px-5 py-3.5">
-                              <span className="inline-flex items-center gap-1.5 font-medium text-slate-600 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200/70">
-                                <Icon icon="solar:calendar-linear" width={13} className="text-slate-400" />
+                            <td className="px-3.5 py-2">
+                              <span className="inline-flex items-center gap-1 font-medium text-slate-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/70">
+                                <Icon icon="solar:calendar-linear" width={11} className="text-slate-400" />
                                 {tglTugas}
                               </span>
                             </td>
-                            <td className="px-5 py-3.5 text-center">
+                            <td className="px-3.5 py-2 text-center">
                               <Link
                                 href="/e-sapa/surat-tugas"
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-teal-700 bg-teal-50 hover:bg-teal-700 hover:text-white transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold text-teal-700 bg-teal-50 hover:bg-teal-700 hover:text-white transition-colors"
                               >
                                 <span>Kelola</span>
-                                <Icon icon="solar:arrow-right-linear" width={13} />
+                                <Icon icon="solar:arrow-right-linear" width={12} />
                               </Link>
                             </td>
                           </tr>
@@ -354,7 +309,7 @@ export default function DashboardESapa() {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={4} className="px-5 py-8 text-center text-slate-400 italic text-xs">
+                        <td colSpan={4} className="px-4 py-6 text-center text-slate-400 italic text-xs">
                           {searchST ? `Tidak ada hasil pencarian untuk "${searchST}"` : "Belum ada berkas Surat Tugas yang terdaftar."}
                         </td>
                       </tr>
@@ -363,7 +318,7 @@ export default function DashboardESapa() {
                 </table>
               </div>
 
-              <div className="p-3.5 border-t border-slate-100 flex justify-between items-center bg-slate-50/50 text-xs text-slate-500">
+              <div className="px-3.5 py-2 border-t border-slate-100 flex justify-between items-center bg-slate-50/50 text-[11px] text-slate-500">
                 <span>Menampilkan {filteredST.slice(0, 5).length} data terbaru</span>
                 <Link
                   href="/e-sapa/surat-tugas"
@@ -375,21 +330,15 @@ export default function DashboardESapa() {
             </div>
 
             {/* Table 2: Perjalanan Dinas Terbaru */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col">
-              
-              {/* Card Header with Search & Link */}
-              <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 ring-1 ring-indigo-600/10">
-                    <Icon icon="solar:bus-bold" width={20} />
+            <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col">
+              <div className="px-4 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                    <Icon icon="solar:bus-bold" width={16} />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                      Perjalanan Dinas Lapangan Terbaru
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Monitoring penugasan dan perjalanan dinas lapangan terkini
-                    </p>
+                    <h3 className="text-sm font-bold text-slate-900 leading-tight">Perjalanan Dinas Terbaru</h3>
+                    <p className="text-[11px] text-slate-500">Monitoring penugasan lapangan terkini</p>
                   </div>
                 </div>
 
@@ -431,21 +380,21 @@ export default function DashboardESapa() {
 
               {/* High-density Table */}
               <div className="overflow-x-auto w-full">
-                <table className="w-full text-left text-xs whitespace-nowrap">
-                  <thead className="bg-slate-50/80 text-slate-500 font-bold text-[11px] uppercase tracking-wider border-b border-slate-100">
+                <table className="w-full text-left text-[11px] whitespace-nowrap">
+                  <thead className="bg-slate-50/80 text-slate-500 font-bold text-[10px] uppercase tracking-wider border-b border-slate-100">
                     <tr>
-                      <th className="px-5 py-3.5">Wilayah Tujuan</th>
-                      <th className="px-5 py-3.5">Kegiatan Terkait</th>
-                      <th className="px-5 py-3.5">Petugas Utama</th>
-                      <th className="px-5 py-3.5 text-center">Aksi</th>
+                      <th className="px-3.5 py-2">Wilayah Tujuan</th>
+                      <th className="px-3.5 py-2">Kegiatan Terkait</th>
+                      <th className="px-3.5 py-2">Petugas Utama</th>
+                      <th className="px-3.5 py-2 text-center">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700">
                     {isLoading ? (
                       <tr>
-                        <td colSpan={4} className="px-5 py-10 text-center text-slate-400">
-                          <span className="loading loading-spinner loading-md text-indigo-600"></span>
-                          <p className="mt-2 text-xs font-medium">Memuat data perjalanan dinas...</p>
+                        <td colSpan={4} className="px-3.5 py-6 text-center text-slate-400">
+                          <span className="loading loading-spinner loading-sm text-indigo-600"></span>
+                          <p className="mt-1.5 text-[11px] font-medium">Memuat data perjalanan dinas...</p>
                         </td>
                       </tr>
                     ) : filteredPerjadin.length > 0 ? (
@@ -465,35 +414,35 @@ export default function DashboardESapa() {
 
                         return (
                           <tr key={`perjadin-${item.id || idx}`} className="hover:bg-slate-50/80 transition-colors">
-                            <td className="px-5 py-3.5">
+                            <td className="px-3.5 py-2">
                               <div className="font-bold text-slate-900">{wilayah}</div>
-                              <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1 font-medium">
-                                <Icon icon="solar:calendar-linear" width={13} />
+                              <div className="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1 font-medium">
+                                <Icon icon="solar:calendar-linear" width={12} />
                                 {tglPelaksanaan}
                               </div>
                             </td>
-                            <td className="px-5 py-3.5">
-                              <div className="font-semibold text-slate-800 max-w-[280px] truncate" title={kegiatan}>
+                            <td className="px-3.5 py-2">
+                              <div className="font-semibold text-slate-800 max-w-[240px] truncate" title={kegiatan}>
                                 {kegiatan}
                               </div>
                             </td>
-                            <td className="px-5 py-3.5">
-                              <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[10px] flex items-center justify-center shrink-0">
+                            <td className="px-3.5 py-2">
+                              <div className="flex items-center gap-1.5">
+                                <div className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-[9px] flex items-center justify-center shrink-0">
                                   {getInitials(namaPetugas)}
                                 </div>
-                                <span className="font-bold text-slate-800 truncate max-w-[170px]" title={namaPetugas}>
+                                <span className="font-bold text-slate-800 truncate max-w-[150px]" title={namaPetugas}>
                                   {namaPetugas}
                                 </span>
                               </div>
                             </td>
-                            <td className="px-5 py-3.5 text-center">
+                            <td className="px-3.5 py-2 text-center">
                               <Link
                                 href="/e-sapa/perjadin"
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-700 hover:text-white transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-700 hover:text-white transition-colors"
                               >
                                 <span>Kelola</span>
-                                <Icon icon="solar:arrow-right-linear" width={13} />
+                                <Icon icon="solar:arrow-right-linear" width={12} />
                               </Link>
                             </td>
                           </tr>
@@ -501,7 +450,7 @@ export default function DashboardESapa() {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={4} className="px-5 py-8 text-center text-slate-400 italic text-xs">
+                        <td colSpan={4} className="px-3.5 py-6 text-center text-slate-400 italic text-[11px]">
                           {searchPerjadin ? `Tidak ada hasil pencarian untuk "${searchPerjadin}"` : "Belum ada catatan perjalanan dinas."}
                         </td>
                       </tr>
@@ -510,7 +459,7 @@ export default function DashboardESapa() {
                 </table>
               </div>
 
-              <div className="p-3.5 border-t border-slate-100 flex justify-between items-center bg-slate-50/50 text-xs text-slate-500">
+              <div className="px-3.5 py-2 border-t border-slate-100 flex justify-between items-center bg-slate-50/50 text-[11px] text-slate-500">
                 <span>Menampilkan {filteredPerjadin.slice(0, 5).length} data terbaru</span>
                 <Link
                   href="/e-sapa/perjadin"
@@ -523,108 +472,76 @@ export default function DashboardESapa() {
 
           </div>
 
-          {/* Right Column (4 cols): Quick Operational Shortcuts & Workflow Guide */}
-          <div className="lg:col-span-4 flex flex-col gap-6">
-            
-            {/* Quick Actions Card */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
-              <div className="mb-4">
-                <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                  Aksi Cepat Operasional
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Pintasan praktis untuk memulai alur administrasi penugasan
-                </p>
+          {/* Right Column (4 cols): Quick Operational Shortcuts */}
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <div className="bg-white rounded-xl border border-slate-200/90 p-4 shadow-2xs">
+              <div className="mb-3">
+                <h3 className="text-sm font-bold text-slate-900 tracking-tight">Aksi Cepat Operasional</h3>
+                <p className="text-[11px] text-slate-500">Pintasan praktis administrasi penugasan</p>
               </div>
 
-              <div className="flex flex-col gap-3">
-                
-                {/* 1. Buat Surat Tugas */}
+              <div className="flex flex-col gap-2">
                 <Link
                   href="/e-sapa/surat-tugas"
-                  className="group p-3.5 bg-white rounded-xl border border-slate-200/90 hover:border-teal-500 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-3.5 cursor-pointer"
+                  className="group p-2.5 bg-white rounded-xl border border-slate-200/90 hover:border-teal-500 hover:shadow-xs transition-all flex items-center gap-3 cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 ring-1 ring-teal-600/15 group-hover:scale-105 group-hover:bg-teal-700 group-hover:text-white transition-all">
-                    <Icon icon="solar:document-add-bold" width={20} />
+                  <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:bg-teal-700 group-hover:text-white transition-all">
+                    <Icon icon="solar:document-add-bold" width={16} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
-                      Buat Surat Tugas Baru
-                    </h4>
-                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                      Input ST baru &amp; tetapkan petugas tim
-                    </p>
+                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-teal-700">Buat Surat Tugas Baru</h4>
+                    <p className="text-[10px] text-slate-500 truncate">Input ST baru &amp; tetapkan petugas tim</p>
                   </div>
-                  <Icon
-                    icon="solar:arrow-right-linear"
-                    width={18}
-                    className="text-slate-300 group-hover:text-teal-600 group-hover:translate-x-1 transition-all"
-                  />
+                  <Icon icon="solar:arrow-right-linear" width={15} className="text-slate-300 group-hover:text-teal-600" />
                 </Link>
 
-                {/* 2. Kelola Perjadin */}
                 <Link
                   href="/e-sapa/perjadin"
-                  className="group p-3.5 bg-white rounded-xl border border-slate-200/90 hover:border-indigo-500 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-3.5 cursor-pointer"
+                  className="group p-2.5 bg-white rounded-xl border border-slate-200/90 hover:border-indigo-500 hover:shadow-xs transition-all flex items-center gap-3 cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 ring-1 ring-indigo-600/15 group-hover:scale-105 group-hover:bg-indigo-700 group-hover:text-white transition-all">
-                    <Icon icon="solar:bus-bold" width={20} />
+                  <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 group-hover:bg-indigo-700 group-hover:text-white transition-all">
+                    <Icon icon="solar:bus-bold" width={16} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
-                      Data Perjalanan Dinas
-                    </h4>
-                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                      Catat rincian transportasi &amp; biaya akomodasi
-                    </p>
+                    <h4 className="text-xs font-bold text-slate-900 group-hover:text-indigo-700">Data Perjalanan Dinas</h4>
+                    <p className="text-[10px] text-slate-500 truncate">Catat rincian transportasi &amp; akomodasi</p>
                   </div>
-                  <Icon
-                    icon="solar:arrow-right-linear"
-                    width={18}
-                    className="text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-1 transition-all"
-                  />
+                  <Icon icon="solar:arrow-right-linear" width={15} className="text-slate-300 group-hover:text-indigo-600" />
                 </Link>
 
-                {/* 3. Kwitansi Keuangan */}
                 <div
-                  className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200/60 flex items-center gap-3.5 opacity-60 select-none cursor-not-allowed"
+                  className="p-2.5 bg-slate-50/70 rounded-xl border border-slate-200/60 flex items-center gap-3 opacity-60 select-none cursor-not-allowed"
                   title="Modul Kwitansi sedang dalam tahap pengembangan"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
-                    <Icon icon="solar:bill-list-bold" width={20} />
+                  <div className="w-8 h-8 rounded-lg bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+                    <Icon icon="solar:bill-list-bold" width={16} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-700">Kwitansi Keuangan</h4>
-                      <span className="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-bold">
-                        Segera
-                      </span>
+                    <div className="flex items-center gap-1.5">
+                      <h4 className="text-xs font-bold text-slate-700">Kwitansi Keuangan</h4>
+                      <span className="text-[9px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full font-bold">Segera</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 truncate mt-0.5">Pembuatan tanda terima pencairan</p>
+                    <p className="text-[10px] text-slate-400 truncate">Pembuatan tanda terima pencairan</p>
                   </div>
-                  <Icon icon="solar:lock-bold" width={16} className="text-slate-400" />
+                  <Icon icon="solar:lock-bold" width={14} className="text-slate-400" />
                 </div>
 
-                {/* 4. SPD */}
                 <div
-                  className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200/60 flex items-center gap-3.5 opacity-60 select-none cursor-not-allowed"
+                  className="p-2.5 bg-slate-50/70 rounded-xl border border-slate-200/60 flex items-center gap-3 opacity-60 select-none cursor-not-allowed"
                   title="Modul SPD sedang dalam tahap pengembangan"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
-                    <Icon icon="solar:diploma-verified-bold" width={20} />
+                  <div className="w-8 h-8 rounded-lg bg-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+                    <Icon icon="solar:diploma-verified-bold" width={16} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-700">Surat Perjadin (SPD)</h4>
-                      <span className="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full font-bold">
-                        Segera
-                      </span>
+                    <div className="flex items-center gap-1.5">
+                      <h4 className="text-xs font-bold text-slate-700">Surat Perjadin (SPD)</h4>
+                      <span className="text-[9px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded-full font-bold">Segera</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 truncate mt-0.5">Format baku lembar SPD resmi</p>
+                    <p className="text-[10px] text-slate-400 truncate">Format baku lembar SPD resmi</p>
                   </div>
-                  <Icon icon="solar:lock-bold" width={16} className="text-slate-400" />
+                  <Icon icon="solar:lock-bold" width={14} className="text-slate-400" />
                 </div>
-
               </div>
             </div>
           </div>

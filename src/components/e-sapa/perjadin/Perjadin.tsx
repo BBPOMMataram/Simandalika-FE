@@ -279,21 +279,21 @@ export default function PerjadinComponent() {
 
     if (isFormOpen) {
         return (
-            <div className="py-8 px-4 sm:px-8 w-full max-w-full overflow-hidden">
+            <div className="p-4 sm:p-5 w-full max-w-full overflow-hidden">
                 <div className="max-w-[1400px] mx-auto">
-                    <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-8">
+                    <h1 className="text-lg sm:text-xl font-bold text-slate-800 mb-3">
                         {editId ? 'Ubah' : 'Tambah'} Rincian Perjalanan Dinas
                     </h1>
 
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                        <div className="p-8">
-                            <form onSubmit={handleFormSubmit} id="main">
-                                
+                    <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
+                        <div className="p-4 sm:p-5">
+                            <form onSubmit={handleFormSubmit} id="main" className="text-xs">
                                 {!editId && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 pb-8 border-b border-slate-100">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 pb-4 border-b border-slate-100">
                                         <div className="flex flex-col">
-                                            <label className="mb-2 text-sm font-semibold text-slate-700">Pilih Surat Tugas</label>
-                                            <SearchableSelect 
+                                            <label className="mb-1 text-xs font-semibold text-slate-700">Pilih Surat Tugas</label>
+                                            <SearchableSelect
+                                                compact
                                                 options={optSuratTugas.map((st: any) => ({
                                                     value: String(st.id),
                                                     label: `${st.nomor_surat}`,
@@ -310,67 +310,64 @@ export default function PerjadinComponent() {
                                                 required={!editId}
                                             />
                                         </div>
-                                    </div>
-                                )}
-
-                                {!editId && (
-                                    <div className="mb-8 flex items-center justify-between bg-teal-50 border border-teal-100 p-4 rounded-xl">
-                                        <div>
-                                            <h3 className="font-bold text-teal-800">Mode Penugasan Luar Daerah</h3>
-                                            <p className="text-xs text-teal-600 mt-0.5">Aktifkan ini jika perjalanan dinas menggunakan lebih dari satu moda transportasi.</p>
+                                        <div className="flex items-center justify-between bg-teal-50 border border-teal-100 px-3.5 py-2.5 rounded-lg">
+                                            <div>
+                                                <h3 className="font-bold text-teal-800 text-xs">Mode Penugasan Luar Daerah</h3>
+                                                <p className="text-[10px] text-teal-600">Aktifkan jika menggunakan &gt; 1 moda transportasi.</p>
+                                            </div>
+                                            <label className="cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    className="toggle toggle-success toggle-sm"
+                                                    checked={isLuarDaerah}
+                                                    onChange={(e) => setIsLuarDaerah(e.target.checked)}
+                                                />
+                                            </label>
                                         </div>
-                                        <label className="cursor-pointer">
-                                            <input 
-                                                type="checkbox" 
-                                                className="toggle toggle-success" 
-                                                checked={isLuarDaerah} 
-                                                onChange={(e) => setIsLuarDaerah(e.target.checked)} 
-                                            />
-                                        </label>
                                     </div>
                                 )}
 
                                 {petugasList.length > 0 && (
-                                    <div className="mb-6">
-                                        <h3 className="text-lg font-bold text-slate-800 mb-4">Rincian Pembiayaan Petugas</h3>
-                                        <div className="space-y-6">
+                                    <div className="mb-4">
+                                        <h3 className="text-sm font-bold text-slate-800 mb-3">Rincian Pembiayaan Petugas</h3>
+                                        <div className="space-y-4">
                                             {petugasList.map((p, idx) => (
-                                                <fieldset key={idx} className="bg-slate-50 border border-slate-200 p-6 rounded-2xl w-full relative pt-8">
-                                                    <h4 className="absolute -top-3 left-4 bg-white border border-slate-200 px-4 py-1.5 rounded-lg font-bold text-teal-700 text-sm shadow-sm flex items-center gap-2">
-                                                        <span className="material-symbols-outlined text-[16px]">person</span>
+                                                <fieldset key={idx} className="bg-slate-50 border border-slate-200 p-4 rounded-xl w-full relative pt-6">
+                                                    <h4 className="absolute -top-2.5 left-3 bg-white border border-slate-200 px-3 py-1 rounded-md font-bold text-teal-700 text-xs shadow-2xs flex items-center gap-1.5">
+                                                        <span className="material-symbols-outlined text-[14px]">person</span>
                                                         {p.nm_petugas}
                                                     </h4>
-                                                    
+
                                                     {/* TRANSPORT */}
                                                     {isLuarDaerah ? (
-                                                        <div className="w-full flex flex-col gap-3 mb-6 bg-white p-4 rounded-xl border border-slate-100">
-                                                            <div className="flex items-center justify-between mb-2">
-                                                                <label className="text-sm font-bold text-slate-700">Rute Transportasi Luar Kota</label>
-                                                                <button type="button" onClick={() => addTransportLuarRow(idx)} className="text-xs font-bold bg-slate-800 text-white px-3 py-1.5 rounded-lg hover:bg-slate-700 transition-colors">
+                                                        <div className="w-full flex flex-col gap-2 mb-3 bg-white p-3 rounded-lg border border-slate-100">
+                                                            <div className="flex items-center justify-between mb-1">
+                                                                <label className="text-xs font-bold text-slate-700">Rute Transportasi Luar Kota</label>
+                                                                <button type="button" onClick={() => addTransportLuarRow(idx)} className="text-[11px] font-bold bg-slate-800 text-white px-2.5 py-1 rounded-md hover:bg-slate-700 transition-colors cursor-pointer">
                                                                     + Tambah Rute
                                                                 </button>
                                                             </div>
                                                             {p.transports_luar.map((tl: any, tIdx: number) => (
-                                                                <div key={tIdx} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end bg-slate-50 p-3 rounded-lg border border-slate-200 relative group">
+                                                                <div key={tIdx} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2 items-end bg-slate-50 p-2 rounded-lg border border-slate-200">
                                                                     <div className="flex flex-col min-w-0">
-                                                                        <label className="text-[11px] font-bold text-slate-500 uppercase mb-1">Daerah</label>
-                                                                        <input type="text" className="bg-white rounded-lg border border-slate-200 py-2 px-3 focus:outline-none w-full text-sm" placeholder="Cth: Bali" value={tl.transport_name || ""} onChange={e => updateTransportLuar(idx, tIdx, "transport_name", e.target.value)} required />
+                                                                        <label className="text-[10px] font-bold text-slate-500 uppercase mb-0.5">Daerah</label>
+                                                                        <input type="text" className="bg-white rounded-md border border-slate-200 py-1.5 px-2.5 focus:outline-none w-full text-xs" placeholder="Cth: Bali" value={tl.transport_name || ""} onChange={e => updateTransportLuar(idx, tIdx, "transport_name", e.target.value)} required />
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0">
-                                                                        <label className="text-[11px] font-bold text-slate-500 uppercase mb-1">Nilai (Rp)</label>
-                                                                        <input type="number" className="bg-white rounded-lg border border-slate-200 py-2 px-3 focus:outline-none w-full text-sm" placeholder="0" value={tl.transport_nilai || ""} onChange={e => updateTransportLuar(idx, tIdx, "transport_nilai", e.target.value)} required />
+                                                                        <label className="text-[10px] font-bold text-slate-500 uppercase mb-0.5">Nilai (Rp)</label>
+                                                                        <input type="number" className="bg-white rounded-md border border-slate-200 py-1.5 px-2.5 focus:outline-none w-full text-xs" placeholder="0" value={tl.transport_nilai || ""} onChange={e => updateTransportLuar(idx, tIdx, "transport_nilai", e.target.value)} required />
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0">
-                                                                        <label className="text-[11px] font-bold text-slate-500 uppercase mb-1">Lok. Awal</label>
-                                                                        <input type="text" className="bg-white rounded-lg border border-slate-200 py-2 px-3 focus:outline-none w-full text-sm" placeholder="Bandara Bizam" value={tl.lokasi_awal || ""} onChange={e => updateTransportLuar(idx, tIdx, "lokasi_awal", e.target.value)} required />
+                                                                        <label className="text-[10px] font-bold text-slate-500 uppercase mb-0.5">Lok. Awal</label>
+                                                                        <input type="text" className="bg-white rounded-md border border-slate-200 py-1.5 px-2.5 focus:outline-none w-full text-xs" placeholder="Bandara Bizam" value={tl.lokasi_awal || ""} onChange={e => updateTransportLuar(idx, tIdx, "lokasi_awal", e.target.value)} required />
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0">
-                                                                        <label className="text-[11px] font-bold text-slate-500 uppercase mb-1">Lok. Tujuan</label>
-                                                                        <input type="text" className="bg-white rounded-lg border border-slate-200 py-2 px-3 focus:outline-none w-full text-sm" placeholder="Hotel ABC" value={tl.lokasi_tujuan || ""} onChange={e => updateTransportLuar(idx, tIdx, "lokasi_tujuan", e.target.value)} required />
+                                                                        <label className="text-[10px] font-bold text-slate-500 uppercase mb-0.5">Lok. Tujuan</label>
+                                                                        <input type="text" className="bg-white rounded-md border border-slate-200 py-1.5 px-2.5 focus:outline-none w-full text-xs" placeholder="Hotel ABC" value={tl.lokasi_tujuan || ""} onChange={e => updateTransportLuar(idx, tIdx, "lokasi_tujuan", e.target.value)} required />
                                                                     </div>
                                                                     <div className="flex flex-col min-w-0 relative">
-                                                                        <label className="text-[11px] font-bold text-slate-500 uppercase mb-1">Kendaraan</label>
-                                                                        <div className="flex gap-2 w-full">
+                                                                        <label className="text-[10px] font-bold text-slate-500 uppercase mb-0.5">Kendaraan</label>
+                                                                        <div className="flex gap-1.5 w-full">
                                                                             <div className="flex-1 min-w-0">
                                                                                 <SearchableSelect
                                                                                     compact
@@ -386,8 +383,8 @@ export default function PerjadinComponent() {
                                                                                 />
                                                                             </div>
                                                                             {p.transports_luar.length > 1 && (
-                                                                                <button type="button" onClick={() => removeTransportLuarRow(idx, tIdx)} className="bg-red-50 text-red-500 hover:bg-red-100 rounded-lg px-2 flex items-center justify-center shrink-0 border border-red-100 transition-colors">
-                                                                                    <span className="material-symbols-outlined text-[16px]">close</span>
+                                                                                <button type="button" onClick={() => removeTransportLuarRow(idx, tIdx)} className="bg-red-50 text-red-500 hover:bg-red-100 rounded-md px-1.5 flex items-center justify-center shrink-0 border border-red-100 transition-colors cursor-pointer">
+                                                                                    <span className="material-symbols-outlined text-[14px]">close</span>
                                                                                 </button>
                                                                             )}
                                                                         </div>
@@ -396,14 +393,15 @@ export default function PerjadinComponent() {
                                                             ))}
                                                         </div>
                                                     ) : (
-                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                                                             <div className="flex flex-col min-w-0">
-                                                                <label className="mb-2 text-xs font-bold text-slate-500 uppercase">Nilai Transport (Rp)</label>
-                                                                <input type="number" className="bg-white rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-2.5 px-4 text-slate-700 w-full" value={p.transport || ""} onChange={e => updateField(idx, "transport", e.target.value)} required />
+                                                                <label className="mb-1 text-[10px] font-bold text-slate-500 uppercase">Nilai Transport (Rp)</label>
+                                                                <input type="number" className="bg-white rounded-lg border border-slate-200 focus:border-teal-500 focus:outline-none py-1.5 px-3 text-slate-700 w-full text-xs" value={p.transport || ""} onChange={e => updateField(idx, "transport", e.target.value)} required />
                                                             </div>
                                                             <div className="flex flex-col min-w-0">
-                                                                <label className="mb-2 text-xs font-bold text-slate-500 uppercase">Jenis Kendaraan</label>
+                                                                <label className="mb-1 text-[10px] font-bold text-slate-500 uppercase">Jenis Kendaraan</label>
                                                                 <SearchableSelect
+                                                                    compact
                                                                     options={[
                                                                         { value: "Kendaraan Dinas", label: "Kendaraan Dinas" },
                                                                         { value: "Kendaraan Umum", label: "Kendaraan Umum" },
@@ -419,25 +417,22 @@ export default function PerjadinComponent() {
                                                     )}
 
                                                     {/* UH & PENGINAPAN */}
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                                         <div className="flex flex-col min-w-0">
-                                                            <label className="mb-2 text-xs font-bold text-slate-500 uppercase">Uang Harian (Rp)</label>
-                                                            <input type="number" className="bg-white rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-2.5 px-4 text-slate-700 w-full" value={p.uh || ""} onChange={e => updateField(idx, "uh", e.target.value)} required />
+                                                            <label className="mb-1 text-[10px] font-bold text-slate-500 uppercase">Uang Harian (Rp)</label>
+                                                            <input type="number" className="bg-white rounded-lg border border-slate-200 focus:border-teal-500 focus:outline-none py-1.5 px-3 text-slate-700 w-full text-xs" value={p.uh || ""} onChange={e => updateField(idx, "uh", e.target.value)} required />
                                                         </div>
                                                         <div className="flex flex-col min-w-0">
-                                                            <label className="mb-2 text-xs font-bold text-slate-500 uppercase">Keterangan UH</label>
-                                                            <input type="text" className="bg-white rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-2.5 px-4 text-slate-700 w-full" value={p.uh_ket || ""} onChange={e => updateField(idx, "uh_ket", e.target.value)} placeholder="Opsional" />
-                                                        </div>
-                                                    </div>
-                                                    
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                        <div className="flex flex-col min-w-0">
-                                                            <label className="mb-2 text-xs font-bold text-slate-500 uppercase">Nilai Penginapan (Rp)</label>
-                                                            <input type="number" className="bg-white rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-2.5 px-4 text-slate-700 w-full" value={p.penginapan || ""} onChange={e => updateField(idx, "penginapan", e.target.value)} />
+                                                            <label className="mb-1 text-[10px] font-bold text-slate-500 uppercase">Keterangan UH</label>
+                                                            <input type="text" className="bg-white rounded-lg border border-slate-200 focus:border-teal-500 focus:outline-none py-1.5 px-3 text-slate-700 w-full text-xs" value={p.uh_ket || ""} onChange={e => updateField(idx, "uh_ket", e.target.value)} placeholder="Opsional" />
                                                         </div>
                                                         <div className="flex flex-col min-w-0">
-                                                            <label className="mb-2 text-xs font-bold text-slate-500 uppercase">Keterangan Penginapan</label>
-                                                            <input type="text" className="bg-white rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-2.5 px-4 text-slate-700 w-full" value={p.penginapan_ket || ""} onChange={e => updateField(idx, "penginapan_ket", e.target.value)} placeholder="Nama Hotel/Penginapan" />
+                                                            <label className="mb-1 text-[10px] font-bold text-slate-500 uppercase">Nilai Penginapan (Rp)</label>
+                                                            <input type="number" className="bg-white rounded-lg border border-slate-200 focus:border-teal-500 focus:outline-none py-1.5 px-3 text-slate-700 w-full text-xs" value={p.penginapan || ""} onChange={e => updateField(idx, "penginapan", e.target.value)} />
+                                                        </div>
+                                                        <div className="flex flex-col min-w-0">
+                                                            <label className="mb-1 text-[10px] font-bold text-slate-500 uppercase">Keterangan Penginapan</label>
+                                                            <input type="text" className="bg-white rounded-lg border border-slate-200 focus:border-teal-500 focus:outline-none py-1.5 px-3 text-slate-700 w-full text-xs" value={p.penginapan_ket || ""} onChange={e => updateField(idx, "penginapan_ket", e.target.value)} placeholder="Nama Hotel/Penginapan" />
                                                         </div>
                                                     </div>
                                                 </fieldset>
@@ -446,20 +441,20 @@ export default function PerjadinComponent() {
                                     </div>
                                 )}
 
-                                <div className="flex items-center gap-4 mt-8 pt-6 border-t border-slate-100">
-                                    <button 
-                                        type="button" 
-                                        onClick={() => setIsFormOpen(false)} 
-                                        className="py-3 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors"
+                                <div className="flex items-center gap-2.5 mt-4 pt-3.5 border-t border-slate-100">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsFormOpen(false)}
+                                        className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors text-xs cursor-pointer"
                                     >
-                                        Batal & Kembali
+                                        Batal &amp; Kembali
                                     </button>
-                                    <button 
-                                        type="submit" 
+                                    <button
+                                        type="submit"
                                         disabled={isSubmitting}
-                                        className="py-3 px-8 bg-[#0f172a] hover:bg-slate-800 text-white font-medium rounded-xl transition-all flex items-center justify-center min-w-[120px]"
+                                        className="py-2 px-5 bg-[#0f172a] hover:bg-slate-800 text-white font-semibold rounded-lg transition-all flex items-center justify-center text-xs cursor-pointer"
                                     >
-                                        {isSubmitting ? <span className="loading loading-spinner loading-sm"></span> : "Simpan Data Perjadin"}
+                                        {isSubmitting ? <span className="loading loading-spinner loading-xs"></span> : "Simpan Data Perjadin"}
                                     </button>
                                 </div>
                             </form>
@@ -471,46 +466,40 @@ export default function PerjadinComponent() {
     }
 
     return (
-        <div className="py-8 px-4 sm:px-8 w-full max-w-full overflow-hidden">
+        <div className="p-4 sm:p-5 w-full max-w-full overflow-hidden">
             <div className="max-w-[1400px] mx-auto">
-                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
-                    <div>
-                        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">Manajemen Perjalanan Dinas</h1>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                        <button 
-                            onClick={handleOpenAdd}
-                            className="bg-[#0f172a] hover:bg-slate-800 text-white px-5 py-3 rounded-xl flex items-center gap-2 text-sm font-medium transition-all shadow-sm"
-                        >
-                            <span className="material-symbols-outlined text-[18px]">add</span>
-                            Tambah Perjadin
-                        </button>
-                    </div>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
+                    <h1 className="text-lg sm:text-xl font-bold text-slate-800">Manajemen Perjalanan Dinas</h1>
+                    <button
+                        onClick={handleOpenAdd}
+                        className="bg-[#0f172a] hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                    >
+                        <span className="material-symbols-outlined text-[16px]">add</span>
+                        Tambah Perjadin
+                    </button>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col mb-8">
-                    
+                <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col">
                     {/* Toolbar Search & Filter */}
-                    <div className="p-4 border-b border-slate-100 bg-white flex flex-col xl:flex-row gap-4 justify-between items-center">
-                        <form onSubmit={handleSearchSubmit} className="flex items-center w-full xl:w-auto flex-1 max-w-2xl bg-[#f4f6f8] rounded-xl px-4 py-2.5 transition-all">
-                            <span className="material-symbols-outlined text-slate-400 text-[20px]">search</span>
-                            <input 
-                                type="text" 
+                    <div className="p-3 border-b border-slate-100 bg-white flex flex-col sm:flex-row gap-2.5 justify-between items-center">
+                        <form onSubmit={handleSearchSubmit} className="flex items-center w-full sm:w-auto flex-1 max-w-md bg-[#f4f6f8] rounded-lg px-3 py-1.5">
+                            <span className="material-symbols-outlined text-slate-400 text-[16px]">search</span>
+                            <input
+                                type="text"
                                 placeholder="Cari berdasarkan nama kegiatan..."
-                                className="bg-transparent border-none focus:outline-none focus:ring-0 text-sm w-full ml-3 text-slate-700 placeholder:text-slate-400"
+                                className="bg-transparent border-none focus:outline-none focus:ring-0 text-xs w-full ml-2 text-slate-700 placeholder:text-slate-400"
                                 value={searchInput || ""}
                                 onChange={(e) => setSearchInput(e.target.value)}
                             />
                             <button type="submit" className="hidden">Submit</button>
                         </form>
 
-                        <div className="flex items-center gap-3 w-full xl:w-auto">
-                            <div className="flex items-center gap-2 bg-[#f4f6f8] rounded-xl px-4 py-2.5">
-                                <span className="text-sm text-slate-500">Baris:</span>
-                                {/* PENGAMAN NULL: || "" */}
-                                <select 
-                                    className="bg-transparent border-none focus:outline-none text-sm font-medium text-slate-700 cursor-pointer pr-2" 
-                                    value={perPage || "10"} 
+                        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                            <div className="flex items-center gap-1.5 bg-[#f4f6f8] rounded-lg px-2.5 py-1.5">
+                                <span className="text-xs text-slate-500">Baris:</span>
+                                <select
+                                    className="bg-transparent border-none focus:outline-none text-xs font-semibold text-slate-700 cursor-pointer"
+                                    value={perPage || "10"}
                                     onChange={(e) => {
                                         setPerPage(e.target.value);
                                         setCurrentPage(1);
@@ -523,162 +512,150 @@ export default function PerjadinComponent() {
                                     <option value="100">100</option>
                                 </select>
                             </div>
-                            
-                            <button 
+
+                            <button
                                 type="button"
                                 onClick={handleResetSearch}
-                                className="bg-[#f4f6f8] hover:bg-slate-200 rounded-xl p-2.5 text-slate-600 transition-colors flex items-center justify-center tooltip"
+                                className="bg-[#f4f6f8] hover:bg-slate-200 rounded-lg p-1.5 text-slate-600 transition-colors flex items-center justify-center tooltip cursor-pointer"
                                 data-tip="Muat Ulang"
                             >
-                                <span className="material-symbols-outlined text-[20px]">refresh</span>
+                                <span className="material-symbols-outlined text-[16px]">refresh</span>
                             </button>
                         </div>
                     </div>
 
                     {/* Table */}
                     <div className="overflow-x-auto w-full">
-                        <table className="w-full text-left text-sm whitespace-nowrap">
-                            <thead className="bg-white border-b border-slate-100 text-slate-800 font-bold text-[11px] uppercase tracking-widest">
+                        <table className="w-full text-left text-xs whitespace-nowrap">
+                            <thead className="bg-slate-50/80 border-b border-slate-200/80 text-slate-600 font-bold text-[10px] uppercase tracking-wider">
                                 <tr>
-                                    <th className="px-6 py-5 text-center w-16">No</th>
-                                    <th className="px-6 py-5 text-center w-36">Aksi</th>
-                                    <th className="px-6 py-5">Tanggal Surat</th>
-                                    <th className="px-6 py-5">Tanggal Tugas</th>
-                                    <th className="px-6 py-5">MAK Kegiatan</th>
-                                    <th className="px-6 py-5">Petugas</th>
-                                    <th className="px-6 py-5">Maksud Tugas</th>
-                                    <th className="px-6 py-5">Lokasi (ST)</th>
-                                    <th className="px-6 py-5">Nama Daerah</th>
-                                    <th className="px-6 py-5">Lokasi Awal</th>
-                                    <th className="px-6 py-5">Lokasi Tujuan</th>
-                                    <th className="px-6 py-5">Transport</th>
-                                    <th className="px-6 py-5">Uang Harian</th>
-                                    <th className="px-6 py-5">Penginapan</th>
+                                    <th className="px-3 py-2.5 text-center w-10">No</th>
+                                    <th className="px-3 py-2.5 text-center w-28">Aksi</th>
+                                    <th className="px-3 py-2.5">Tanggal Surat</th>
+                                    <th className="px-3 py-2.5">Tanggal Tugas</th>
+                                    <th className="px-3 py-2.5">MAK Kegiatan</th>
+                                    <th className="px-3 py-2.5">Petugas</th>
+                                    <th className="px-3 py-2.5">Maksud Tugas</th>
+                                    <th className="px-3 py-2.5">Lokasi (ST)</th>
+                                    <th className="px-3 py-2.5">Nama Daerah</th>
+                                    <th className="px-3 py-2.5">Lokasi Awal</th>
+                                    <th className="px-3 py-2.5">Lokasi Tujuan</th>
+                                    <th className="px-3 py-2.5">Transport</th>
+                                    <th className="px-3 py-2.5">Uang Harian</th>
+                                    <th className="px-3 py-2.5">Penginapan</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-50 text-slate-700">
+                            <tbody className="divide-y divide-slate-100 text-slate-700">
                                 {loading ? (
                                     <tr>
-                                        <td colSpan={14} className="px-6 py-12 text-center text-slate-400">
-                                            <span className="loading loading-spinner loading-lg text-teal-600"></span>
-                                            <p className="mt-3 text-sm font-medium">Memuat data perjalanan dinas...</p>
+                                        <td colSpan={14} className="px-4 py-8 text-center text-slate-400">
+                                            <span className="loading loading-spinner loading-md text-teal-600"></span>
+                                            <p className="mt-2 text-xs font-medium">Memuat data perjalanan dinas...</p>
                                         </td>
                                     </tr>
                                 ) : perjadinData.length === 0 ? (
                                     <tr>
-                                        <td colSpan={14} className="px-6 py-12 text-center text-slate-400">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <span className="material-symbols-outlined text-4xl mb-3 opacity-50">search_off</span>
-                                                <p className="text-sm font-medium">Data perjalanan dinas tidak ditemukan.</p>
-                                            </div>
+                                        <td colSpan={14} className="px-4 py-8 text-center text-slate-400">
+                                            <p className="text-xs font-medium">Data perjalanan dinas tidak ditemukan.</p>
                                         </td>
                                     </tr>
                                 ) : (
                                     perjadinData.map((item: any, index: number) => {
                                         const suratTugas = item.list_petugas?.surat_tugas;
-                                        
                                         const tglSurat = suratTugas?.tanggal_surat ? dayjs(suratTugas.tanggal_surat).format('DD MMM YYYY') : '-';
-                                        
                                         let tglTugas = '-';
                                         if (suratTugas?.tanggal_dari && suratTugas?.tanggal_sampai) {
                                             const tDari = dayjs(suratTugas.tanggal_dari).format('DD MMM YYYY');
                                             const tSampai = dayjs(suratTugas.tanggal_sampai).format('DD MMM YYYY');
                                             tglTugas = tDari === tSampai ? tDari : `${tDari} - ${tSampai}`;
                                         }
-
                                         const hasTransportLuar = item.transport_luar && item.transport_luar.length > 0;
 
                                         return (
-                                            <tr key={item.id} className="hover:bg-slate-50/50 transition-colors align-top">
-                                                <td className="px-6 py-5 text-center font-medium text-slate-500">{getStartingNumber() + index}</td>
-                                                
-                                                <td className="px-6 py-5 text-center">
-                                                    <div className="flex flex-wrap justify-center items-center gap-1.5 min-w-[120px]">
-                                                        <button onClick={() => handleDownloadKwitansi(item.id)} className="p-1 text-slate-400 hover:text-cyan-600 hover:bg-cyan-50 rounded transition-colors tooltip tooltip-top" data-tip="Unduh Kwitansi">
-                                                            <span className="material-symbols-outlined text-[16px]">download</span>
+                                            <tr key={item.id} className="hover:bg-slate-50/60 transition-colors align-top">
+                                                <td className="px-3 py-2.5 text-center font-medium text-slate-400">{getStartingNumber() + index}</td>
+
+                                                <td className="px-3 py-2.5 text-center">
+                                                    <div className="inline-flex flex-nowrap items-center gap-0.5">
+                                                        <button onClick={() => handleDownloadKwitansi(item.id)} className="p-1 text-slate-400 hover:text-cyan-600 hover:bg-cyan-50 rounded transition-colors tooltip tooltip-top cursor-pointer" data-tip="Unduh Kwitansi">
+                                                            <span className="material-symbols-outlined text-[15px]">download</span>
                                                         </button>
-                                                        <button onClick={() => handleDownloadNominatif(item.id)} className="p-1 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded transition-colors tooltip tooltip-top" data-tip="Unduh Nominatif">
-                                                            <span className="material-symbols-outlined text-[16px]">download</span>
+                                                        <button onClick={() => handleDownloadNominatif(item.id)} className="p-1 text-slate-400 hover:text-green-600 hover:bg-green-50 rounded transition-colors tooltip tooltip-top cursor-pointer" data-tip="Unduh Nominatif">
+                                                            <span className="material-symbols-outlined text-[15px]">download</span>
                                                         </button>
-                                                        <button onClick={() => handleOpenEdit(item)} className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors tooltip tooltip-bottom" data-tip="Edit">
-                                                            <span className="material-symbols-outlined text-[16px]">edit_square</span>
+                                                        <button onClick={() => handleOpenEdit(item)} className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors tooltip tooltip-bottom cursor-pointer" data-tip="Edit">
+                                                            <span className="material-symbols-outlined text-[15px]">edit_square</span>
                                                         </button>
-                                                        <button onClick={() => handleDelete(item.id)} className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors tooltip tooltip-bottom" data-tip="Hapus">
-                                                            <span className="material-symbols-outlined text-[16px]">delete</span>
+                                                        <button onClick={() => handleDelete(item.id)} className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors tooltip tooltip-bottom cursor-pointer" data-tip="Hapus">
+                                                            <span className="material-symbols-outlined text-[15px]">delete</span>
                                                         </button>
                                                     </div>
                                                 </td>
 
-                                                <td className="px-6 py-5">
-                                                    <div className="text-[11px] text-slate-500 inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded">
-                                                        <span className="material-symbols-outlined text-[12px]">edit_calendar</span> 
+                                                <td className="px-3 py-2.5">
+                                                    <div className="text-[10px] text-slate-500 inline-flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded">
+                                                        <span className="material-symbols-outlined text-[11px]">edit_calendar</span>
                                                         {tglSurat}
                                                     </div>
                                                 </td>
-                                                
-                                                <td className="px-6 py-5">
-                                                    <div className="text-slate-700 font-medium">{tglTugas}</div>
-                                                </td>
-                                                
-                                                <td className="px-6 py-5">
-                                                    <div className="inline-flex items-center gap-1.5 bg-[#eef2f6] text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+
+                                                <td className="px-3 py-2.5 font-medium text-slate-700">{tglTugas}</td>
+
+                                                <td className="px-3 py-2.5">
+                                                    <span className="inline-flex bg-[#eef2f6] text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">
                                                         {suratTugas?.mak_kegiatan || '-'}
-                                                    </div>
+                                                    </span>
                                                 </td>
-                                                
-                                                <td className="px-6 py-5 font-bold text-slate-800">{item.list_petugas?.petugas?.nm_petugas || '-'}</td>
-                                                
-                                                <td className="px-6 py-5">
-                                                    <div className="whitespace-normal min-w-[200px] leading-relaxed text-slate-600" title={suratTugas?.maksud_tugas}>
+
+                                                <td className="px-3 py-2.5 font-bold text-slate-800">{item.list_petugas?.petugas?.nm_petugas || '-'}</td>
+
+                                                <td className="px-3 py-2.5">
+                                                    <div className="whitespace-normal min-w-[180px] max-w-[240px] leading-snug text-slate-600 text-[11px]" title={suratTugas?.maksud_tugas}>
                                                         {suratTugas?.maksud_tugas || '-'}
                                                     </div>
                                                 </td>
-                                                
-                                                <td className="px-6 py-5">
-                                                    <div className="text-slate-700 font-medium inline-flex items-center gap-1">
-                                                        <span className="material-symbols-outlined text-[14px] text-teal-600">location_on</span>
+
+                                                <td className="px-3 py-2.5">
+                                                    <span className="text-slate-700 font-medium inline-flex items-center gap-0.5">
+                                                        <span className="material-symbols-outlined text-[13px] text-teal-600">location_on</span>
                                                         {suratTugas?.wilayah_tugas || '-'}
-                                                    </div>
+                                                    </span>
                                                 </td>
-                                                
-                                                <td className="px-6 py-5">
-                                                    <div className="flex flex-col gap-1 min-w-[120px]">
-                                                        {hasTransportLuar 
-                                                            ? item.transport_luar.map((t:any, i:number) => <span key={i} className="text-slate-600 bg-slate-50 px-2 py-0.5 rounded text-xs truncate" title={t.transport_name}>{t.transport_name}</span>)
-                                                            : <span className="text-slate-400">-</span>
-                                                        }
-                                                    </div>
-                                                </td>
-                                                
-                                                <td className="px-6 py-5">
-                                                    <div className="flex flex-col gap-1 min-w-[120px]">
-                                                        {hasTransportLuar 
-                                                            ? item.transport_luar.map((t:any, i:number) => <span key={i} className="text-slate-600 truncate" title={t.lokasi_awal}>{t.lokasi_awal}</span>)
-                                                            : <span className="text-slate-400">-</span>
-                                                        }
-                                                    </div>
-                                                </td>
-                                                
-                                                <td className="px-6 py-5">
-                                                    <div className="flex flex-col gap-1 min-w-[120px]">
-                                                        {hasTransportLuar 
-                                                            ? item.transport_luar.map((t:any, i:number) => <span key={i} className="text-slate-600 truncate" title={t.lokasi_tujuan}>{t.lokasi_tujuan}</span>)
-                                                            : <span className="text-slate-400">-</span>
-                                                        }
+
+                                                <td className="px-3 py-2.5">
+                                                    <div className="flex flex-col gap-0.5 max-w-[120px]">
+                                                        {hasTransportLuar
+                                                            ? item.transport_luar.map((t: any, i: number) => <span key={i} className="text-slate-600 bg-slate-50 px-1.5 py-0.5 rounded text-[10px] truncate" title={t.transport_name}>{t.transport_name}</span>)
+                                                            : <span className="text-slate-400">-</span>}
                                                     </div>
                                                 </td>
 
-                                                <td className="px-6 py-5 font-semibold text-slate-800">
-                                                    <div className="flex flex-col gap-1">
-                                                        {hasTransportLuar 
-                                                            ? item.transport_luar.map((t:any, i:number) => <span key={i}>{formatRp(t.transport_nilai)}</span>)
-                                                            : formatRp(item.transport)
-                                                        }
+                                                <td className="px-3 py-2.5">
+                                                    <div className="flex flex-col gap-0.5 max-w-[120px]">
+                                                        {hasTransportLuar
+                                                            ? item.transport_luar.map((t: any, i: number) => <span key={i} className="text-slate-600 truncate text-[11px]" title={t.lokasi_awal}>{t.lokasi_awal}</span>)
+                                                            : <span className="text-slate-400">-</span>}
                                                     </div>
                                                 </td>
-                                                
-                                                <td className="px-6 py-5 font-semibold text-slate-800">{formatRp(item.uh)}</td>
-                                                <td className="px-6 py-5 font-semibold text-slate-800">{formatRp(item.penginapan)}</td>
+
+                                                <td className="px-3 py-2.5">
+                                                    <div className="flex flex-col gap-0.5 max-w-[120px]">
+                                                        {hasTransportLuar
+                                                            ? item.transport_luar.map((t: any, i: number) => <span key={i} className="text-slate-600 truncate text-[11px]" title={t.lokasi_tujuan}>{t.lokasi_tujuan}</span>)
+                                                            : <span className="text-slate-400">-</span>}
+                                                    </div>
+                                                </td>
+
+                                                <td className="px-3 py-2.5 font-semibold text-slate-800">
+                                                    <div className="flex flex-col gap-0.5">
+                                                        {hasTransportLuar
+                                                            ? item.transport_luar.map((t: any, i: number) => <span key={i}>{formatRp(t.transport_nilai)}</span>)
+                                                            : formatRp(item.transport)}
+                                                    </div>
+                                                </td>
+
+                                                <td className="px-3 py-2.5 font-semibold text-slate-800">{formatRp(item.uh)}</td>
+                                                <td className="px-3 py-2.5 font-semibold text-slate-800">{formatRp(item.penginapan)}</td>
                                             </tr>
                                         );
                                     })
@@ -688,7 +665,7 @@ export default function PerjadinComponent() {
                     </div>
 
                     {/* Pagination Footer */}
-                    <div className="p-4 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center bg-white gap-4">
+                    <div className="px-4 py-2.5 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center bg-white gap-2">
                         <span className="text-xs font-medium text-slate-500">
                             Menampilkan <span className="font-bold text-slate-800">{perjadinData.length > 0 ? currentTampilDari : 0}</span> s/d <span className="font-bold text-slate-800">{perjadinData.length > 0 ? currentTampilSampai : 0}</span> dari <span className="font-bold text-slate-800">{totalData}</span> data
                         </span>

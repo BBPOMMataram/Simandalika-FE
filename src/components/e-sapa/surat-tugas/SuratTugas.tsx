@@ -368,76 +368,82 @@ export default function MasterSuratTugas() {
         const pembuatFungsi = showData.user?.employee?.fungsi?.name || '-';
 
         return (
-            <div className="py-8 px-4 sm:px-8 w-full max-w-full overflow-hidden">
+            <div className="p-4 sm:p-5 w-full max-w-full overflow-hidden">
                 <div className="max-w-[1400px] mx-auto">
-                    <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-8">
-                        Informasi Surat Tugas
-                    </h1>
+                    <div className="flex items-center justify-between mb-3">
+                        <h1 className="text-lg font-bold text-slate-800">Informasi Surat Tugas</h1>
+                        <button
+                            onClick={() => setIsShowOpen(false)}
+                            className="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors text-xs cursor-pointer"
+                        >
+                            ← Kembali ke Daftar
+                        </button>
+                    </div>
 
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden max-w-4xl">
-                        <div className="p-8">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8 pb-8 border-b border-slate-100">
-                                <div className="flex items-center gap-6">
-                                    <div>
-                                        <h2 className="text-2xl font-bold text-slate-800">{showData.nomor_surat}</h2>
-                                        <p className="text-slate-500 font-medium flex items-center gap-1 mt-1">
-                                            <span className="material-symbols-outlined text-[16px]">event</span> 
-                                            {dayjs(showData.tanggal_surat).format('DD MMMM YYYY')}
-                                        </p>
-                                    </div>
+                    <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden max-w-4xl">
+                        <div className="p-4 sm:p-5 space-y-4">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+                                <div>
+                                    <h2 className="text-base sm:text-lg font-bold text-slate-800">{showData.nomor_surat}</h2>
+                                    <p className="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5">
+                                        <span className="material-symbols-outlined text-[14px]">event</span>
+                                        {dayjs(showData.tanggal_surat).format('DD MMMM YYYY')}
+                                    </p>
                                 </div>
-                                <div className="text-left sm:text-right bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Dibuat Oleh</p>
-                                    <p className="text-slate-800 font-bold">{pembuatNama}</p>
-                                    <p className="text-xs text-slate-500">{pembuatFungsi}</p>
+                                <div className="text-left sm:text-right bg-slate-50 px-3 py-2 rounded-lg border border-slate-100">
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dibuat Oleh</p>
+                                    <p className="text-xs text-slate-800 font-bold">{pembuatNama}</p>
+                                    <p className="text-[11px] text-slate-500">{pembuatFungsi}</p>
                                 </div>
                             </div>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-12">
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
                                 <div>
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Tanggal Tugas</p>
-                                    <p className="text-slate-800 font-medium inline-flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                                        <span className="material-symbols-outlined text-[18px] text-slate-400">date_range</span>
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tanggal Tugas</p>
+                                    <p className="text-slate-800 font-semibold inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
+                                        <span className="material-symbols-outlined text-[15px] text-slate-400">date_range</span>
                                         {renderTanggalTugas()}
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Wilayah Tujuan</p>
-                                    <p className="text-slate-800 font-medium inline-flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                                        <span className="material-symbols-outlined text-[18px] text-teal-600">location_on</span>
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Wilayah Tujuan</p>
+                                    <p className="text-slate-800 font-semibold inline-flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
+                                        <span className="material-symbols-outlined text-[15px] text-teal-600">location_on</span>
                                         {showData.wilayah_tugas}
                                     </p>
                                 </div>
-                                <div className="md:col-span-2">
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Nama Kegiatan</p>
-                                    <p className="text-slate-800 font-medium text-lg">{showData.nama_kegiatan}</p>
-                                </div>
                                 <div>
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Kode MAK</p>
-                                    <p className="text-slate-800 font-medium">{showData.mak_kegiatan}</p>
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Kode MAK</p>
+                                    <p className="text-slate-800 font-mono font-semibold bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100 inline-block">
+                                        {showData.mak_kegiatan}
+                                    </p>
                                 </div>
-                                <div className="md:col-span-2">
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Maksud Tugas</p>
-                                    <p className="text-slate-800 bg-slate-50 p-4 rounded-xl border border-slate-100 leading-relaxed">
+                                <div className="md:col-span-3">
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Nama Kegiatan</p>
+                                    <p className="text-slate-800 font-bold text-sm">{showData.nama_kegiatan}</p>
+                                </div>
+                                <div className="md:col-span-3">
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Maksud Tugas</p>
+                                    <p className="text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 leading-relaxed">
                                         {showData.maksud_tugas}
                                     </p>
                                 </div>
-                                <div className="md:col-span-2">
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Daftar Petugas ({showData.list_petugas?.length || 0})</p>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="md:col-span-3">
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Daftar Petugas ({showData.list_petugas?.length || 0})</p>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                                         {showData.list_petugas?.map((lp: any, i: number) => {
                                             const sub = lp.petugas?.Jabatan || lp.petugas?.jabatan || lp.petugas?.Pangkat;
                                             return (
-                                                <div key={i} className="flex items-center gap-3 bg-white border border-slate-200 p-3 rounded-xl shadow-sm">
-                                                    <div className="w-8 h-8 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                                <div key={i} className="flex items-center gap-2 bg-white border border-slate-200 px-2.5 py-2 rounded-lg">
+                                                    <div className="w-6 h-6 rounded-full bg-[#0f172a] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
                                                         {i + 1}
                                                     </div>
                                                     <div className="flex flex-col min-w-0">
-                                                        <span className="font-semibold text-slate-700 truncate">
+                                                        <span className="font-semibold text-slate-700 truncate text-xs">
                                                             {lp.petugas?.nm_petugas || 'Petugas Tidak Diketahui'}
                                                         </span>
                                                         {sub && (
-                                                            <span className="text-xs text-slate-500 truncate">
+                                                            <span className="text-[10px] text-slate-500 truncate">
                                                                 {sub}
                                                             </span>
                                                         )}
@@ -449,39 +455,31 @@ export default function MasterSuratTugas() {
                                 </div>
                             </div>
 
-                            <div className="mt-10 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                                <button 
-                                    onClick={() => setIsShowOpen(false)} 
-                                    className="py-2.5 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors text-sm"
+                            <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+                                <button
+                                    onClick={() => handleDownloadFile(showData, 'docx')}
+                                    disabled={downloadingFormat !== null}
+                                    className="py-1.5 px-3.5 bg-[#2b579a] hover:bg-[#1e3e6f] disabled:opacity-50 text-white font-semibold rounded-lg transition-all text-xs flex items-center gap-1.5 cursor-pointer"
                                 >
-                                    Kembali ke Daftar
+                                    {downloadingFormat === 'docx' ? (
+                                        <span className="loading loading-spinner loading-xs"></span>
+                                    ) : (
+                                        <span className="material-symbols-outlined text-[15px]">description</span>
+                                    )}
+                                    <span>Unduh Word (.docx)</span>
                                 </button>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <button 
-                                        onClick={() => handleDownloadFile(showData, 'docx')} 
-                                        disabled={downloadingFormat !== null}
-                                        className="py-2.5 px-4 bg-[#2b579a] hover:bg-[#1e3e6f] disabled:opacity-50 text-white font-medium rounded-xl transition-all shadow-sm text-sm flex items-center gap-2 cursor-pointer"
-                                    >
-                                        {downloadingFormat === 'docx' ? (
-                                            <span className="loading loading-spinner loading-xs"></span>
-                                        ) : (
-                                            <span className="material-symbols-outlined text-[18px]">description</span>
-                                        )}
-                                        <span>Unduh Word (.docx)</span>
-                                    </button>
-                                    <button 
-                                        onClick={() => handleDownloadFile(showData, 'pdf')} 
-                                        disabled={downloadingFormat !== null}
-                                        className="py-2.5 px-4 bg-[#ea4335] hover:bg-[#c5221f] disabled:opacity-50 text-white font-medium rounded-xl transition-all shadow-sm text-sm flex items-center gap-2 cursor-pointer"
-                                    >
-                                        {downloadingFormat === 'pdf' ? (
-                                            <span className="loading loading-spinner loading-xs"></span>
-                                        ) : (
-                                            <span className="material-symbols-outlined text-[18px]">picture_as_pdf</span>
-                                        )}
-                                        <span>Unduh PDF (.pdf)</span>
-                                    </button>
-                                </div>
+                                <button
+                                    onClick={() => handleDownloadFile(showData, 'pdf')}
+                                    disabled={downloadingFormat !== null}
+                                    className="py-1.5 px-3.5 bg-[#ea4335] hover:bg-[#c5221f] disabled:opacity-50 text-white font-semibold rounded-lg transition-all text-xs flex items-center gap-1.5 cursor-pointer"
+                                >
+                                    {downloadingFormat === 'pdf' ? (
+                                        <span className="loading loading-spinner loading-xs"></span>
+                                    ) : (
+                                        <span className="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+                                    )}
+                                    <span>Unduh PDF (.pdf)</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -492,107 +490,108 @@ export default function MasterSuratTugas() {
 
     if (isFormOpen) {
         return (
-            <div className="py-8 px-4 sm:px-8 w-full max-w-full overflow-hidden">
+            <div className="p-4 sm:p-5 w-full max-w-full overflow-hidden">
                 <div className="max-w-[1400px] mx-auto">
-                    <div className="text-sm text-slate-500 mb-2">
-                        Surat Tugas (ST) <span className="mx-1">&gt;</span> <span className="text-teal-700 font-medium">Form</span>
+                    <div className="flex items-center justify-between mb-3">
+                        <div>
+                            <div className="text-[11px] text-slate-500">
+                                Surat Tugas (ST) <span className="mx-1">&gt;</span> <span className="text-teal-700 font-medium">Form</span>
+                            </div>
+                            <h1 className="text-lg font-bold text-slate-800">
+                                {formData.id ? 'Ubah' : 'Tambah'} Data Surat Tugas
+                            </h1>
+                        </div>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold text-slate-800 mb-8">
-                        {formData.id ? 'Ubah' : 'Tambah'} Data Surat Tugas
-                    </h1>
 
-                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                        <div className="p-8">
+                    <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
+                        <div className="p-4 sm:p-5">
                             {/* Alert Banner jika ada validasi error */}
                             {Object.keys(formErrors).length > 0 && (
-                                <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3 text-red-900 shadow-xs animate-shake">
-                                    <span className="material-symbols-outlined text-red-600 text-[24px] shrink-0 mt-0.5">error</span>
-                                    <div className="flex-1 text-sm">
+                                <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2.5 text-red-900">
+                                    <span className="material-symbols-outlined text-red-600 text-[18px] shrink-0 mt-0.5">error</span>
+                                    <div className="flex-1 text-xs">
                                         <p className="font-bold text-red-900">Perhatian: Formulir belum dapat disimpan!</p>
-                                        <p className="text-xs text-red-700 mt-1 leading-relaxed">
+                                        <p className="text-[11px] text-red-700 mt-0.5">
                                             {(formErrors['nomor-surat'] || formErrors['nomor_surat'])
-                                                ? "Nomor Surat Tugas sudah terdaftar / pernah digunakan sebelumnya. Silakan periksa kolom nomor surat dan gunakan nomor yang berbeda."
+                                                ? "Nomor Surat Tugas sudah terdaftar / pernah digunakan sebelumnya. Silakan gunakan nomor yang berbeda."
                                                 : Object.values(formErrors)[0]}
                                         </p>
                                     </div>
                                 </div>
                             )}
 
-                            <form onSubmit={handleFormSubmit} id="main">
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-                                    {/* Kolom Nomor Surat */}
+                            <form onSubmit={handleFormSubmit} id="main" className="space-y-3.5 text-xs">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                                     <div className="flex flex-col">
-                                        <label className="mb-2 text-sm font-semibold text-slate-700 flex items-center justify-between">
-                                            <span>Nomor Surat <span className="text-red-500">*</span></span>
+                                        <label className="mb-1 text-xs font-semibold text-slate-700">
+                                            Nomor Surat <span className="text-red-500">*</span>
                                         </label>
-                                        <div className="relative">
-                                            <input 
-                                                id="input-nomor-surat"
-                                                type="text" 
-                                                className={`rounded-xl border py-3 px-4 w-full text-sm transition-all focus:outline-none ${
-                                                    (formErrors['nomor-surat'] || formErrors['nomor_surat'])
-                                                        ? 'border-red-500 bg-red-50/40 text-red-900 focus:border-red-600 focus:ring-2 focus:ring-red-500/20 font-medium'
-                                                        : 'bg-slate-50 border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 text-slate-700'
-                                                }`}
-                                                value={formData.nomor_surat}
-                                                onChange={(e) => {
-                                                    setFormData({...formData, nomor_surat: e.target.value});
-                                                    if (formErrors['nomor-surat'] || formErrors['nomor_surat']) {
-                                                        setFormErrors(prev => {
-                                                            const copy = {...prev};
-                                                            delete copy['nomor-surat'];
-                                                            delete copy['nomor_surat'];
-                                                            return copy;
-                                                        });
-                                                    }
-                                                }}
-                                                placeholder="Cth: ST.02.01/BBPOM..."
-                                                required 
-                                            />
-                                        </div>
+                                        <input
+                                            id="input-nomor-surat"
+                                            type="text"
+                                            className={`rounded-lg border py-2 px-3 w-full text-xs transition-all focus:outline-none ${
+                                                (formErrors['nomor-surat'] || formErrors['nomor_surat'])
+                                                    ? 'border-red-500 bg-red-50/40 text-red-900 focus:border-red-600 font-medium'
+                                                    : 'bg-slate-50 border-slate-200 focus:bg-white focus:border-teal-500 text-slate-700'
+                                            }`}
+                                            value={formData.nomor_surat}
+                                            onChange={(e) => {
+                                                setFormData({...formData, nomor_surat: e.target.value});
+                                                if (formErrors['nomor-surat'] || formErrors['nomor_surat']) {
+                                                    setFormErrors(prev => {
+                                                        const copy = {...prev};
+                                                        delete copy['nomor-surat'];
+                                                        delete copy['nomor_surat'];
+                                                        return copy;
+                                                    });
+                                                }
+                                            }}
+                                            placeholder="Cth: ST.02.01/BBPOM..."
+                                            required
+                                        />
                                         {(formErrors['nomor-surat'] || formErrors['nomor_surat']) && (
-                                            <p className="text-xs text-red-600 font-semibold mt-1.5 flex items-center gap-1">
-                                                <span className="material-symbols-outlined text-[15px] shrink-0">info</span>
-                                                Nomor surat ini sudah terdaftar. Silakan ganti dengan nomor yang berbeda.
+                                            <p className="text-[11px] text-red-600 font-semibold mt-1">
+                                                Nomor surat ini sudah terdaftar.
                                             </p>
                                         )}
                                     </div>
                                     <div className="flex flex-col">
-                                        <label className="mb-2 text-sm font-semibold text-slate-700">Tanggal Surat <span className="text-red-500">*</span></label>
-                                        <input 
-                                            type="date" 
-                                            className="bg-slate-50 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-3 px-4 text-slate-700 w-full" 
+                                        <label className="mb-1 text-xs font-semibold text-slate-700">Tanggal Surat <span className="text-red-500">*</span></label>
+                                        <input
+                                            type="date"
+                                            className="bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:border-teal-500 focus:outline-none py-2 px-3 text-slate-700 w-full text-xs"
                                             value={formData.tanggal_surat}
                                             onChange={(e) => setFormData({...formData, tanggal_surat: e.target.value})}
-                                            required 
+                                            required
                                         />
                                     </div>
                                     <div className="flex flex-col">
-                                        <label className="mb-2 text-sm font-semibold text-slate-700">Rentang Waktu Tugas <span className="text-red-500">*</span></label>
-                                        <div className="flex items-center gap-2 w-full">
-                                            <input 
-                                                type="date" 
-                                                className="bg-slate-50 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-3 px-3 text-slate-700 w-full text-sm" 
+                                        <label className="mb-1 text-xs font-semibold text-slate-700">Rentang Waktu Tugas <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center gap-1.5 w-full">
+                                            <input
+                                                type="date"
+                                                className="bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:border-teal-500 focus:outline-none py-2 px-2.5 text-slate-700 w-full text-xs"
                                                 value={formData.tanggal_dari}
                                                 onChange={(e) => setFormData({...formData, tanggal_dari: e.target.value})}
-                                                required 
+                                                required
                                             />
                                             <span className="text-slate-400 font-bold">-</span>
-                                            <input 
-                                                type="date" 
-                                                className="bg-slate-50 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-3 px-3 text-slate-700 w-full text-sm" 
+                                            <input
+                                                type="date"
+                                                className="bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:border-teal-500 focus:outline-none py-2 px-2.5 text-slate-700 w-full text-xs"
                                                 value={formData.tanggal_sampai}
                                                 onChange={(e) => setFormData({...formData, tanggal_sampai: e.target.value})}
-                                                required 
+                                                required
                                             />
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                                     <div className="flex flex-col">
-                                        <label className="mb-2 text-sm font-semibold text-slate-700">Kegiatan Terkait</label>
-                                        <SearchableSelect 
+                                        <label className="mb-1 text-xs font-semibold text-slate-700">Kegiatan Terkait</label>
+                                        <SearchableSelect
+                                            compact
                                             options={optKegiatan.map((k: any) => ({
                                                 value: String(k.id),
                                                 label: k.kegiatan,
@@ -615,10 +614,10 @@ export default function MasterSuratTugas() {
                                         />
                                     </div>
                                     <div className="flex flex-col">
-                                        <label className="mb-2 text-sm font-semibold text-slate-700">Kode MAK (Otomatis)</label>
-                                        <input 
-                                            type="text" 
-                                            className="bg-slate-100 rounded-xl border border-slate-200 focus:outline-none py-3 px-4 text-slate-500 w-full cursor-not-allowed" 
+                                        <label className="mb-1 text-xs font-semibold text-slate-700">Kode MAK (Otomatis)</label>
+                                        <input
+                                            type="text"
+                                            className="bg-slate-100 rounded-lg border border-slate-200 focus:outline-none py-2 px-3 text-slate-500 w-full text-xs cursor-not-allowed"
                                             value={formData.mak}
                                             readOnly
                                             placeholder="Terisi setelah memilih kegiatan"
@@ -626,11 +625,11 @@ export default function MasterSuratTugas() {
                                     </div>
                                 </div>
 
-                                <div className="flex flex-col mb-6 w-full">
-                                    <label className="mb-2 text-sm font-semibold text-slate-700">Maksud Tugas</label>
-                                    <textarea 
-                                        rows={3} 
-                                        className="bg-slate-50 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-3 px-4 text-slate-700 w-full resize-none"
+                                <div className="flex flex-col w-full">
+                                    <label className="mb-1 text-xs font-semibold text-slate-700">Maksud Tugas</label>
+                                    <textarea
+                                        rows={2}
+                                        className="bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:border-teal-500 focus:outline-none py-2 px-3 text-slate-700 w-full text-xs resize-none"
                                         value={formData.maksud_tugas}
                                         onChange={(e) => setFormData({...formData, maksud_tugas: e.target.value})}
                                         required
@@ -638,10 +637,11 @@ export default function MasterSuratTugas() {
                                     ></textarea>
                                 </div>
 
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8 pb-6 border-b border-slate-100">
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pb-3 border-b border-slate-100">
                                     <div className="flex flex-col">
-                                        <label className="mb-2 text-sm font-semibold text-slate-700">Wilayah Penugasan</label>
-                                        <SearchableSelect 
+                                        <label className="mb-1 text-xs font-semibold text-slate-700">Wilayah Penugasan</label>
+                                        <SearchableSelect
+                                            compact
                                             options={optWilayah.map((w: any) => ({
                                                 value: w.name,
                                                 label: w.name
@@ -655,10 +655,11 @@ export default function MasterSuratTugas() {
                                     </div>
 
                                     <div className="flex flex-col">
-                                        <label className="mb-2 text-sm font-semibold text-slate-700">Tim Petugas Lapangan</label>
-                                        <div className="flex gap-2 w-full mb-3">
+                                        <label className="mb-1 text-xs font-semibold text-slate-700">Tim Petugas Lapangan</label>
+                                        <div className="flex gap-2 w-full mb-2">
                                             <div className="flex-1 min-w-0">
-                                                <SearchableSelect 
+                                                <SearchableSelect
+                                                    compact
                                                     options={optPetugas.map((p: any) => ({
                                                         value: String(p.id),
                                                         label: p.nm_petugas
@@ -669,68 +670,67 @@ export default function MasterSuratTugas() {
                                                     searchPlaceholder="Ketik nama petugas..."
                                                 />
                                             </div>
-                                            <button 
-                                                type="button" 
-                                                onClick={addPetugas} 
-                                                className="bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl px-4 transition-colors shrink-0 h-[46px] flex items-center justify-center cursor-pointer"
+                                            <button
+                                                type="button"
+                                                onClick={addPetugas}
+                                                className="bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg px-3.5 text-xs transition-colors shrink-0 flex items-center justify-center cursor-pointer"
                                             >
                                                 Tambah
                                             </button>
                                         </div>
 
                                         {formData.list_petugas.length > 0 ? (
-                                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                                                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Daftar Petugas Terpilih ({formData.list_petugas.length})</h3>
-                                                <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
+                                            <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                                                <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                                                    Daftar Petugas Terpilih ({formData.list_petugas.length})
+                                                </h3>
+                                                <div className="flex flex-col gap-1.5 max-h-36 overflow-y-auto pr-1">
                                                     {formData.list_petugas.map((p: any, i: number) => (
-                                                        <div key={i} className="flex justify-between items-center bg-white border border-slate-200 px-4 py-2.5 rounded-lg shadow-sm hover:border-slate-300 transition-colors">
-                                                            <div className="flex items-center gap-3 overflow-hidden">
-                                                                <span className="w-6 h-6 rounded bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">{i+1}</span>
+                                                        <div key={i} className="flex justify-between items-center bg-white border border-slate-200 px-2.5 py-1.5 rounded-md">
+                                                            <div className="flex items-center gap-2 overflow-hidden">
+                                                                <span className="w-5 h-5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold flex items-center justify-center shrink-0">{i+1}</span>
                                                                 <div className="flex flex-col min-w-0">
-                                                                    <span className="text-sm text-slate-800 font-semibold truncate">{p.nm_petugas}</span>
+                                                                    <span className="text-xs text-slate-800 font-semibold truncate">{p.nm_petugas}</span>
                                                                     {p.jabatan && (
-                                                                        <span className="text-xs text-slate-500 truncate flex items-center gap-1.5 mt-0.5">
-                                                                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0"></span>
-                                                                            {p.jabatan}
-                                                                        </span>
+                                                                        <span className="text-[10px] text-slate-500 truncate">{p.jabatan}</span>
                                                                     )}
                                                                 </div>
                                                             </div>
-                                                            <button 
-                                                                type="button" 
-                                                                onClick={() => removePetugas(p.id)} 
-                                                                className="text-slate-400 hover:text-red-500 transition-colors shrink-0 tooltip tooltip-left p-1"
-                                                                data-tip="Hapus dari daftar"
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => removePetugas(p.id)}
+                                                                className="text-slate-400 hover:text-red-500 transition-colors shrink-0 p-0.5 cursor-pointer"
+                                                                title="Hapus dari daftar"
                                                             >
-                                                                <span className="material-symbols-outlined text-[20px]">close</span>
+                                                                <span className="material-symbols-outlined text-[16px]">close</span>
                                                             </button>
                                                         </div>
                                                     ))}
                                                 </div>
                                             </div>
                                         ) : (
-                                            <div className="bg-slate-50 border border-slate-200 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-slate-400">
-                                                <span className="material-symbols-outlined text-3xl mb-2 opacity-50">group_add</span>
-                                                <p className="text-sm">Belum ada petugas yang dipilih</p>
+                                            <div className="bg-slate-50 border border-slate-200 border-dashed rounded-lg p-3 flex items-center justify-center gap-2 text-slate-400">
+                                                <span className="material-symbols-outlined text-lg opacity-60">group_add</span>
+                                                <p className="text-xs">Belum ada petugas yang dipilih</p>
                                             </div>
                                         )}
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-4">
-                                    <button 
-                                        type="button" 
-                                        onClick={() => setIsFormOpen(false)} 
-                                        className="py-3 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-colors"
+                                <div className="flex items-center gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsFormOpen(false)}
+                                        className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors text-xs cursor-pointer"
                                     >
-                                        Batal & Kembali
+                                        Batal &amp; Kembali
                                     </button>
-                                    <button 
-                                        type="submit" 
+                                    <button
+                                        type="submit"
                                         disabled={isSubmitting}
-                                        className="py-3 px-8 bg-[#0f172a] hover:bg-slate-800 text-white font-medium rounded-xl transition-all flex items-center justify-center min-w-[120px]"
+                                        className="py-2 px-5 bg-[#0f172a] hover:bg-slate-800 text-white font-semibold rounded-lg transition-all flex items-center justify-center text-xs cursor-pointer"
                                     >
-                                        {isSubmitting ? <span className="loading loading-spinner loading-sm"></span> : "Simpan Data ST"}
+                                        {isSubmitting ? <span className="loading loading-spinner loading-xs"></span> : "Simpan Data ST"}
                                     </button>
                                 </div>
                             </form>
@@ -742,46 +742,40 @@ export default function MasterSuratTugas() {
     }
 
     return (
-        <div className="py-8 px-4 sm:px-8 w-full max-w-full overflow-hidden">
+        <div className="p-4 sm:p-5 w-full max-w-full overflow-hidden">
             <div className="max-w-[1400px] mx-auto">
-                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
-                    <div>
-                        <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">Manajemen Surat Tugas</h1>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                        <button 
-                            onClick={handleOpenAdd}
-                            className="bg-[#0f172a] hover:bg-slate-800 text-white px-5 py-3 rounded-xl flex items-center gap-2 text-sm font-medium transition-all shadow-sm"
-                        >
-                            <span className="material-symbols-outlined text-[18px]">add</span>
-                            Buat Surat Tugas Baru
-                        </button>
-                    </div>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
+                    <h1 className="text-lg sm:text-xl font-bold text-slate-800">Manajemen Surat Tugas</h1>
+                    <button
+                        onClick={handleOpenAdd}
+                        className="bg-[#0f172a] hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                    >
+                        <span className="material-symbols-outlined text-[16px]">add</span>
+                        Buat Surat Tugas Baru
+                    </button>
                 </div>
 
-                {/* TABEL LANGSUNG DIMULAI DI SINI TANPA CARD SUMMARY */}
-                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col mb-8">
-                    
+                <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col">
                     {/* Toolbar Search & Filter */}
-                    <div className="p-4 border-b border-slate-100 bg-white flex flex-col xl:flex-row gap-4 justify-between items-center">
-                        <form onSubmit={handleSearchSubmit} className="flex items-center w-full xl:w-auto flex-1 max-w-2xl bg-[#f4f6f8] rounded-xl px-4 py-2.5 transition-all">
-                            <span className="material-symbols-outlined text-slate-400 text-[20px]">search</span>
-                            <input 
-                                type="text" 
+                    <div className="p-3 border-b border-slate-100 bg-white flex flex-col sm:flex-row gap-2.5 justify-between items-center">
+                        <form onSubmit={handleSearchSubmit} className="flex items-center w-full sm:w-auto flex-1 max-w-md bg-[#f4f6f8] rounded-lg px-3 py-1.5">
+                            <span className="material-symbols-outlined text-slate-400 text-[16px]">search</span>
+                            <input
+                                type="text"
                                 placeholder="Cari berdasarkan nama kegiatan..."
-                                className="bg-transparent border-none focus:outline-none focus:ring-0 text-sm w-full ml-3 text-slate-700 placeholder:text-slate-400"
+                                className="bg-transparent border-none focus:outline-none focus:ring-0 text-xs w-full ml-2 text-slate-700 placeholder:text-slate-400"
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
                             />
                             <button type="submit" className="hidden">Submit</button>
                         </form>
 
-                        <div className="flex items-center gap-3 w-full xl:w-auto">
-                            <div className="flex items-center gap-2 bg-[#f4f6f8] rounded-xl px-4 py-2.5">
-                                <span className="text-sm text-slate-500">Baris:</span>
-                                <select 
-                                    className="bg-transparent border-none focus:outline-none text-sm font-medium text-slate-700 cursor-pointer pr-2" 
-                                    value={perPage} 
+                        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                            <div className="flex items-center gap-1.5 bg-[#f4f6f8] rounded-lg px-2.5 py-1.5">
+                                <span className="text-xs text-slate-500">Baris:</span>
+                                <select
+                                    className="bg-transparent border-none focus:outline-none text-xs font-semibold text-slate-700 cursor-pointer"
+                                    value={perPage}
                                     onChange={(e) => {
                                         setPerPage(e.target.value);
                                         setCurrentPage(1);
@@ -794,47 +788,44 @@ export default function MasterSuratTugas() {
                                     <option value="100">100</option>
                                 </select>
                             </div>
-                            
-                            <button 
+
+                            <button
                                 type="button"
                                 onClick={handleResetSearch}
-                                className="bg-[#f4f6f8] hover:bg-slate-200 rounded-xl p-2.5 text-slate-600 transition-colors flex items-center justify-center tooltip"
+                                className="bg-[#f4f6f8] hover:bg-slate-200 rounded-lg p-1.5 text-slate-600 transition-colors flex items-center justify-center tooltip cursor-pointer"
                                 data-tip="Muat Ulang"
                             >
-                                <span className="material-symbols-outlined text-[20px]">refresh</span>
+                                <span className="material-symbols-outlined text-[16px]">refresh</span>
                             </button>
                         </div>
                     </div>
 
                     {/* Table */}
                     <div className="overflow-x-auto w-full">
-                        <table className="w-full text-left text-sm whitespace-nowrap">
-                            <thead className="bg-white border-b border-slate-100 text-slate-800 font-bold text-[11px] uppercase tracking-widest">
+                        <table className="w-full text-left text-xs whitespace-nowrap">
+                            <thead className="bg-slate-50/80 border-b border-slate-200/80 text-slate-600 font-bold text-[10px] uppercase tracking-wider">
                                 <tr>
-                                    <th className="px-6 py-5 text-center w-16">No</th>
-                                    <th className="px-6 py-5 text-center w-40">Aksi</th>
-                                    <th className="px-6 py-5">Nomor ST</th>
-                                    <th className="px-6 py-5">Tujuan & Waktu</th>
-                                    <th className="px-6 py-5">Kegiatan Terkait</th>
-                                    <th className="px-6 py-5">Tim Petugas</th>
-                                    <th className="px-6 py-5">Dibuat Oleh</th>
+                                    <th className="px-3 py-2.5 text-center w-10">No</th>
+                                    <th className="px-3 py-2.5 text-center w-28">Aksi</th>
+                                    <th className="px-3 py-2.5">Nomor ST</th>
+                                    <th className="px-3 py-2.5">Tujuan &amp; Waktu</th>
+                                    <th className="px-3 py-2.5">Kegiatan Terkait</th>
+                                    <th className="px-3 py-2.5">Tim Petugas</th>
+                                    <th className="px-3 py-2.5">Dibuat Oleh</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-50 text-slate-700">
+                            <tbody className="divide-y divide-slate-100 text-slate-700">
                                 {loading ? (
                                     <tr>
-                                        <td colSpan={7} className="px-6 py-12 text-center text-slate-400">
-                                            <span className="loading loading-spinner loading-lg text-teal-600"></span>
-                                            <p className="mt-3 text-sm font-medium">Memuat data surat tugas...</p>
+                                        <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
+                                            <span className="loading loading-spinner loading-md text-teal-600"></span>
+                                            <p className="mt-2 text-xs font-medium">Memuat data surat tugas...</p>
                                         </td>
                                     </tr>
                                 ) : suratTugas.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="px-6 py-12 text-center text-slate-400">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <span className="material-symbols-outlined text-4xl mb-3 opacity-50">search_off</span>
-                                                <p className="text-sm font-medium">Data surat tugas tidak ditemukan.</p>
-                                            </div>
+                                        <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
+                                            <p className="text-xs font-medium">Data surat tugas tidak ditemukan.</p>
                                         </td>
                                     </tr>
                                 ) : (
@@ -847,65 +838,64 @@ export default function MasterSuratTugas() {
                                         const pembuatFungsi = item.user?.employee?.fungsi?.name || '-';
 
                                         return (
-                                            <tr key={item.id} className="hover:bg-slate-50/50 transition-colors align-top">
-                                                <td className="px-6 py-5 text-center font-medium text-slate-500">{getStartingNumber() + index}</td>
-                                                
-                                                <td className="px-6 py-5 text-center">
-                                                    <div className="flex flex-wrap justify-center items-center gap-1.5 min-w-[120px]">
-                                                        <button onClick={() => handleOpenShow(item)} className="p-1 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded transition-colors tooltip tooltip-top" data-tip="Lihat">
-                                                            <span className="material-symbols-outlined text-[16px]">visibility</span>
+                                            <tr key={item.id} className="hover:bg-slate-50/60 transition-colors align-top">
+                                                <td className="px-3 py-2.5 text-center font-medium text-slate-400">{getStartingNumber() + index}</td>
+
+                                                <td className="px-3 py-2.5 text-center">
+                                                    <div className="inline-flex flex-nowrap items-center gap-0.5">
+                                                        <button onClick={() => handleOpenShow(item)} className="p-1 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded transition-colors tooltip tooltip-top cursor-pointer" data-tip="Lihat">
+                                                            <span className="material-symbols-outlined text-[15px]">visibility</span>
                                                         </button>
-                                                        <button onClick={() => setDownloadModalItem(item)} className="p-1 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded transition-colors tooltip tooltip-top" data-tip="Unduh Berkas ST">
-                                                            <span className="material-symbols-outlined text-[16px]">download</span>
+                                                        <button onClick={() => setDownloadModalItem(item)} className="p-1 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded transition-colors tooltip tooltip-top cursor-pointer" data-tip="Unduh Berkas ST">
+                                                            <span className="material-symbols-outlined text-[15px]">download</span>
                                                         </button>
-                                                        <button onClick={() => handleOpenEdit(item)} className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors tooltip tooltip-bottom" data-tip="Edit">
-                                                            <span className="material-symbols-outlined text-[16px]">edit_square</span>
+                                                        <button onClick={() => handleOpenEdit(item)} className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors tooltip tooltip-bottom cursor-pointer" data-tip="Edit">
+                                                            <span className="material-symbols-outlined text-[15px]">edit_square</span>
                                                         </button>
-                                                        <button onClick={() => handleDelete(item.id)} className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors tooltip tooltip-bottom" data-tip="Hapus">
-                                                            <span className="material-symbols-outlined text-[16px]">delete</span>
+                                                        <button onClick={() => handleDelete(item.id)} className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors tooltip tooltip-bottom cursor-pointer" data-tip="Hapus">
+                                                            <span className="material-symbols-outlined text-[15px]">delete</span>
                                                         </button>
                                                     </div>
                                                 </td>
 
-                                                <td className="px-6 py-5">
+                                                <td className="px-3 py-2.5">
                                                     <div className="font-bold text-slate-800">{item.nomor_surat}</div>
-                                                    <div className="text-[11px] text-slate-500 mt-1 inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded">
-                                                        <span className="material-symbols-outlined text-[12px]">edit_calendar</span> 
+                                                    <div className="text-[10px] text-slate-500 mt-0.5 inline-flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded">
+                                                        <span className="material-symbols-outlined text-[11px]">edit_calendar</span>
                                                         {dayjs(item.tanggal_surat).format('DD MMM YYYY')}
                                                     </div>
                                                 </td>
 
-                                                <td className="px-6 py-5">
+                                                <td className="px-3 py-2.5">
                                                     <div className="font-semibold text-slate-700">{item.wilayah_tugas}</div>
-                                                    <div className="text-xs text-slate-500 mt-1">{tglTugas}</div>
+                                                    <div className="text-[11px] text-slate-500 mt-0.5">{tglTugas}</div>
                                                 </td>
 
-                                                <td className="px-6 py-5">
-                                                    <div className="font-medium text-slate-800 max-w-[250px] truncate" title={item.nama_kegiatan}>
+                                                <td className="px-3 py-2.5">
+                                                    <div className="font-medium text-slate-800 max-w-[220px] truncate" title={item.nama_kegiatan}>
                                                         {item.nama_kegiatan}
                                                     </div>
-                                                    <div className="text-xs text-slate-500 mt-1">MAK: <span className="font-semibold text-slate-700">{item.mak_kegiatan}</span></div>
+                                                    <div className="text-[10px] text-slate-500 mt-0.5">MAK: <span className="font-semibold text-slate-700">{item.mak_kegiatan}</span></div>
                                                 </td>
-                                                
-                                                <td className="px-6 py-5">
-                                                    <div className="flex flex-col gap-1 min-w-[200px]">
+
+                                                <td className="px-3 py-2.5">
+                                                    <div className="flex flex-col gap-0.5 max-w-[190px]">
                                                         {item.list_petugas?.map((lp: any, idx: number) => (
-                                                            <div key={idx} className="text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1 rounded border border-slate-200 truncate font-medium flex items-center gap-2" title={lp.petugas?.nm_petugas}>
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0"></span>
+                                                            <div key={idx} className="text-[10px] text-slate-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/80 truncate font-medium" title={lp.petugas?.nm_petugas}>
                                                                 {lp.petugas?.nm_petugas || `Petugas ID: ${lp.petugas_id}`}
                                                             </div>
                                                         ))}
                                                     </div>
                                                 </td>
 
-                                                <td className="px-6 py-5">
+                                                <td className="px-3 py-2.5">
                                                     {item.user ? (
-                                                        <div className="flex flex-col bg-[#f8fafa] px-3 py-2 rounded-lg border border-slate-100">
-                                                            <span className="font-bold text-slate-700 whitespace-nowrap">{pembuatNama}</span>
-                                                            <span className="text-[10px] text-slate-500 uppercase tracking-wider mt-0.5 whitespace-nowrap">{pembuatFungsi}</span>
+                                                        <div className="flex flex-col bg-[#f8fafa] px-2.5 py-1 rounded-md border border-slate-100">
+                                                            <span className="font-bold text-slate-700 text-[11px] whitespace-nowrap">{pembuatNama}</span>
+                                                            <span className="text-[9px] text-slate-500 uppercase tracking-wider whitespace-nowrap">{pembuatFungsi}</span>
                                                         </div>
                                                     ) : (
-                                                        <span className="text-slate-400 italic text-xs">- Sistem -</span>
+                                                        <span className="text-slate-400 italic text-[11px]">- Sistem -</span>
                                                     )}
                                                 </td>
                                             </tr>
@@ -917,7 +907,7 @@ export default function MasterSuratTugas() {
                     </div>
 
                     {/* Pagination Footer */}
-                    <div className="p-4 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center bg-white gap-4">
+                    <div className="px-4 py-2.5 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center bg-white gap-2">
                         <span className="text-xs font-medium text-slate-500">
                             Menampilkan <span className="font-bold text-slate-800">{suratTugas.length > 0 ? currentTampilDari : 0}</span> s/d <span className="font-bold text-slate-800">{suratTugas.length > 0 ? currentTampilSampai : 0}</span> dari <span className="font-bold text-slate-800">{totalData}</span> data
                         </span>
