@@ -21,6 +21,8 @@ interface TestingListTableProps {
   onPageChange: (page: number) => void;
   /** Mode PIC Balai: tombol membuka formulir untuk ditinjau, bukan diisi. */
   review?: boolean;
+  /** false: hanya melihat (Pimpinan), tidak ada ajakan meninjau. */
+  canReview?: boolean;
 }
 
 export function TestingListTable({
@@ -29,6 +31,7 @@ export function TestingListTable({
   onSelectRisk,
   onPageChange,
   review = false,
+  canReview = true,
 }: TestingListTableProps) {
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
 
@@ -242,11 +245,11 @@ export function TestingListTable({
                         type="button"
                         onClick={() => onSelectRisk(r.id)}
                         className={`${
-                          (review ? status === "waiting" : r.can_edit !== false) ? primaryButton : secondaryButton
+                          (review ? canReview && status === "waiting" : r.can_edit !== false) ? primaryButton : secondaryButton
                         } whitespace-nowrap`}
                       >
                         {review
-                          ? status === "waiting" ? "Tinjau" : "Lihat"
+                          ? canReview && status === "waiting" ? "Tinjau" : "Lihat"
                           : r.can_edit === false ? "Lihat" : status === "not_started" ? "Isi" : status === "revision" ? "Perbaiki" : "Lanjutkan"}
                       </button>
                     </td>

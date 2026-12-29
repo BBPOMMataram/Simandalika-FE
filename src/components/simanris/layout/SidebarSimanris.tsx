@@ -210,7 +210,8 @@ const ROLE_MENUS: Record<SimanrisActorRole, MenuKey[]> = {
   katim: ["dashboard", "survei", "usulan-manris", "usulan-risiko"],
   pic_fungsi: ["dashboard", "survei", "entry-pengujian", "usulan-risiko"],
   pegawai: ["dashboard", "survei", "usulan-risiko"],
-  pimpinan: ["dashboard", "survei"],
+  // Hanya melihat: tombol aksi tidak muncul dan ditolak server.
+  pimpinan: ["dashboard", "survei", "usulan-manris", "usulan-risiko", "tinjau-pengujian"],
 };
 
 /**
@@ -238,6 +239,16 @@ export function simanrisMenuFor(me: SimanrisMe | null): SimanrisMenuItem[] {
     .filter((k) => keys.has(k))
     .map((k) => MENU_ITEMS[k])
     .filter((item) => me.permissions.includes(item.ability));
+}
+
+/** Keterangan halaman untuk Pimpinan, yang hanya melihat. */
+const PIMPINAN_DESCRIPTIONS: Record<string, string> = {
+  "/simanris/usulan-risiko": "Lihat usulan risiko semua fungsi dan perkembangannya.",
+  "/simanris/daftar-entry-pengujian": "Lihat hasil pengujian semua fungsi.",
+};
+
+export function pimpinanDescription(me: SimanrisMe | null, path: string | null): string | undefined {
+  return me?.is_pimpinan && !me.is_admin_mr && !me.is_superadmin && path ? PIMPINAN_DESCRIPTIONS[path] : undefined;
 }
 
 /** Halaman tambahan yang termasuk menu tertentu (sub-halaman). */

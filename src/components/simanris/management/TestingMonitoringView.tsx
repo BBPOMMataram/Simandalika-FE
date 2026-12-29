@@ -13,8 +13,9 @@ import { TESTING_STATUS_LABELS, type TestingListResponse, type TestingMonitoring
 const STATUSES = Object.keys(TESTING_STATUS_LABELS) as TestingStatus[];
 
 /**
- * Tinjau Pengujian (PIC Balai): ringkasan per fungsi, lalu daftar risikonya.
+ * Tinjau Pengujian (PIC Balai, Pimpinan): ringkasan per fungsi, lalu daftar risikonya.
  * Meninjau (setujui, minta perbaikan, buka ulang) dilakukan di formulir pengujian yang sama.
+ * Pimpinan membuka halaman yang sama tanpa tombol meninjau.
  */
 export function TestingMonitoringView() {
   const { can } = useSimanrisActor();
@@ -38,7 +39,7 @@ export function TestingMonitoringView() {
     if (canView) void load();
   }, [canView, load]);
 
-  if (!canView) return <ReadOnlyBanner>Menu ini hanya untuk PIC Balai.</ReadOnlyBanner>;
+  if (!canView) return <ReadOnlyBanner>Menu ini hanya untuk PIC Balai dan Pimpinan.</ReadOnlyBanner>;
 
   if (selected) {
     return (
@@ -130,6 +131,7 @@ export function TestingMonitoringView() {
 
 function FunctionTestings({ row, onBack }: { row: TestingMonitoringRow; onBack: () => void }) {
   // Mulai dari semua status supaya risiko yang baru ditinjau tetap terlihat di daftar.
+  const { can } = useSimanrisActor();
   const [status, setStatus] = useState<TestingStatus | "all">("all");
   const [page, setPage] = useState(1);
   const [list, setList] = useState<TestingListResponse | null>(null);
@@ -198,7 +200,7 @@ function FunctionTestings({ row, onBack }: { row: TestingMonitoringRow; onBack: 
       </div>
 
       {error && <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</div>}
-      {list && <TestingListTable records={list.records} loading={loading} review onSelectRisk={setOpenId} onPageChange={setPage} />}
+      {list && <TestingListTable records={list.records} loading={loading} review canReview={can("testing.review")} onSelectRisk={setOpenId} onPageChange={setPage} />}
       {openId !== null && <TestingDetailModal riskRecordId={openId} review onClose={() => setOpenId(null)} onSuccess={() => void load()} />}
     </div>
   );

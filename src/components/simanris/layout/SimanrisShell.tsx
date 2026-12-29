@@ -24,7 +24,7 @@ import {
 import { ConfirmProvider } from "../shared/ConfirmDialog";
 import { ToastProvider } from "../shared/Toast";
 import "./simanris-glass.css";
-import SidebarSimanris, { isSimanrisPathAllowed, resolveSimanrisPageMeta } from "./SidebarSimanris";
+import SidebarSimanris, { isSimanrisPathAllowed, pimpinanDescription, resolveSimanrisPageMeta } from "./SidebarSimanris";
 import { WORKSPACE_LABELS, WORKSPACE_PATH, WorkspacePicker } from "./WorkspacePicker";
 import { StatusGuideButton, StatusGuideModal, statusGuideFor } from "./StatusGuide";
 import { TaskProvider } from "./TaskReminder";
@@ -170,7 +170,7 @@ function SimanrisShellInner({
                   </h1>
                   {guide && <StatusGuideButton onClick={() => setGuideOpen(true)} />}
                 </div>
-                <p className="mt-0.5 text-sm text-slate-500">{pageMeta.description}</p>
+                <p className="mt-0.5 text-sm text-slate-500">{pimpinanDescription(me, pathname) ?? pageMeta.description}</p>
               </div>
             </div>
 
