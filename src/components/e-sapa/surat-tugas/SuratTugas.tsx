@@ -116,6 +116,14 @@ export default function MasterSuratTugas() {
         fetchOptions();
     }, [fetchData]);
 
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("action") === "create") {
+            handleOpenAdd();
+            window.history.replaceState({}, "", "/e-sapa/surat-tugas");
+        }
+    }, []);
+
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         setCurrentPage(1);
