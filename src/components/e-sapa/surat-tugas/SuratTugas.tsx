@@ -370,14 +370,8 @@ export default function MasterSuratTugas() {
         return (
             <div className="p-4 sm:p-5 w-full max-w-full overflow-hidden">
                 <div className="max-w-[1400px] mx-auto">
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="mb-3 max-w-4xl">
                         <h1 className="text-lg font-bold text-slate-800">Informasi Surat Tugas</h1>
-                        <button
-                            onClick={() => setIsShowOpen(false)}
-                            className="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors text-xs cursor-pointer"
-                        >
-                            ← Kembali ke Daftar
-                        </button>
                     </div>
 
                     <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden max-w-4xl">
@@ -455,9 +449,16 @@ export default function MasterSuratTugas() {
                                 </div>
                             </div>
 
-                            <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+                            <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                                 <button
-                                    onClick={() => handleDownloadFile(showData, 'docx')}
+                                    onClick={() => setIsShowOpen(false)}
+                                    className="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors text-xs cursor-pointer"
+                                >
+                                    ← Kembali ke Daftar
+                                </button>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        onClick={() => handleDownloadFile(showData, 'docx')}
                                     disabled={downloadingFormat !== null}
                                     className="py-1.5 px-3.5 bg-[#2b579a] hover:bg-[#1e3e6f] disabled:opacity-50 text-white font-semibold rounded-lg transition-all text-xs flex items-center gap-1.5 cursor-pointer"
                                 >
@@ -480,6 +481,7 @@ export default function MasterSuratTugas() {
                                     )}
                                     <span>Unduh PDF (.pdf)</span>
                                 </button>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -108,7 +108,7 @@ export default function DashboardESapa() {
 
         {/* 1. HEADER */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-3.5 border-b border-slate-200 gap-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
               Selamat Datang, <span className="text-teal-700">{userName}</span>
             </h1>
@@ -117,8 +117,8 @@ export default function DashboardESapa() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs">
+          <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 lg:ml-auto">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs whitespace-nowrap">
               <Icon icon="solar:calendar-date-bold" width={14} className="text-teal-600" />
               <span>{dayjs().format("dddd, DD MMMM YYYY")}</span>
               <span className="text-slate-300">|</span>
@@ -127,7 +127,7 @@ export default function DashboardESapa() {
 
             <Link
               href="/e-sapa/surat-tugas"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-[0.98] whitespace-nowrap"
             >
               <Icon icon="solar:add-circle-bold" width={15} />
               <span>Buat Surat Tugas Baru</span>
