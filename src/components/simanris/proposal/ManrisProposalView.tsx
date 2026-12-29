@@ -8,7 +8,6 @@ import {
   ExternalLink,
   Eye,
   FileText,
-  Filter,
   Info,
   Link2,
   Loader2,
@@ -23,10 +22,11 @@ import { useSimanrisActor } from "../context/SimanrisActorContext";
 import { SubmissionWindowBanner } from "./SubmissionWindowBanner";
 import { SubmissionPeriodView } from "../management/SubmissionPeriodView";
 import { useConfirm } from "../shared/ConfirmDialog";
+import { useToast } from "../shared/Toast";
+import { useUnsavedChanges } from "../shared/useUnsavedChanges";
 import {
   MANRIS_VERIFICATION_LABELS,
   type ManrisChangeType,
-  type ManrisCompleteness,
   type ManrisProposalFilters,
   type ManrisProposalItem,
   type ManrisProposalListData,
@@ -39,7 +39,6 @@ import {
   Modal,
   Pagination,
   ReadOnlyBanner,
-  StatCard,
   extractFieldErrors,
   formatDateWita,
   inputClass,
@@ -52,13 +51,13 @@ const ACCEPTED_FILES = ".pdf,.docx,.jpg,.jpeg,.png";
 
 const VERIFICATION_STYLES: Record<ManrisVerificationStatus, string> = {
   pending: "bg-slate-100 text-slate-700",
-  verified: "bg-emerald-100 text-emerald-800",
+  verified: "bg-green-100 text-green-800",
   revision: "bg-amber-100 text-amber-800",
 };
 
 function VerificationPill({ status }: { status: ManrisVerificationStatus }) {
   return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${VERIFICATION_STYLES[status] ?? ""}`}>
+    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${VERIFICATION_STYLES[status] ?? ""}`}>
       {MANRIS_VERIFICATION_LABELS[status] ?? status}
     </span>
   );
@@ -87,10 +86,11 @@ function changeSummaryText(item: Pick<ManrisProposalItem, "change_type" | "new_r
  * Menu Usulan Manris (/simanris/usulan-manris) — laporan inisiasi manajemen risiko per fungsi.
  * - Katim terikat pada fungsinya: hanya dapat mengisi/mengubah Usulan Manris untuk fungsi itu. Admin MR: semua fungsi.
  * - Pimpinan: lihat & ekspor saja.
- * - Ubah/hapus: penginput, Katim fungsi itu, PIC fungsi, Admin MR. Verifikasi: Admin MR.
+ * - Ubah/hapus: penginput, Katim fungsi itu, PIC fungsi, Admin MR. Ubah status: PIC Balai.
  * Satu laporan per fungsi per periode; aturan ditegakkan ulang di backend.
+ * history = true: riwayat laporan lama di halaman Rekap Manris (hanya baca, tanpa jadwal pengisian).
  */
-export function ManrisProposalView() {
+export function ManrisProposalView({ history = false }: { history?: boolean }) {
   const { me, can } = useSimanrisActor();
   // Dinaikkan setiap PIC mengubah jadwal agar banner jadwal ikut diperbarui.
   const [scheduleVersion, setScheduleVersion] = useState(0);
@@ -110,7 +110,7 @@ export function ManrisProposalView() {
   const [data, setData] = useState<ManrisProposalListData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const toast = useToast();
   const confirmAction = useConfirm();
   const [exporting, setExporting] = useState(false);
 
@@ -167,7 +167,7 @@ export function ManrisProposalView() {
   };
 
   const afterChange = (message: string) => {
-    setNotice(message);
+    toast.success(message);
     setFormTarget(null);
     setVerifyTarget(null);
     setDetailTarget(null);
@@ -175,61 +175,50 @@ export function ManrisProposalView() {
   };
 
   const handleDelete = async (item: ManrisProposalItem) => {
-    const ok = await confirmAction({
-      action: "delete",
-      entity: "Usulan Manris",
-      message: (
+    setError(null);
+    try {
+      const ok = await confirmAction({
+        action: "delete",
+        entity: "Usulan Manris",
+        message: (
         <>
           Laporan <strong>{item.function_name}</strong> periode {item.period_name} akan dihapus. Setelah itu fungsi ini dapat melapor ulang.
         </>
-      ),
-    });
-    if (!ok) return;
-    setError(null);
-    try {
-      await simanrisApi.deleteManrisProposal(item.id);
-      afterChange("Usulan Manris dihapus.");
+        ),
+        onConfirm: () => simanrisApi.deleteManrisProposal(item.id),
+      });
+      if (ok) afterChange("Usulan Manris dihapus.");
     } catch (err) {
       setError(extractApiErrorMessage(err, "Gagal menghapus Usulan Manris."));
     }
   };
 
-  const openReported = (proposalId: number | null) => {
-    const item = data?.items.find((i) => i.id === proposalId);
-    if (item) setDetailTarget(item);
-  };
-
   const readOnlyReason = useMemo(() => {
     if (canCreate) return null;
-    if (me?.is_katim && !me.is_pimpinan) return "Fungsi Anda belum terdeteksi sehingga belum dapat mengisi Usulan Manris. Hubungi PIC SIMANRIS.";
+    if (me?.is_katim && !me.is_pimpinan) return "Fungsi Anda belum terdeteksi sehingga belum dapat mengisi Usulan Manris. Hubungi PIC Balai.";
     if (me?.is_pimpinan) return "Pimpinan memiliki akses lihat dan ekspor pada Usulan Manris.";
     return "Akun Anda hanya memiliki akses lihat pada Usulan Manris.";
   }, [canCreate, me]);
 
   return (
     <div className="space-y-5">
-      <SubmissionWindowBanner key={scheduleVersion} type="manris_proposal" />
-      {can("submission_period.manage") && (
-        <SubmissionPeriodView submissionType="manris_proposal" onChanged={() => setScheduleVersion((v) => v + 1)} />
-      )}
-      <section className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-        <div className="max-w-2xl">
-          <h2 className="text-base font-bold text-slate-900">Usulan Manris</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Laporan inisiasi manajemen risiko per fungsi: jumlah risiko, ada atau tidaknya risiko baru/berubah, link data dukung,
-            dan notulensi rapat pembahasan. Setiap fungsi cukup satu laporan per periode.
-          </p>
-          {fillScope && fillFunctions.length > 0 && (
-            <p className="mt-1 text-xs font-semibold text-[#004281]">
-              Anda hanya dapat mengisi untuk fungsi: {fillFunctions.map((f) => f.name).join(", ")}.
-            </p>
+      {!history && (
+        <>
+          <SubmissionWindowBanner key={scheduleVersion} type="manris_proposal" />
+          {can("submission_period.manage") && (
+            <SubmissionPeriodView submissionType="manris_proposal" onChanged={() => setScheduleVersion((v) => v + 1)} />
           )}
-        </div>
+        </>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate-600">
+          {fillScope && fillFunctions.length > 0 && <>Anda mengisi untuk fungsi {fillFunctions.map((f) => f.name).join(", ")}.</>}
+        </p>
         <div className="flex flex-wrap gap-2">
           {canExport && (
             <button type="button" onClick={() => void handleExport()} disabled={exporting} className={secondaryButton}>
               {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              Ekspor Excel
+              Unduh Excel
             </button>
           )}
           {canCreate && (
@@ -239,30 +228,12 @@ export function ManrisProposalView() {
             </button>
           )}
         </div>
-      </section>
+      </div>
 
-      {readOnlyReason && <ReadOnlyBanner>{readOnlyReason}</ReadOnlyBanner>}
-      {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          {notice}
-        </div>
-      )}
+      {readOnlyReason && !history && <ReadOnlyBanner>{readOnlyReason}</ReadOnlyBanner>}
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-      {data?.completeness && (
-        <CompletenessCard
-          completeness={data.completeness}
-          canFill={(functionId) => can("manris.create", functionId)}
-          onFill={(functionId) => setFormTarget({ item: null, functionId })}
-          onOpen={openReported}
-        />
-      )}
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-          <Filter className="h-3.5 w-3.5" /> Filter
-        </div>
+      <section className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <select
             value={filters.period_id ?? ""}
@@ -294,9 +265,9 @@ export function ManrisProposalView() {
             value={filters.verification_status ?? ""}
             onChange={(e) => setFilter({ verification_status: (e.target.value || "") as ManrisVerificationStatus | "" })}
             className={inputClass}
-            aria-label="Status verifikasi"
+            aria-label="Status"
           >
-            <option value="">Semua status verifikasi</option>
+            <option value="">Semua status</option>
             {(Object.keys(MANRIS_VERIFICATION_LABELS) as ManrisVerificationStatus[]).map((s) => (
               <option key={s} value={s}>
                 {MANRIS_VERIFICATION_LABELS[s]}
@@ -316,9 +287,9 @@ export function ManrisProposalView() {
       </section>
 
       <section className="space-y-3">
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs">
+        <div className="overflow-x-auto rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
           <table className="min-w-full text-sm">
-            <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-2.5">Periode</th>
                 <th className="px-4 py-2.5">Fungsi</th>
@@ -326,7 +297,7 @@ export function ManrisProposalView() {
                 <th className="px-4 py-2.5">Perubahan</th>
                 <th className="px-4 py-2.5">Data Dukung</th>
                 <th className="px-4 py-2.5">Notulensi</th>
-                <th className="px-4 py-2.5">Verifikasi</th>
+                <th className="px-4 py-2.5">Status</th>
                 <th className="px-4 py-2.5">Penginput</th>
                 <th className="px-4 py-2.5 text-right">Aksi</th>
               </tr>
@@ -374,7 +345,7 @@ export function ManrisProposalView() {
                           <Eye className="h-4 w-4" />
                         </button>
                         {item.can_verify && (
-                          <button type="button" onClick={() => setVerifyTarget(item)} className={secondaryButton} aria-label="Verifikasi">
+                          <button type="button" onClick={() => setVerifyTarget(item)} className={secondaryButton} aria-label="Ubah status">
                             <CheckCircle2 className="h-4 w-4" />
                           </button>
                         )}
@@ -417,74 +388,8 @@ export function ManrisProposalView() {
           onEdit={detailTarget.can_edit ? () => setFormTarget({ item: detailTarget }) : undefined}
         />
       )}
-      {verifyTarget && <VerifyModal item={verifyTarget} onClose={() => setVerifyTarget(null)} onSaved={() => afterChange("Status verifikasi diperbarui.")} />}
+      {verifyTarget && <VerifyModal item={verifyTarget} onClose={() => setVerifyTarget(null)} onSaved={() => afterChange("Status diperbarui.")} />}
     </div>
-  );
-}
-
-function CompletenessCard({
-  completeness,
-  canFill,
-  onFill,
-  onOpen,
-}: {
-  completeness: ManrisCompleteness;
-  canFill: (functionId: number) => boolean;
-  onFill: (functionId: number) => void;
-  onOpen: (proposalId: number | null) => void;
-}) {
-  const pct = completeness.functions_total ? Math.round((completeness.functions_reported / completeness.functions_total) * 100) : 0;
-
-  return (
-    <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900">Kelengkapan Laporan per Fungsi</h3>
-          <p className="text-xs text-slate-500">{completeness.period_name}</p>
-        </div>
-        <p className="text-sm font-semibold text-[#004281]">
-          {completeness.functions_reported}/{completeness.functions_total} fungsi sudah melapor
-        </p>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-        <div className="h-full rounded-full bg-[#005baa] transition-all" style={{ width: `${pct}%` }} />
-      </div>
-      <div className="grid grid-cols-3 gap-3">
-        <StatCard label="Jumlah risiko" value={completeness.total_risks} />
-        <StatCard label="Risiko baru" value={completeness.total_new} tone="emerald" />
-        <StatCard label="Risiko berubah" value={completeness.total_modified} tone="amber" />
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-        {completeness.functions.map((f) => (
-          <div
-            key={f.function_id}
-            className={`rounded-xl border px-3 py-2.5 ${f.reported ? "border-emerald-200 bg-emerald-50/60" : "border-dashed border-slate-300 bg-slate-50"}`}
-          >
-            <p className="text-xs font-semibold text-slate-900">{f.name}</p>
-            {f.reported ? (
-              <>
-                <p className="mt-1 text-[11px] text-emerald-800">
-                  <CheckCircle2 className="mr-1 inline h-3 w-3" />
-                  {f.total_risks} risiko · {f.change_type_label}
-                </p>
-                <button type="button" onClick={() => onOpen(f.proposal_id)} className="mt-1.5 text-[11px] font-semibold text-[#005baa] hover:underline">
-                  Lihat laporan
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="mt-1 text-[11px] text-slate-500">Belum melapor</p>
-                {canFill(f.function_id) && (
-                  <button type="button" onClick={() => onFill(f.function_id)} className="mt-1.5 text-[11px] font-semibold text-[#005baa] hover:underline">
-                    Isi sekarang
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-    </section>
   );
 }
 
@@ -520,6 +425,11 @@ function ManrisFormModal({
   const [notulensiLink, setNotulensiLink] = useState(target?.notulensi_link ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [removeFile, setRemoveFile] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const { confirmLeave } = useUnsavedChanges(dirty);
+  const requestClose = async () => {
+    if (await confirmLeave()) onClose();
+  };
   const confirmAction = useConfirm();
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -613,11 +523,11 @@ function ManrisFormModal({
     <Modal
       wide
       title={target ? "Ubah Usulan Manris" : "Isi Usulan Manris"}
-      subtitle="Satu laporan per fungsi per periode. Laporan yang diubah setelah diverifikasi akan kembali menunggu verifikasi."
-      onClose={onClose}
+      subtitle="Satu laporan per fungsi per periode. Laporan yang diubah setelah disetujui akan kembali menunggu tinjauan."
+      onClose={() => void requestClose()}
       footer={
         <>
-          <button type="button" onClick={onClose} className={secondaryButton}>
+          <button type="button" onClick={() => void requestClose()} className={secondaryButton}>
             Batal
           </button>
           <button type="button" onClick={() => void submit()} disabled={saving} className={primaryButton}>
@@ -627,7 +537,7 @@ function ManrisFormModal({
         </>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-5" onChange={() => setDirty(true)}>
         {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
 
         <div className="grid gap-3 sm:grid-cols-3">
@@ -746,7 +656,7 @@ function ManrisFormModal({
             <p className="text-xs font-semibold text-slate-700">
               Notulensi rapat <span className="text-red-500">*</span>
             </p>
-            <p className="text-[11px] text-slate-500">Isi minimal salah satu: teks, link, atau unggah berkas (PDF/DOCX/JPG/PNG, maks. {MAX_FILE_MB} MB).</p>
+            <p className="text-xs text-slate-500">Isi minimal salah satu: teks, link, atau unggah berkas (PDF/DOCX/JPG/PNG, maks. {MAX_FILE_MB} MB).</p>
           </div>
           <textarea
             rows={3}
@@ -848,13 +758,13 @@ function DetailModal({ item, onClose, onEdit }: { item: ManrisProposalItem; onCl
           )
         )}
         {row(
-          "Verifikasi",
+          "Status",
           <span className="flex flex-wrap items-center gap-2">
             <VerificationPill status={item.verification_status} />
             {item.verified_by_name && <span className="text-xs text-slate-500">oleh {item.verified_by_name} · {formatDateWita(item.verified_at)}</span>}
           </span>
         )}
-        {item.verification_notes && row("Catatan verifikasi", <span className="whitespace-pre-line">{item.verification_notes}</span>)}
+        {item.verification_notes && row("Catatan", <span className="whitespace-pre-line">{item.verification_notes}</span>)}
         {row("Penginput", `${item.submitted_by_name}${item.submitted_by_function_name ? ` · ${item.submitted_by_function_name}` : ""}`)}
         {row("Terakhir diubah", `${formatDateWita(item.updated_at, true)}${item.updated_by_name ? ` oleh ${item.updated_by_name}` : ""}`)}
       </dl>
@@ -873,14 +783,14 @@ function VerifyModal({ item, onClose, onSaved }: { item: ManrisProposalItem; onC
   const submit = async () => {
     const ok = await confirmAction({
       action: "status",
-      entity: "verifikasi Usulan Manris",
-      title: "Simpan hasil verifikasi?",
+      entity: "status Usulan Manris",
+      title: "Simpan status?",
       details: [
         { label: "Fungsi", value: item.function_name },
         { label: "Periode", value: item.period_name },
         { label: "Status baru", value: MANRIS_VERIFICATION_LABELS[status] ?? status },
       ],
-      confirmLabel: "Ya, simpan verifikasi",
+      confirmLabel: "Ya, simpan",
     });
     if (!ok) return;
     setSaving(true);
@@ -891,7 +801,7 @@ function VerifyModal({ item, onClose, onSaved }: { item: ManrisProposalItem; onC
       onSaved();
     } catch (err) {
       setErrors(extractFieldErrors(err));
-      setError(extractApiErrorMessage(err, "Gagal memperbarui verifikasi."));
+      setError(extractApiErrorMessage(err, "Gagal memperbarui status."));
     } finally {
       setSaving(false);
     }
@@ -899,7 +809,7 @@ function VerifyModal({ item, onClose, onSaved }: { item: ManrisProposalItem; onC
 
   return (
     <Modal
-      title="Verifikasi Usulan Manris"
+      title="Ubah status Usulan Manris"
       subtitle={`${item.function_name} · ${item.period_name ?? ""}`}
       onClose={onClose}
       footer={
@@ -917,7 +827,7 @@ function VerifyModal({ item, onClose, onSaved }: { item: ManrisProposalItem; onC
       <div className="space-y-4">
         {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
         <label className="block text-xs font-semibold text-slate-700">
-          Status verifikasi
+          Status
           <select value={status} onChange={(e) => setStatus(e.target.value as ManrisVerificationStatus)} className={`mt-1 ${inputClass}`}>
             {(Object.keys(MANRIS_VERIFICATION_LABELS) as ManrisVerificationStatus[]).map((s) => (
               <option key={s} value={s}>

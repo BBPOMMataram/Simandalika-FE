@@ -16,9 +16,11 @@ import { TestingFilterBar } from "./testing-filter-bar";
 import { TestingListTable } from "./testing-list-table";
 import { TestingDetailModal } from "./testing-detail-modal";
 import { ChartLoadingState } from "../shared/ChartLoadingState";
-import { AlertCircle, FileSpreadsheet, Loader2 } from "lucide-react";
+import { useSimanrisActor } from "../context/SimanrisActorContext";
+import { AlertCircle, FileSpreadsheet } from "lucide-react";
 
 export function EntryTestingView() {
+  const { can } = useSimanrisActor();
   // Master options
   const [masterOptions, setMasterOptions] = useState<MasterOptionsData | null>(null);
   const [loadingMaster, setLoadingMaster] = useState(true);
@@ -93,6 +95,10 @@ export function EntryTestingView() {
         }
         if (qFunction && res.functions.some((f) => f.id === qFunction)) {
           setSelectedFunctionId(qFunction);
+        } else {
+          // PIC Fungsi langsung melihat fungsinya. Yang berhak atas semua fungsi mulai dari "Semua Fungsi".
+          const mine = res.functions.filter((f) => can("testing.edit", f.id));
+          if (mine.length === 1) setSelectedFunctionId(mine[0].id);
         }
       })
       .catch((err) => {
@@ -107,6 +113,8 @@ export function EntryTestingView() {
     return () => {
       isSubscribed = false;
     };
+    // Sekali saat halaman dibuka: pilihan filter pengguna tidak boleh ditimpa lagi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Fetch testings list
@@ -189,6 +197,9 @@ export function EntryTestingView() {
     total_eligible: 0,
     not_started: 0,
     draft: 0,
+    waiting: 0,
+    revision: 0,
+    approved: 0,
     completed: 0,
     completion_percentage: 0,
   };
@@ -197,36 +208,6 @@ export function EntryTestingView() {
 
   return (
     <div className="space-y-6">
-      {/* Page Title & Intro */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Entry Data Pengujian
-          </h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Workspace pengisian hasil pengujian aktivitas pengendalian terhadap risiko inheren tinggi (Level ≥ 16) Balai Besar POM di Mataram.
-          </p>
-        </div>
-
-        {/* Action Header Button: Unduh Excel */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExportExcel}
-            disabled={exporting || loadingData || !selectedPeriodId}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all disabled:opacity-50"
-            title="Unduh seluruh hasil pengujian aktivitas pengendalian ke dalam format Excel (.xlsx)"
-          >
-            {exporting ? (
-              <Loader2 className="h-4 w-4 animate-spin text-white" />
-            ) : (
-              <FileSpreadsheet className="h-4 w-4 text-white" />
-            )}
-            <span>{exporting ? "Menyiapkan Excel..." : "Unduh Excel Pengujian"}</span>
-          </button>
-        </div>
-      </div>
-
       {/* Global Error Banner */}
       {errorMessage && (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-700 flex items-start gap-2.5 shadow-2xs">
@@ -245,7 +226,7 @@ export function EntryTestingView() {
           {/* Progress Summary Cards */}
           <TestingProgressCards summary={summary} loading={loadingData} />
 
-          {/* Filter Bar with embedded Export button */}
+          {/* Filter dan unduh Excel */}
           <TestingFilterBar
             periods={masterOptions?.periods || []}
             functions={masterOptions?.functions || []}
@@ -260,7 +241,7 @@ export function EntryTestingView() {
             onSearchChange={setSearchQuery}
             onStatusChange={handleStatusChange}
             onRefresh={fetchTestings}
-            onExport={handleExportExcel}
+            onExport={can("testing.export") ? handleExportExcel : undefined}
           />
 
           {/* Notice if no batch/file uploaded for this period */}

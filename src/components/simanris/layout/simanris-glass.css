@@ -1,0 +1,133 @@
+/*
+ * Efek kaca halus untuk area SIMANRIS setelah login.
+ * Blur hanya dipakai pada elemen yang menutupi isi lain (header, menu HP, pop-up, toast).
+ * Kartu cukup putih tembus tipis TANPA blur supaya halaman panjang tetap ringan.
+ * Untuk mematikan efek: hapus import file ini di SimanrisShell.tsx.
+ */
+.simanris-glass {
+  position: relative;
+  isolation: isolate;
+  background: #fff;
+}
+
+/* Latar putih dengan semburat biru BBPOM tipis, diam saat halaman digulir. */
+.simanris-glass::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(44rem 34rem at 0% 0%, rgb(0 91 170 / 0.11), transparent 70%),
+    radial-gradient(48rem 36rem at 100% 12%, rgb(0 91 170 / 0.08), transparent 70%),
+    radial-gradient(52rem 34rem at 70% 100%, rgb(0 91 170 / 0.08), transparent 70%),
+    #fff;
+}
+
+/* Kartu: tembus tipis, tepi putih terang. */
+.simanris-glass main .rounded-2xl.bg-white {
+  background-color: rgb(255 255 255 / 0.82);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.95),
+    0 0 0 1px rgb(0 66 129 / 0.1),
+    0 6px 20px rgb(0 66 129 / 0.07);
+}
+
+/*
+ * Tabel data di semua halaman: kartu putih pekat dengan garis tepi, kepala tabel biru muda,
+ * dan baris berseling supaya jelas terpisah dari latar.
+ * Berlaku untuk tabel yang kepalanya memakai kelas bg-slate-50 (peta risiko tidak ikut).
+ */
+.simanris-glass .rounded-2xl.bg-white:has(thead.bg-slate-50) {
+  background-color: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 66 129 / 0.18),
+    0 8px 24px rgb(0 66 129 / 0.1);
+}
+
+.simanris-glass thead.bg-slate-50 {
+  background-color: #dfebf8;
+  color: #004281;
+}
+
+.simanris-glass thead.bg-slate-50 th {
+  border-bottom: 1px solid #b9d2ec;
+}
+
+.simanris-glass thead.bg-slate-50 + tbody > tr:not(:last-child) > td {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.simanris-glass thead.bg-slate-50 + tbody > tr:nth-child(even) {
+  background-color: #f6f9fd;
+}
+
+.simanris-glass thead.bg-slate-50 + tbody > tr:hover {
+  background-color: #ecf4fc;
+}
+
+.simanris-glass .glass-sidebar {
+  background-color: rgb(255 255 255 / 0.55);
+}
+
+.simanris-glass .glass-header {
+  background-color: rgb(255 255 255 / 0.6);
+  box-shadow: 0 1px 0 rgb(0 66 129 / 0.05);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/*
+ * Kartu nama di kanan atas. Komponennya dipakai bersama aplikasi lain, jadi bentuknya
+ * diatur dari sini dan hanya berlaku di SIMANRIS.
+ */
+.simanris-glass .simanris-user-card > header {
+  border: 0;
+  border-radius: 1.75rem;
+  padding: 0.5rem 0.625rem 0.5rem 1.25rem;
+  background-color: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 66 129 / 0.08),
+    0 6px 20px rgb(0 66 129 / 0.1);
+}
+
+/* Menu di HP menutupi isi halaman, jadi lebih pekat. */
+.simanris-glass .glass-drawer {
+  background-color: rgb(255 255 255 / 0.88);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/* Pop-up: latar belakang diburamkan, panelnya hampir pekat supaya teks tetap jelas. */
+.simanris-glass .fixed.inset-0[class*="bg-slate-900/"],
+.glass-overlay {
+  background-color: rgb(15 23 42 / 0.32);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.simanris-glass main .fixed.inset-0 .rounded-2xl.bg-white,
+.glass-panel {
+  background-color: rgb(255 255 255 / 0.94);
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 20px 50px rgb(15 23 42 / 0.18);
+}
+
+/* Pengguna yang mematikan transparansi di perangkatnya mendapat tampilan pekat. */
+@media (prefers-reduced-transparency: reduce) {
+  .simanris-glass main .rounded-2xl.bg-white,
+  .simanris-glass .glass-sidebar,
+  .simanris-glass .glass-header,
+  .simanris-glass .glass-drawer,
+  .glass-panel {
+    background-color: #fff;
+  }
+  .simanris-glass .glass-header,
+  .simanris-glass .glass-drawer,
+  .simanris-glass .fixed.inset-0[class*="bg-slate-900/"],
+  .glass-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

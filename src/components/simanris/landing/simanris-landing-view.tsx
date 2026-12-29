@@ -253,7 +253,7 @@ export function SimanrisLandingView() {
   return (
     <div
       ref={containerRef}
-      className={`relative min-h-screen text-white selection:bg-white selection:text-[#004281] overflow-x-hidden font-['Plus_Jakarta_Sans',sans-serif] ${refract ? "lg-refract-on" : ""}`}
+      className={`relative min-h-screen text-white selection:bg-white selection:text-[#004281] overflow-x-hidden font-['Inter',sans-serif] ${refract ? "lg-refract-on" : ""}`}
     >
       <LiquidGlassDefs />
       <LiquidBackground />

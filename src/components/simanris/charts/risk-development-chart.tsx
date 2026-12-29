@@ -67,7 +67,7 @@ export function RiskDevelopmentChart({
   return (
     <div
       ref={cardRef}
-      className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4"
+      className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]"
     >
       <div className="space-y-3 border-b border-slate-100 pb-3.5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -90,7 +90,7 @@ export function RiskDevelopmentChart({
 
           <div className="flex items-center gap-2">
             {data && data.sem1_total > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-bold text-emerald-800">
+              <span className="inline-flex items-center gap-1 rounded-full bg-green-50 border border-green-200 px-2.5 py-1 text-xs font-bold text-green-800">
                 {data.delta >= 0 ? `+${data.delta}` : data.delta} risiko (
                 {data.delta >= 0 ? `+${data.delta_percent}%` : `${data.delta_percent}%`})
               </span>
@@ -113,7 +113,7 @@ export function RiskDevelopmentChart({
         {/* Local Filter Bar for Chart 1 */}
         {onFilterChange && (
           <div data-export-ignore="true" className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
               Filter:
             </span>
 
@@ -170,7 +170,7 @@ export function RiskDevelopmentChart({
                     risk_category_id: "",
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
                 title="Reset filter grafik ini"
               >
                 <RotateCcw className="h-3 w-3" />
@@ -268,7 +268,7 @@ export function RiskDevelopmentChart({
               >
                 <div>
                   <div className="font-bold text-slate-800">{it.label}</div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-xs text-slate-500">
                     Sheet utama: <b>{it.primary_sheet}</b>
                     {it.summary_sheet_total !== null
                       ? ` · Sheet8: ${it.summary_sheet_total}`
@@ -288,7 +288,7 @@ export function RiskDevelopmentChart({
           {/* Catatan Rekonsiliasi (mis. 160 baris Kompilasi vs 159 di Sheet8/PPT) */}
           {data?.reconciliation_warnings &&
             data.reconciliation_warnings.length > 0 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-[11px] text-amber-900 flex items-start gap-2">
+              <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-900 flex items-start gap-2">
                 <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="font-bold">

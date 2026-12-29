@@ -143,7 +143,7 @@ export function RiskRecordTableView() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+      <div className="rounded-2xl bg-white p-4 sm:p-5 space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 text-xs text-slate-600">
             <Layers className="h-4 w-4 text-[#005baa] shrink-0" />
@@ -189,7 +189,7 @@ export function RiskRecordTableView() {
             >
               <span>{tab.label}</span>
               <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                className={`rounded-full px-1.5 py-0.2 text-xs font-bold ${
                   activeTab === tab.key
                     ? "bg-white/20 text-white"
                     : "bg-white text-slate-700"
@@ -221,7 +221,7 @@ export function RiskRecordTableView() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         {loading && !data ? (
           <ChartLoadingState
             heightClass="h-80"
@@ -232,7 +232,7 @@ export function RiskRecordTableView() {
             {activeTab === "rtp" && (
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase text-slate-500">
+                  <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
                     <tr>
                       <th className="px-3 py-2.5">Baris</th>
                       <th className="px-3 py-2.5">Kode</th>
@@ -274,7 +274,7 @@ export function RiskRecordTableView() {
                               <div className="font-semibold text-slate-800">
                                 {r.pic || "-"}
                               </div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-xs text-slate-500">
                                 {String(anyR.target_date || r.target_timeline || "-")}
                               </div>
                             </td>
@@ -290,7 +290,7 @@ export function RiskRecordTableView() {
             {activeTab === "control_testings" && (
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase text-slate-500">
+                  <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
                     <tr>
                       <th className="px-3 py-2.5">Baris</th>
                       <th className="px-3 py-2.5">Kode</th>
@@ -321,7 +321,7 @@ export function RiskRecordTableView() {
                               <div className="font-semibold text-slate-800">
                                 {String(anyC.risk_event || c.control_name || "-")}
                               </div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-xs text-slate-500">
                                 {String(anyC.mitigation_description || "-")}
                               </div>
                             </td>
@@ -346,7 +346,7 @@ export function RiskRecordTableView() {
             {activeTab === "reviews" && (
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase text-slate-500">
+                  <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
                     <tr>
                       <th className="px-3 py-2.5">Baris</th>
                       <th className="px-3 py-2.5">Kode</th>
@@ -377,13 +377,13 @@ export function RiskRecordTableView() {
                               <div className="font-semibold text-slate-800">
                                 {String(anyRv.risk_event || rv.review_result || "-")}
                               </div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-xs text-slate-500">
                                 {String(anyRv.mitigation_description || "-")}
                               </div>
                             </td>
                             <td className="px-3 py-2.5">
                               <div>{String(anyRv.progress || "-")}</div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-xs text-slate-500">
                                 Tgl: {rv.review_date || "-"}
                               </div>
                             </td>
@@ -402,7 +402,7 @@ export function RiskRecordTableView() {
             {activeTab === "positive_risks" && (
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase text-slate-500">
+                  <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
                     <tr>
                       <th className="px-3 py-2.5">Baris</th>
                       <th className="px-3 py-2.5">Kode</th>
@@ -446,7 +446,7 @@ export function RiskRecordTableView() {
             {activeTab === "contexts" && (
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase text-slate-500">
+                  <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
                     <tr>
                       <th className="px-3 py-2.5">Tab Sumber</th>
                       <th className="px-3 py-2.5">Judul / Pokok Konteks</th>
@@ -496,7 +496,7 @@ export function RiskRecordTableView() {
                         <span className="font-bold text-xs text-[#004281]">
                           Tab: {grp.sheet_name} ({grp.row_type})
                         </span>
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-xs text-slate-500">
                           {grp.total} baris terbaca
                         </span>
                       </div>
@@ -510,7 +510,7 @@ export function RiskRecordTableView() {
                               key={sr.id}
                               className="py-1.5 flex items-start gap-3 text-slate-700"
                             >
-                              <span className="font-mono text-[11px] text-slate-400 shrink-0">
+                              <span className="font-mono text-xs text-slate-400 shrink-0">
                                 B{sr.source_row}
                               </span>
                               <span className="font-mono font-bold text-[#005baa] shrink-0">
@@ -546,7 +546,7 @@ export function RiskRecordTableView() {
           <>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-xs">
-                <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-3 py-2.5">
                       <button
@@ -606,7 +606,7 @@ export function RiskRecordTableView() {
                       <td className="px-3 py-3 whitespace-nowrap font-mono font-bold text-[#004281]">
                         {rec.risk_code || "-"}
                         {rec.has_matrix_anomaly && (
-                          <div className="mt-1 inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-amber-800">
+                          <div className="mt-1 inline-flex items-center gap-0.5 rounded bg-amber-100 px-1.5 py-0.5 font-sans text-xs font-semibold text-amber-800">
                             <AlertTriangle className="h-2.5 w-2.5" /> Anomali
                           </div>
                         )}
@@ -616,7 +616,7 @@ export function RiskRecordTableView() {
                           {rec.risk_event || "-"}
                         </div>
                         {rec.risk_cause && (
-                          <div className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">
+                          <div className="mt-0.5 text-xs text-slate-500 line-clamp-1">
                             Penyebab: {rec.risk_cause}
                           </div>
                         )}
@@ -625,7 +625,7 @@ export function RiskRecordTableView() {
                         <div className="font-medium text-slate-700">
                           {rec.risk_function?.name || rec.raw_unit_name || "-"}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-500">
                           {rec.risk_category?.name || rec.raw_category_name || "-"}
                         </div>
                       </td>
@@ -653,7 +653,7 @@ export function RiskRecordTableView() {
                             e.stopPropagation();
                             setSelectedRiskId(rec.id);
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-[#005baa] hover:bg-blue-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-[#005baa] hover:bg-blue-50"
                         >
                           <Eye className="h-3 w-3" /> Trace
                         </button>

@@ -2,16 +2,17 @@
 
 import { useEffect } from "react";
 import { ChevronLeft, ChevronRight, Lock, X } from "lucide-react";
+import { useConfirmOpen } from "../shared/ConfirmDialog";
 import type { SimanrisPagination } from "../types";
 
 export const inputClass =
   "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#005baa] focus:outline-none focus:ring-2 focus:ring-[#005baa]/20 disabled:bg-slate-100 disabled:text-slate-500";
 
 export const primaryButton =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#005baa] px-4 py-2 text-sm font-semibold text-white hover:bg-[#004281] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#005baa] px-4 py-2 text-sm font-semibold text-white hover:bg-[#004281] disabled:cursor-not-allowed disabled:opacity-50";
 
 export const secondaryButton =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Tanggal ISO → "3 Des 2026" (WITA). */
 export function formatDateWita(iso: string | null | undefined, withTime = false): string {
@@ -68,6 +69,9 @@ export function Modal({
   footer?: React.ReactNode;
   wide?: boolean;
 }) {
+  // Selama pop-up konfirmasi terbuka, form disembunyikan (isian tetap tersimpan) agar tidak bertumpuk.
+  const confirming = useConfirmOpen();
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -77,7 +81,7 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center" role="presentation">
+    <div className={`fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center ${confirming ? "invisible" : ""}`} role="presentation">
       <div
         role="dialog"
         aria-modal="true"
@@ -93,7 +97,7 @@ export function Modal({
           </button>
         </div>
         <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">{footer}</div>}
+        {footer && <div className="flex flex-wrap justify-end gap-2 rounded-b-2xl border-t border-slate-100 bg-slate-50 px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -132,16 +136,16 @@ export function Pagination({ pagination, onPage }: { pagination: SimanrisPaginat
 
 export function StatCard({ label, value, tone = "blue" }: { label: string; value: number | string; tone?: "blue" | "amber" | "emerald" | "slate" | "red" }) {
   const tones: Record<string, string> = {
-    blue: "border-blue-100 bg-blue-50 text-[#004281]",
-    amber: "border-amber-100 bg-amber-50 text-amber-800",
-    emerald: "border-emerald-100 bg-emerald-50 text-emerald-800",
-    slate: "border-slate-200 bg-white text-slate-800",
-    red: "border-red-100 bg-red-50 text-red-700",
+    blue: "text-[#005baa]",
+    amber: "text-amber-700",
+    emerald: "text-green-700",
+    slate: "text-slate-800",
+    red: "text-red-700",
   };
   return (
-    <div className={`rounded-2xl border px-4 py-3 ${tones[tone]}`}>
-      <p className="text-[11px] font-semibold uppercase tracking-wide opacity-80">{label}</p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
+    <div className="rounded-2xl bg-white px-4 py-3 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
+      <p className="text-xs font-semibold text-slate-500">{label}</p>
+      <p className={`mt-1 text-2xl font-bold tabular-nums ${tones[tone]}`}>{value}</p>
     </div>
   );
 }

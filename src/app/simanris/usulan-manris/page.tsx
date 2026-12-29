@@ -1,10 +1,10 @@
-import { ManrisProposalView } from "@/components/simanris/proposal/ManrisProposalView";
+import { ManrisRecapView } from "@/components/simanris/proposal/ManrisRecapView";
 
 export const metadata = {
-  title: "Usulan Manris — SIMANRIS BBPOM di Mataram",
-  description: "Laporan inisiasi manajemen risiko per fungsi: jumlah risiko, perubahan, data dukung, dan notulensi.",
+  title: "Rekap Manris — SIMANRIS BBPOM di Mataram",
+  description: "Rekap risiko tingkat Balai dan risiko yang dikelola fungsi, per periode.",
 };
 
-export default function SimanrisUsulanManrisPage() {
-  return <ManrisProposalView />;
+export default function SimanrisRekapManrisPage() {
+  return <ManrisRecapView />;
 }

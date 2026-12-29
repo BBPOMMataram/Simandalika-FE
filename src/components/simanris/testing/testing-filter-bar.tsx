@@ -1,6 +1,6 @@
 "use client";
 
-import type { PeriodItem, RiskFunctionItem } from "../types";
+import { TESTING_STATUS_LABELS, type PeriodItem, type RiskFunctionItem } from "../types";
 import { Search, RefreshCw, Filter, FileSpreadsheet, Loader2 } from "lucide-react";
 
 interface TestingFilterBarProps {
@@ -37,12 +37,12 @@ export function TestingFilterBar({
   onExport,
 }: TestingFilterBarProps) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
+    <div className="rounded-2xl bg-white p-5 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
       {/* Top Filter Row: Period, Function, Search, Refresh & Export */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Periode Selector */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
             Tahun & Semester
           </label>
           <select
@@ -61,7 +61,7 @@ export function TestingFilterBar({
 
         {/* Fungsi Selector */}
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
             Unit Kerja / Fungsi
           </label>
           <select
@@ -81,7 +81,7 @@ export function TestingFilterBar({
         {/* Search Input & Action Buttons */}
         <div className="lg:col-span-2 flex items-end gap-2">
           <div className="relative flex-1">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
               Cari Kode, Uraian, atau Aktivitas
             </label>
             <div className="relative">
@@ -111,13 +111,13 @@ export function TestingFilterBar({
               type="button"
               onClick={onExport}
               disabled={loading || exporting}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition-colors shrink-0 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors shrink-0 disabled:opacity-50"
               title="Unduh seluruh data kertas kerja pengujian ke format Excel (.xlsx)"
             >
               {exporting ? (
-                <Loader2 className="h-4 w-4 animate-spin text-white" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <FileSpreadsheet className="h-4 w-4 text-white" />
+                <FileSpreadsheet className="h-4 w-4" />
               )}
               <span className="hidden sm:inline">Unduh Excel</span>
             </button>
@@ -133,9 +133,7 @@ export function TestingFilterBar({
           </span>
           {[
             { key: "all", label: "Semua Status" },
-            { key: "not_started", label: "Belum Diisi" },
-            { key: "draft", label: "Draft" },
-            { key: "completed", label: "Selesai" },
+            ...Object.entries(TESTING_STATUS_LABELS).map(([key, label]) => ({ key, label })),
           ].map((tab) => {
             const active = selectedStatus === tab.key;
             return (
@@ -154,8 +152,8 @@ export function TestingFilterBar({
             );
           })}
         </div>
-        <p className="text-[11px] text-slate-400">
-          Kriteria kelayakan: Level Risiko Inheren ≥ 16
+        <p className="text-xs text-slate-400">
+          Wajib diuji: level inheren atau residual ≥ 16
         </p>
       </div>
     </div>

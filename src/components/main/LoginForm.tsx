@@ -11,6 +11,30 @@ import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Turnstile from "react-turnstile";
 
+/**
+ * Pesan error login yang bisa dibaca pengguna.
+ * Auth-BPOM menjawab gagal login dengan { error: "..." } (tanpa "message"), validasi Laravel
+ * dengan { message: "..." }, dan thunk login menolak dengan teks biasa bila server tidak terjangkau.
+ */
+function loginErrorText(err: unknown): string {
+    if (typeof err === "string") {
+        if (err.startsWith("Network Error")) {
+            return "Tidak dapat terhubung ke server login. Periksa koneksi internet Anda atau coba lagi beberapa saat.";
+        }
+        // Jawaban berupa halaman HTML (mis. 404) berarti alamat server login salah atau belum diatur.
+        if (/^\s*</.test(err)) {
+            return "Server login tidak ditemukan. Silakan hubungi admin.";
+        }
+        return err;
+    }
+    if (err && typeof err === "object") {
+        const body = err as { error?: unknown; message?: unknown };
+        if (typeof body.error === "string" && body.error.trim()) return body.error;
+        if (typeof body.message === "string" && body.message.trim()) return body.message;
+    }
+    return "Login gagal. Silakan coba lagi.";
+}
+
 export default function LoginForm() {
     const dispatch = useDispatch<AppDispatch>();
     const router = useRouter();
@@ -65,7 +89,7 @@ export default function LoginForm() {
                     showAlert({
                         type: "success",
                         message: `Welcome ${data.user.call_name || data.user.name}!`,
-                        description: data.message ?? "No Message from Backend",
+                        description: data.message ?? "Login berhasil.",
                     })
                 );
                 // Gunakan window.location.href agar redirect instan dan cookies auth langsung aktif tanpa jeda soft-navigation
@@ -80,8 +104,8 @@ export default function LoginForm() {
                 dispatch(
                     showAlert({
                         type: "error",
-                        message: err?.error || "Login failed",
-                        description: err?.message || "No Message from Backend",
+                        message: "Login gagal",
+                        description: loginErrorText(err),
                     })
                 );
             });

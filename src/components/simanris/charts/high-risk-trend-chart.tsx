@@ -62,7 +62,7 @@ export function HighRiskTrendChart({
   return (
     <div
       ref={cardRef}
-      className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-4"
+      className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col justify-between space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]"
     >
       <div className="space-y-3 border-b border-slate-100 pb-3.5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -98,7 +98,7 @@ export function HighRiskTrendChart({
         {/* Local Filter Bar for Chart 4 */}
         {onFilterChange && (
           <div data-export-ignore="true" className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
               Filter Grafik:
             </span>
 
@@ -155,7 +155,7 @@ export function HighRiskTrendChart({
                     risk_category_id: "",
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
                 title="Reset filter grafik ini"
               >
                 <RotateCcw className="h-3 w-3" />
@@ -266,19 +266,19 @@ export function HighRiskTrendChart({
                 className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 text-xs space-y-1.5"
               >
                 <div className="font-bold text-slate-800">{it.label}</div>
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600">Inheren Tinggi (≥ 16):</span>
                   <span className="font-bold text-red-600 text-sm">
                     {it.inherent_high} risiko
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[11px]">
+                <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600">Residual Tinggi (≥ 16):</span>
                   <span className="font-bold text-[#04a451] text-sm">
                     {it.residual_high} risiko
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-400 pt-0.5 border-t border-slate-200">
+                <div className="text-xs text-slate-400 pt-0.5 border-t border-slate-200">
                   Total catatan risiko periode: <b>{it.total_records}</b>
                 </div>
               </div>
@@ -286,7 +286,7 @@ export function HighRiskTrendChart({
           </div>
 
           {anomalies.length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-[11px] text-amber-900 flex items-start gap-2">
+            <div className="rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-xs text-amber-900 flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="font-bold">

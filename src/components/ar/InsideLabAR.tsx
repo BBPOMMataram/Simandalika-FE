@@ -3,13 +3,15 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Ubuntu } from "next/font/google";
 import arConfig from "./arConfig";
+import { mintaArConfig } from "./arData";
 import { startInsideLabAR } from "./arEngine";
 import "./insidelab-ar.css";
 
 /*
  * InsideLab AR: postcard AR marker-based (MindAR 1.2.5 + A-Frame 1.5.0).
  * Komponen ini hanya berisi tampilan (layar onboarding, petunjuk, scan AR, detail).
- * Logika AR ada di arEngine.js, konten (teks, model, marker) ada di arConfig.js.
+ * Logika AR ada di arEngine.js, konten (teks, model, marker) diambil lewat arData.ts:
+ * dari backend insidelab-api, atau dari arConfig.js kalau backend tidak bisa dipakai.
  */
 
 const ubuntu = Ubuntu({
@@ -72,6 +74,8 @@ export default function InsideLabAR() {
         document.documentElement.classList.add("insidelab-ar-aktif");
 
         (async () => {
+            // Diminta bersamaan dengan library AR supaya tidak menambah waktu tunggu
+            const tungguConfig = mintaArConfig();
             try {
                 await muatScript(AFRAME_SRC);
                 await muatScript(MINDAR_SRC);
@@ -81,8 +85,9 @@ export default function InsideLabAR() {
                 if (txt) txt.textContent = "Gagal memuat library AR. Cek koneksi internet lalu muat ulang halaman.";
                 return;
             }
+            const config = await tungguConfig();
             if (batal) return;
-            hentikanRef.current = startInsideLabAR(root, arConfig, { fontFamily: ubuntu.style.fontFamily });
+            hentikanRef.current = startInsideLabAR(root, config, { fontFamily: ubuntu.style.fontFamily });
         })();
 
         return () => {

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Eye, History, Info, Loader2, Lock, Save } from "lucide-react";
 import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
 import { useConfirm } from "../shared/ConfirmDialog";
+import { useUnsavedChanges } from "../shared/useUnsavedChanges";
 import type { SurveyAnswerInput, SurveyCampaignDetail } from "../types";
 
 interface AnswerState {
@@ -46,12 +47,15 @@ export function SurveyFillForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
   const confirmAction = useConfirm();
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty && !done);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setLoadError(null);
     setDone(false);
+    setDirty(false);
     setAnswers({});
     simanrisApi
       .getSurvey(campaignId)
@@ -134,8 +138,8 @@ export function SurveyFillForm({
 
   if (done || detail.has_submitted) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
+      <div className="mx-auto max-w-xl rounded-2xl border border-green-200 bg-green-50 p-6 text-center">
+        <CheckCircle2 className="mx-auto h-10 w-10 text-green-600" />
         <h2 className="mt-3 text-base font-bold text-slate-900">Terima kasih, Anda sudah mengisi survei ini</h2>
         <p className="mt-1 text-sm text-slate-600">
           Jawaban Anda tersimpan secara anonim. Nama dan NIP tidak disimpan bersama jawaban, dan PIC hanya melihat
@@ -145,7 +149,7 @@ export function SurveyFillForm({
           <button
             type="button"
             onClick={() => onViewHistory(detail.id)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
           >
             <Eye className="h-4 w-4" />
             Lihat Jawaban Saya
@@ -157,15 +161,15 @@ export function SurveyFillForm({
 
   if (detail.has_submitted_in_period) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
+      <div className="mx-auto max-w-xl rounded-2xl border border-green-200 bg-green-50 p-6 text-center">
+        <CheckCircle2 className="mx-auto h-10 w-10 text-green-600" />
         <h2 className="mt-3 text-base font-bold text-slate-900">Anda sudah mengisi survei periode {detail.year}</h2>
         <p className="mt-1 text-sm text-slate-600">Survei manajemen risiko cukup diisi sekali untuk setiap periode.</p>
         {onViewHistory && (
           <button
             type="button"
             onClick={() => onViewHistory()}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
           >
             <History className="h-4 w-4" />
             Lihat Riwayat Isian
@@ -177,10 +181,10 @@ export function SurveyFillForm({
 
   if (!detail.is_accepting_responses) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-center">
+      <div className="mx-auto max-w-xl rounded-2xl bg-white p-6 text-center shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <Lock className="mx-auto h-8 w-8 text-slate-400" />
         <h2 className="mt-3 text-base font-bold text-slate-900">Survei sedang tidak menerima jawaban</h2>
-        <p className="mt-1 text-sm text-slate-600">Silakan tunggu periode pengisian dibuka oleh Tim Manajemen Risiko.</p>
+        <p className="mt-1 text-sm text-slate-600">Silakan tunggu periode pengisian dibuka oleh PIC Balai.</p>
       </div>
     );
   }
@@ -190,7 +194,7 @@ export function SurveyFillForm({
     "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#005baa] focus:outline-none focus:ring-2 focus:ring-[#005baa]/20";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" onChange={() => setDirty(true)}>
       <section className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
         <h2 className="text-base font-bold text-[#004281]">{detail.title}</h2>
         {detail.instructions && <p className="mt-1.5 text-sm text-slate-700">{detail.instructions}</p>}
@@ -202,7 +206,7 @@ export function SurveyFillForm({
         </p>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+      <section className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <h3 className="text-sm font-bold text-slate-900">A. Identitas Responden</h3>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <label className="block text-xs font-semibold text-slate-700">
@@ -247,7 +251,7 @@ export function SurveyFillForm({
       </section>
 
       {detail.sections.map((section) => (
-        <section key={section.code} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <section key={section.code} className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
           <h3 className="text-sm font-bold text-slate-900">
             {section.code}. {section.title}
           </h3>
@@ -310,7 +314,7 @@ export function SurveyFillForm({
         </section>
       ))}
 
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-xs">
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-3 backdrop-blur-xs shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <p className="text-xs text-slate-600">
           Terjawab <span className="font-semibold text-slate-900">{answeredRequired}</span> dari {requiredCount} soal wajib
         </p>

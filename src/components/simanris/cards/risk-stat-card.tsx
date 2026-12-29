@@ -29,9 +29,9 @@ const TONE_MAP = {
     valueText: "text-orange-700",
   },
   green: {
-    border: "border-emerald-100 hover:border-emerald-300",
-    iconWrap: "bg-emerald-50 text-[#04a451]",
-    valueText: "text-emerald-700",
+    border: "border-green-100 hover:border-green-300",
+    iconWrap: "bg-green-50 text-[#04a451]",
+    valueText: "text-green-700",
   },
   amber: {
     border: "border-amber-100 hover:border-amber-300",
@@ -59,13 +59,13 @@ export function RiskStatCard({
     <Wrapper
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      className={`w-full text-left rounded-2xl border bg-white p-4 shadow-xs transition-all ${styles.border} ${
+      className={`flex w-full flex-col items-start text-left rounded-2xl border bg-white p-4 shadow-xs transition-all ${styles.border} ${
         onClick ? "cursor-pointer hover:shadow-sm" : ""
       }`}
     >
       <p className="text-xs font-semibold text-slate-500">{title}</p>
       <p className={`mt-1.5 text-2xl font-extrabold tracking-tight ${styles.valueText}`}>{value}</p>
-      {subtitle && <p className="mt-2.5 text-[11px] text-slate-500 leading-snug">{subtitle}</p>}
+      {subtitle && <p className="mt-2.5 text-xs text-slate-500 leading-snug">{subtitle}</p>}
     </Wrapper>
   );
 }

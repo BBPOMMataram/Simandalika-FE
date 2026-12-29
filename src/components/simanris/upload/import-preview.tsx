@@ -136,7 +136,7 @@ export function ImportPreview({
 
   if (loading && !preview) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <ChartLoadingState heightClass="h-80" label="Memuat preview hasil parsing Excel..." />
       </div>
     );
@@ -156,17 +156,17 @@ export function ImportPreview({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl bg-white p-5 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold text-white">
+              <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-bold text-white">
                 Batch #{batch.id}
               </span>
-              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#005baa]">
+              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#005baa]">
                 {batch.period?.period_name || `Periode #${batch.period_id}`}
               </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-slate-700">
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold uppercase text-slate-700">
                 Status: {batch.status}
               </span>
             </div>
@@ -227,9 +227,9 @@ export function ImportPreview({
               {batch.total_rows}
             </div>
           </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-            <div className="text-emerald-700">Valid</div>
-            <div className="mt-1 text-xl font-extrabold text-emerald-800">
+          <div className="rounded-xl border border-green-200 bg-green-50 p-3">
+            <div className="text-green-700">Valid</div>
+            <div className="mt-1 text-xl font-extrabold text-green-800">
               {batch.valid_rows}
             </div>
           </div>
@@ -263,7 +263,7 @@ export function ImportPreview({
               type="button"
               disabled={busyAction !== null}
               onClick={() => void handlePublish()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#04a451] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#04a451] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-green-700 disabled:opacity-50"
             >
               <Rocket className="h-4 w-4" />
               {busyAction === "publish"
@@ -275,7 +275,7 @@ export function ImportPreview({
       </div>
 
       {/* Tab Staging Rows */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl bg-white p-5 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {ROW_TABS.filter(
@@ -341,7 +341,7 @@ export function ImportPreview({
 
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase text-slate-500">
+            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
               <tr>
                 <th className="px-3 py-2">Sheet &amp; Baris</th>
                 <th className="px-3 py-2">Status</th>
@@ -388,15 +388,15 @@ export function ImportPreview({
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap">
                         {row.validation_status === "valid" ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">
                             <CheckCircle2 className="h-3 w-3" /> Valid
                           </span>
                         ) : row.validation_status === "warning" ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
                             <AlertTriangle className="h-3 w-3" /> Warning
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-800">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">
                             <AlertCircle className="h-3 w-3" /> Error
                           </span>
                         )}
@@ -446,7 +446,7 @@ export function ImportPreview({
       </div>
 
       {/* Daftar Issues Validasi & Rekonsiliasi */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+      <div className="rounded-2xl bg-white p-5 space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-sm font-bold text-slate-900">
@@ -469,7 +469,7 @@ export function ImportPreview({
         </div>
 
         {issues.length === 0 ? (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800 flex items-center gap-2">
+          <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-xs text-green-800 flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             Tidak ada temuan validasi pada filter ini.
           </div>
@@ -482,13 +482,13 @@ export function ImportPreview({
                 ) : issue.severity === "warning" ? (
                   <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
                 ) : (
-                  <Info className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
+                  <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
                 )}
                 <div className="min-w-0">
                   <div className="font-semibold text-slate-800">
                     [{issue.sheet_name || "-"}
                     {issue.row_number ? ` · Baris ${issue.row_number}` : ""}]{" "}
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-xs text-slate-500">
                       ({issue.issue_code})
                     </span>
                   </div>

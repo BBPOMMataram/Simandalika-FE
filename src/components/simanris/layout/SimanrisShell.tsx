@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import {
   AlertTriangle,
-  ChevronRight,
   Loader2,
   LogIn,
   Menu,
@@ -23,12 +22,16 @@ import {
   useSimanrisActor,
 } from "../context/SimanrisActorContext";
 import { ConfirmProvider } from "../shared/ConfirmDialog";
+import { ToastProvider } from "../shared/Toast";
+import "./simanris-glass.css";
 import SidebarSimanris, { isSimanrisPathAllowed, resolveSimanrisPageMeta } from "./SidebarSimanris";
-import { SurveyReminderModal } from "../survey/SurveyReminderModal";
+import { WORKSPACE_LABELS, WORKSPACE_PATH, WorkspacePicker } from "./WorkspacePicker";
+import { StatusGuideButton, StatusGuideModal, statusGuideFor } from "./StatusGuide";
+import { TaskProvider } from "./TaskReminder";
 
-// Font area setelah login. Plus Jakarta Sans sudah dimuat di app/layout.tsx.
+// Font area setelah login: Inter (kesan formal dan bersih). Font dimuat di app/layout.tsx.
 const SIMANRIS_FONT_FAMILY =
-  '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+  '"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 
 interface SimanrisShellProps {
   children: React.ReactNode;
@@ -87,12 +90,19 @@ export default function SimanrisShell({ children }: SimanrisShellProps) {
     }
   }, [notLoggedIn, router, loginHref]);
 
+  // Font dipasang di luar provider: pop-up dan pesan singkat dirender di samping kerangka, bukan di dalamnya.
   return (
-    <SimanrisActorProvider enabled={Boolean(user) && actorHeadersReady}>
-      <ConfirmProvider>
-        <SimanrisShellInner loginHref={loginHref}>{children}</SimanrisShellInner>
-      </ConfirmProvider>
-    </SimanrisActorProvider>
+    <div style={{ fontFamily: SIMANRIS_FONT_FAMILY }}>
+      <SimanrisActorProvider enabled={Boolean(user) && actorHeadersReady}>
+        <ToastProvider>
+          <ConfirmProvider>
+            <TaskProvider>
+              <SimanrisShellInner loginHref={loginHref}>{children}</SimanrisShellInner>
+            </TaskProvider>
+          </ConfirmProvider>
+        </ToastProvider>
+      </SimanrisActorProvider>
+    </div>
   );
 }
 
@@ -103,30 +113,30 @@ function SimanrisShellInner({
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const { user } = useSelector((state: RootState) => state.auth);
-  const { me, status, errorMessage, refresh } = useSimanrisActor();
+  const { me, status, errorMessage, refresh, canSwitchWorkspace, needsWorkspace } = useSimanrisActor();
 
-  const pageMeta = resolveSimanrisPageMeta(pathname);
+  const choosing = status === "ready" && canSwitchWorkspace && (needsWorkspace || pathname === WORKSPACE_PATH);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guide = status === "ready" && !choosing && isSimanrisPathAllowed(me, pathname) ? statusGuideFor(pathname) : null;
+  const pageMeta = resolveSimanrisPageMeta(choosing ? WORKSPACE_PATH : pathname);
 
   const userDisplayName = me?.name || user?.name || user?.email || null;
 
   return (
-    <div
-      className="min-h-screen bg-slate-50 text-slate-900"
-      style={{ fontFamily: SIMANRIS_FONT_FAMILY }}
-    >
+    <div className="simanris-glass min-h-screen text-slate-900">
       <SidebarSimanris
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
 
       <div className="min-h-screen min-w-0 lg:ml-64 xl:ml-72 flex flex-col">
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-6 py-3 shadow-2xs">
+        <header className="glass-header sticky top-0 z-20 px-3.5 sm:px-5 lg:px-6 pt-5 pb-3">
           <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="mt-0.5 inline-flex lg:hidden items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 shadow-xs hover:bg-slate-100"
+                className="mt-0.5 inline-flex lg:hidden items-center justify-center rounded-xl bg-white p-2 text-slate-700 shadow-[0_3px_6px_rgba(15,23,42,0.06)] hover:text-[#005baa]"
                 aria-label="Buka navigasi SIMANRIS"
               >
                 <Menu className="h-5 w-5" />
@@ -134,21 +144,19 @@ function SimanrisShellInner({
               <div className="min-w-0">
                 <nav
                   aria-label="Breadcrumb"
-                  className="flex flex-wrap items-center gap-1 text-[11px] font-medium text-slate-500"
+                  className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-400"
                 >
                   {pageMeta.breadcrumb.map((crumb, idx) => (
                     <span
                       key={crumb}
-                      className="inline-flex items-center gap-1"
+                      className="inline-flex items-center gap-1.5"
                     >
-                      {idx > 0 && (
-                        <ChevronRight className="h-3 w-3 text-slate-400" />
-                      )}
+                      {idx > 0 && <span className="text-slate-300">/</span>}
                       <span
                         className={
                           idx === pageMeta.breadcrumb.length - 1
-                            ? "font-semibold text-[#005baa]"
-                            : "text-slate-500"
+                            ? "text-slate-700"
+                            : "text-slate-400"
                         }
                       >
                         {crumb}
@@ -156,33 +164,33 @@ function SimanrisShellInner({
                     </span>
                   ))}
                 </nav>
-                <h1 className="mt-0.5 text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-                  {pageMeta.title}
-                </h1>
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-800">
+                    {pageMeta.title}
+                  </h1>
+                  {guide && <StatusGuideButton onClick={() => setGuideOpen(true)} />}
+                </div>
+                <p className="mt-0.5 text-sm text-slate-500">{pageMeta.description}</p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
-              {status === "ready" && me && (
-                <div className="inline-flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/80 px-3 py-1.5 text-xs text-[#004281]">
+              {status === "ready" && me && !needsWorkspace && (
+                <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs text-slate-700 shadow-[0_3px_6px_rgba(15,23,42,0.05)]">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#005baa]" />
-                  <span className="font-semibold">{roleLabel(me)}</span>
+                  <span className="font-bold text-[#005baa]">{roleLabel(me)}</span>
                   {/* Pimpinan (Kabalai/Katu) tidak terikat fungsi: jangan tampilkan fungsi dari data pegawai. */}
                   {me.simanris_function_name && !me.is_pimpinan && (
-                    <span className="text-slate-500">· {me.simanris_function_name}</span>
+                    <span className="text-slate-400">· {me.simanris_function_name}</span>
                   )}
                 </div>
               )}
 
               {user && (
-                <div className="min-w-0 max-w-xs">
+                <div className="simanris-user-card min-w-0 max-w-md">
                   <HeaderUserArea
                     user={user}
-                    callName={
-                      userDisplayName
-                        ? userDisplayName.split(" ")[0]
-                        : "Pengguna"
-                    }
+                    callName={user.call_name?.trim() || greetingName(userDisplayName)}
                   />
                 </div>
               )}
@@ -190,9 +198,9 @@ function SimanrisShellInner({
           </div>
         </header>
 
-        <main className="flex-1 min-w-0 px-3.5 sm:px-5 lg:px-6 py-4">
+        <main className="flex-1 min-w-0 px-3.5 sm:px-5 lg:px-6 pt-2 pb-6">
           {status === "ready" ? (
-            isSimanrisPathAllowed(me, pathname) ? children : <MenuNotAvailable />
+            choosing ? <WorkspacePicker /> : isSimanrisPathAllowed(me, pathname) ? children : <MenuNotAvailable />
           ) : (
             <SessionGate
               status={status}
@@ -209,26 +217,32 @@ function SimanrisShellInner({
         </div>
       </div>
 
-      {/* Pengingat survei MR: muncul sekali per sesi bila periode berjalan belum diisi. */}
-      <SurveyReminderModal />
+      {guideOpen && guide && <StatusGuideModal items={guide} onClose={() => setGuideOpen(false)} />}
     </div>
   );
 }
 
+/** Nama untuk sapaan. Kata pendek di depan (Ni, I, M.) disertai kata berikutnya: "Ni Made", bukan "Ni". */
+function greetingName(fullName: string | null): string {
+  const words = fullName?.trim().split(/\s+/) ?? [];
+  if (!words[0]) return "Pengguna";
+  const end = words.findIndex((w) => w.replace(/\W/g, "").length > 3);
+  return words.slice(0, end === -1 ? words.length : end + 1).join(" ");
+}
+
 function roleLabel(me: NonNullable<ReturnType<typeof useSimanrisActor>["me"]>): string {
   if (me.is_superadmin) return "Superadmin";
-  // PIC SIMANRIS ditunjuk lewat Kelola User (tercatat sebagai Admin MR).
-  if (me.is_admin_mr) return "PIC SIMANRIS";
-  if (me.is_pimpinan) return "Pimpinan";
-  if (me.is_katim) return "Ketua Tim";
-  if (me.is_tim_manris) return "Tim Manris";
-  return "Staf";
+  if (me.is_admin_mr) return WORKSPACE_LABELS.pic_balai;
+  if (me.is_pimpinan) return WORKSPACE_LABELS.pimpinan;
+  if (me.is_katim) return WORKSPACE_LABELS.katim;
+  if (me.is_tim_manris) return WORKSPACE_LABELS.pic_fungsi;
+  return WORKSPACE_LABELS.pegawai;
 }
 
 /** Halaman yang tidak termasuk menu aktor (mis. dibuka lewat URL langsung). */
 function MenuNotAvailable() {
   return (
-    <div className="mx-auto mt-10 max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
+    <div className="mx-auto mt-10 max-w-md rounded-2xl bg-white p-6 text-center shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
       <p className="text-sm font-semibold text-slate-800">Halaman ini tidak tersedia untuk peran Anda.</p>
       <Link
         href="/simanris/dashboard"

@@ -118,7 +118,7 @@ export function KatimAssignmentView() {
   };
 
   if (!canManage) {
-    return <ReadOnlyBanner>Menu Kelola Katim hanya untuk PIC SIMANRIS.</ReadOnlyBanner>;
+    return <ReadOnlyBanner>Menu Kelola Katim hanya untuk PIC Balai.</ReadOnlyBanner>;
   }
 
   const functionName = (id: unknown) => data?.functions.find((f) => f.id === Number(id))?.name ?? "-";
@@ -153,7 +153,7 @@ export function KatimAssignmentView() {
         </label>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
+      <section className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         {loading ? (
           <div className="flex items-center justify-center gap-2 p-10 text-sm text-slate-500">
             <Loader2 className="h-4 w-4 animate-spin" /> Memuat IKSK…
@@ -188,7 +188,7 @@ export function KatimAssignmentView() {
                             <li key={k.katim_id} className="flex items-center gap-1.5 text-slate-700">
                               {k.is_primary && <CheckCircle2 className="h-3.5 w-3.5 text-[#005baa]" aria-label="Katim utama" />}
                               <span className={k.is_primary ? "font-semibold" : ""}>{k.name}</span>
-                              {!k.is_active && <span className="text-[11px] text-red-600">nonaktif</span>}
+                              {!k.is_active && <span className="text-xs text-red-600">nonaktif</span>}
                             </li>
                           ))}
                         </ul>
@@ -197,7 +197,7 @@ export function KatimAssignmentView() {
                     <td className="px-4 py-3 text-slate-700">{item.function_name ?? <span className="text-xs text-slate-400">Belum ditetapkan</span>}</td>
                     <td className="max-w-xs px-4 py-3">
                       {item.issues.length === 0 ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Lengkap
                         </span>
                       ) : (

@@ -36,7 +36,7 @@ export function DashboardFilter({
       : options?.periods;
 
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-3.5">
+      <div className="rounded-2xl bg-white p-4 sm:p-5 space-y-3.5 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-[#005baa]">
@@ -44,10 +44,10 @@ export function DashboardFilter({
             </span>
             <div>
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                Filter Global Dashboard — Tahun &amp; Periode
+                Pilih Periode
               </h2>
-              <p className="text-[11px] text-slate-500">
-                Menentukan tahun laporan dan dataset aktif untuk seluruh ringkasan &amp; grafik.
+              <p className="text-xs text-slate-500">
+                Berlaku untuk semua angka dan grafik di bawah.
               </p>
             </div>
           </div>
@@ -59,15 +59,15 @@ export function DashboardFilter({
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Reset ke Periode Default
+              Kembali ke periode terbaru
             </button>
           )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 items-end">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-              Tahun Laporan
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              Tahun
             </label>
             <select
               value={filters.year ?? ""}
@@ -82,7 +82,7 @@ export function DashboardFilter({
               }}
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-[#005baa] focus:ring-1 focus:ring-[#005baa] focus:outline-none"
             >
-              <option value="">Semua Tahun (Sesuai Periode)</option>
+              <option value="">Semua tahun</option>
               {availableYears.map((yr) => (
                 <option key={yr} value={yr}>
                   Tahun {yr}
@@ -92,8 +92,8 @@ export function DashboardFilter({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-              Periode Semester / Dataset
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              Semester
             </label>
             <select
               value={filters.period_id ?? ""}
@@ -108,32 +108,32 @@ export function DashboardFilter({
               }}
               className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-[#005baa] focus:ring-1 focus:ring-[#005baa] focus:outline-none"
             >
-              <option value="">Otomatis (Periode Aktif Terbaru)</option>
+              <option value="">Terbaru</option>
               {(periodsForYear ?? options?.periods ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.period_name}
-                  {p.active_import_batch_id ? " (Dataset Aktif)" : " (Belum Ada Dataset)"}
+                  {p.active_import_batch_id ? "" : " (belum ada data)"}
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
-            <span className="shrink-0 font-medium text-slate-700">Status:</span>
+          <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2">
+            <span className="shrink-0 font-medium text-slate-700">Ditampilkan:</span>
             {activePeriod ? (
               <span className="font-semibold text-[#005baa] truncate">
                 {activePeriod.period_name}
-                {activePeriod.active_import_batch_id ? " · Dataset Siap" : " · Belum Ada Dataset"}
+                {activePeriod.active_import_batch_id ? "" : " · belum ada data"}
               </span>
             ) : (
               <span className="text-slate-600 font-medium truncate">
-                Periode Terpublikasi Terbaru (Otomatis)
+                Periode terbaru
               </span>
             )}
           </div>
         </div>
 
-        <div className="pt-1 text-[11px] text-slate-500 flex items-center gap-1.5">
+        <div className="pt-1 text-xs text-slate-500 flex items-center gap-1.5">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#005baa]"></span>
           <span>
             <b>Catatan:</b> Filter unit kerja, kategori, sumber risiko, dan pencarian kini telah disebarkan langsung pada masing-masing grafik dan tabel terkait di bawah untuk kemudahan navigasi.
@@ -161,7 +161,7 @@ export function DashboardFilter({
   );
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+    <div className="rounded-2xl bg-white p-4 space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
           <SlidersHorizontal className="h-4 w-4 text-[#005baa]" />
@@ -181,7 +181,7 @@ export function DashboardFilter({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+          <label className="block text-xs font-semibold text-slate-500 mb-1">
             Periode Semester
           </label>
           <select
@@ -194,7 +194,7 @@ export function DashboardFilter({
             }
             className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-[#005baa] focus:outline-none"
           >
-            <option value="">Otomatis (Periode Aktif Terbaru)</option>
+            <option value="">Terbaru</option>
             {options?.periods.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.period_name}
@@ -205,7 +205,7 @@ export function DashboardFilter({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+          <label className="block text-xs font-semibold text-slate-500 mb-1">
             Fungsi / Unit
           </label>
           <select
@@ -227,7 +227,7 @@ export function DashboardFilter({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+          <label className="block text-xs font-semibold text-slate-500 mb-1">
             Kategori Risiko
           </label>
           <select
@@ -249,7 +249,7 @@ export function DashboardFilter({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+          <label className="block text-xs font-semibold text-slate-500 mb-1">
             Sumber Risiko
           </label>
           <select
@@ -265,7 +265,7 @@ export function DashboardFilter({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+          <label className="block text-xs font-semibold text-slate-500 mb-1">
             Filter Level Residual
           </label>
           <select
@@ -286,7 +286,7 @@ export function DashboardFilter({
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+          <label className="block text-xs font-semibold text-slate-500 mb-1">
             Pencarian Kata Kunci
           </label>
           <div className="relative">
@@ -303,7 +303,7 @@ export function DashboardFilter({
       </div>
 
       {hasSubFilters && (
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
           <span className="text-slate-500 font-medium">Drill-down aktif:</span>
           {selectedFunction && (
             <button
@@ -329,7 +329,7 @@ export function DashboardFilter({
             <button
               type="button"
               onClick={() => update({ risk_source: "" })}
-              className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 hover:bg-emerald-100"
+              className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 font-semibold text-green-700 hover:bg-green-100"
             >
               Sumber: {filters.risk_source}
               <X className="h-3 w-3" />

@@ -784,7 +784,24 @@ export interface RiskRecordEntry {
   [key: string]: unknown;
 }
 
-export type TestingStatus = "not_started" | "draft" | "completed";
+/** Status pengujian: gabungan pengisian PIC Fungsi dan tinjauan PIC Balai. */
+export type TestingStatus = "not_started" | "draft" | "waiting" | "revision" | "approved";
+
+export const TESTING_STATUS_LABELS: Record<TestingStatus, string> = {
+  not_started: "Belum Diisi",
+  draft: "Draf",
+  waiting: "Menunggu Tinjauan",
+  revision: "Perlu Perbaikan",
+  approved: "Disetujui",
+};
+
+/** Tugas yang menunggu aktor (GET /tasks). */
+export interface SimanrisTask {
+  key: string;
+  label: string;
+  count: number;
+  href: string;
+}
 
 export interface TestingAttachmentItem {
   id: string;
@@ -813,7 +830,10 @@ export interface RiskControlTestingData {
   notes?: string | null;
   supporting_link?: string | null;
   supporting_files?: TestingAttachmentItem[] | null;
-  status: TestingStatus;
+  status: "not_started" | "draft" | "completed";
+  review_notes?: string | null;
+  reviewed_by_name?: string | null;
+  reviewed_at?: string | null;
   completed_at?: string | null;
   created_by?: string | null;
   updated_by?: string | null;
@@ -830,6 +850,7 @@ export interface TestingListItem {
   inherent_likelihood?: number | null;
   inherent_impact?: number | null;
   inherent_level: number;
+  residual_level?: number | null;
   existing_controls: string;
   control_attributes?: string | null;
   source_sheet?: string;
@@ -845,6 +866,9 @@ export interface TestingSummaryData {
   total_eligible: number;
   not_started: number;
   draft: number;
+  waiting: number;
+  revision: number;
+  approved: number;
   completed: number;
   completion_percentage: number;
 }
@@ -878,6 +902,7 @@ export interface TestingDetailResponse {
     inherent_likelihood?: number | null;
     inherent_impact?: number | null;
     inherent_level: number;
+    residual_level?: number | null;
     existing_controls: string;
     control_attributes?: string | null;
     source_sheet?: string;
@@ -896,7 +921,10 @@ export interface TestingDetailResponse {
     effectiveness_options: string[];
     method_options: string[];
   };
+  testing_status?: TestingStatus;
   can_edit?: boolean;
+  can_review?: boolean;
+  can_reopen?: boolean;
   user_actor?: {
     id?: string | number | null;
     name?: string | null;
@@ -942,9 +970,12 @@ export type SimanrisAbility =
   | "testing.view"
   | "testing.edit"
   | "testing.export"
+  | "testing.review"
   | "proposal.view"
   | "proposal.create"
-  | "proposal.review"
+  | "proposal.process"
+  | "proposal.approve"
+  | "proposal.reopen"
   | "proposal.export"
   | "manris.view"
   | "manris.create"
@@ -962,6 +993,9 @@ export type SimanrisAbility =
   | "submission_period.manage";
 
 /** Respons GET /api/simanris/me */
+/** Ruang kerja per peran. Akun berperan ganda memilih salah satu. */
+export type SimanrisWorkspace = "pic_balai" | "pimpinan" | "katim" | "pic_fungsi" | "pegawai";
+
 export interface SimanrisMe {
   id: string | null;
   name: string | null;
@@ -978,9 +1012,12 @@ export interface SimanrisMe {
   simanris_function_name: string | null;
   is_simanris_pic: boolean;
   pic_function_ids: number[];
-  /** Anggota Tim Manris (bbpo_auth.anggotas) dan fungsi SIMANRIS timnya. */
+  /** PIC Fungsi (bbpo_auth.anggotas) dan ID fungsi SIMANRIS yang dipegangnya. */
   is_tim_manris?: boolean;
   team_function_ids?: number[];
+  /** Ruang kerja yang boleh dimasuki akun ini, dan yang sedang aktif (null = belum memilih). */
+  workspaces?: SimanrisWorkspace[];
+  active_workspace?: SimanrisWorkspace | null;
   is_authenticated: boolean;
   permissions: SimanrisAbility[];
   /** Izin berlingkup fungsi → daftar ID fungsi SIMANRIS yang diizinkan. */
@@ -1210,14 +1247,40 @@ export interface SurveyMyResponse extends Omit<SurveyHistoryItem, "answered_coun
 // Fase 3 — Usulan Risiko
 // ============================================================================
 
-export type RiskProposalStatus = "submitted" | "reviewed" | "accepted" | "rejected";
+export type RiskProposalStatus =
+  | "submitted"
+  | "revision"
+  | "forwarded"
+  | "pending"
+  | "endorsed"
+  | "approved"
+  | "managed"
+  | "rejected"
+  // Status alur lama, hanya dibaca. Keduanya tampil sebagai satu label.
+  | "accepted"
+  | "reviewed";
 
-export const RISK_PROPOSAL_STATUS_LABELS: Record<RiskProposalStatus, string> = {
-  submitted: "Diajukan",
-  reviewed: "Ditinjau",
-  accepted: "Diterima",
+/** Pilihan filter status, urut sesuai alur. */
+export const RISK_PROPOSAL_STATUS_LABELS: Record<Exclude<RiskProposalStatus, "reviewed">, string> = {
+  submitted: "Dikirim",
+  revision: "Perlu Perbaikan",
+  forwarded: "Diajukan",
+  pending: "Pending",
+  endorsed: "Diusulkan",
+  approved: "Disetujui",
+  managed: "Dikelola Fungsi",
   rejected: "Ditolak",
+  accepted: "Diterima (alur lama)",
 };
+
+export interface RiskProposalApproval {
+  name: string;
+  /** null = belum menjawab. */
+  decision: "approved" | "revision" | null;
+  decided_at: string | null;
+  is_own_work: boolean;
+  is_me: boolean;
+}
 
 export interface RiskProposalItem {
   id: number;
@@ -1242,19 +1305,70 @@ export interface RiskProposalItem {
   is_mine: boolean;
   can_edit: boolean;
   can_delete: boolean;
-  can_review: boolean;
+  related_issue: string | null;
+  /** Draf PIC Fungsi; tulisan asli pengusul tetap di risk_description & cause_or_reason. */
+  draft_risk_description: string | null;
+  draft_cause: string | null;
+  supporting_link: string | null;
+  drafted_by_name: string | null;
+  approvals: RiskProposalApproval[];
+  inherent_likelihood: number | null;
+  inherent_impact: number | null;
+  inherent_level: number | null;
+  residual_likelihood: number | null;
+  residual_impact: number | null;
+  residual_level: number | null;
+  minutes_link: string | null;
+  final_supporting_link: string | null;
+  treatment: string | null;
+  target_date: string | null;
+  expectation: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  can_forward: boolean;
+  can_reject: boolean;
+  can_approve: boolean;
+  can_decide: boolean;
+  can_reopen: boolean;
+  /** Matriks "kemungkinanxdampak" → level; hanya dikirim bila can_decide. */
+  scoring_matrix: Record<string, number> | null;
+  high_level_min: number;
+}
+
+export interface RiskProposalDecisionPayload {
+  inherent_likelihood: number;
+  inherent_impact: number;
+  residual_likelihood: number;
+  residual_impact: number;
+  minutes_link: string;
+  final_supporting_link: string;
+  treatment: string | null;
+  target_date: string | null;
+  expectation: string | null;
+}
+
+export interface ManrisRecapData {
+  period: { id: number; period_name: string };
+  high_level_min: number;
+  functions: {
+    function_id: number;
+    function_name: string;
+    approved: { id: number; risk_description: string; inherent_level: number; residual_level: number; minutes_link: string | null }[];
+    managed_count: number;
+    minutes_links: string[];
+  }[];
 }
 
 export interface RiskProposalSummary {
   total: number;
   mine: number;
-  by_status: Record<RiskProposalStatus, number>;
+  by_status: Partial<Record<RiskProposalStatus, number>>;
   by_function: {
     function_id: number;
     code: string;
     name: string;
     total: number;
-    by_status: Record<RiskProposalStatus, number>;
+    by_status: Partial<Record<RiskProposalStatus, number>>;
   }[];
 }
 
@@ -1287,6 +1401,7 @@ export interface RiskProposalPayload {
   risk_description: string;
   cause_or_reason: string;
   potential_impact?: string | null;
+  related_issue?: string | null;
 }
 
 // ============================================================================
@@ -1297,9 +1412,9 @@ export type ManrisChangeType = "same_as_last_year" | "new_only" | "modified_only
 export type ManrisVerificationStatus = "pending" | "verified" | "revision";
 
 export const MANRIS_VERIFICATION_LABELS: Record<ManrisVerificationStatus, string> = {
-  pending: "Menunggu verifikasi",
-  verified: "Terverifikasi",
-  revision: "Perlu perbaikan",
+  pending: "Menunggu Tinjauan",
+  verified: "Disetujui",
+  revision: "Perlu Perbaikan",
 };
 
 export interface ManrisProposalItem {
@@ -1394,7 +1509,7 @@ export interface ManrisProposalPayload {
   remove_notulensi_file?: boolean;
 }
 
-// ===================================================================== Modul PIC SIMANRIS
+// ===================================================================== Modul PIC Balai
 
 export type SubmissionType = "survey" | "risk_proposal" | "manris_proposal";
 export type SubmissionState = "upcoming" | "open" | "ended" | "closed";
@@ -1458,61 +1573,6 @@ export interface SubmissionStatus {
   message: string | null;
 }
 
-export interface ManrisTeamMember {
-  id: number;
-  user_id: string;
-  name: string | null;
-  email: string | null;
-  nip: string | null;
-  is_active: boolean;
-  group_jabatan: string | null;
-  employee_fungsi_name: string | null;
-  cross_function: boolean;
-  joined_at: string | null;
-}
-
-/** Katim per orang; nomor IKSK = iksks.id (1–28). */
-export interface ManrisTeamKatimOption {
-  katim_id: number;
-  user_id: string;
-  name: string;
-  iksk_ids: number[];
-  /** Contoh: "IKSK 1, 6, 9, 11, 12, 13". */
-  iksk_label: string | null;
-}
-
-export interface ManrisTeam {
-  key: string;
-  nama_tim: string;
-  fungsi_id: number | null;
-  fungsi_name: string | null;
-  simanris_function_id: number | null;
-  katim: ManrisTeamKatimOption | null;
-  katim_inconsistent: boolean;
-  member_count: number;
-  members: ManrisTeamMember[];
-}
-
-export interface ManrisTeamListData {
-  schema_ready: boolean;
-  message: string | null;
-  teams: ManrisTeam[];
-  summary: { teams: number; members: number };
-  options: {
-    fungsis: { id: number; name: string; simanris_function_id: number | null }[];
-    katims: ManrisTeamKatimOption[];
-    team_names: string[];
-  };
-}
-
-export interface ManrisTeamHistoryItem {
-  id: number;
-  action: string;
-  by: string | null;
-  metadata: Record<string, unknown> | null;
-  created_at: string | null;
-}
-
 export interface KatimAssignmentKatim {
   katim_id: number;
   user_id: string;
@@ -1555,14 +1615,13 @@ export interface KatimAssignmentHistoryItem {
   created_at: string | null;
 }
 
-export type ManagedUserRole = "pic_simanris" | "tim_manris" | "katim" | "pimpinan" | "staf";
+/** Peran yang tampil di Kelola User. Katim hanya dibaca dari data kepegawaian. */
+export type ManagedUserRole = "pic_balai" | "pic_fungsi" | "katim";
 
 export const MANAGED_USER_ROLE_LABELS: Record<ManagedUserRole, string> = {
-  pic_simanris: "PIC SIMANRIS",
-  tim_manris: "Tim Manris",
+  pic_balai: "PIC Balai",
+  pic_fungsi: "PIC Fungsi",
   katim: "Katim",
-  pimpinan: "Pimpinan",
-  staf: "Staf",
 };
 
 export interface ManagedUser {
@@ -1570,28 +1629,28 @@ export interface ManagedUser {
   name: string;
   email: string | null;
   nip: string | null;
-  jabatan: string | null;
   is_active: boolean;
-  group_jabatan: string | null;
-  auth_fungsi_id: number | null;
-  auth_fungsi_name: string | null;
-  simanris_function_id: number | null;
-  simanris_function_name: string | null;
+  function_id: number | null;
+  function_name: string | null;
   roles: ManagedUserRole[];
-  is_pic_simanris: boolean;
+  /** Fungsi yang dipegang sebagai PIC Fungsi. */
+  pic_functions: { id: number; name: string }[];
   admin_record_id: number | null;
-  admin_record_active: boolean | null;
-  pic_functions: string[];
-  teams: { nama_tim: string; fungsi_id: number | null; fungsi_name: string | null }[];
-  katim_iksks: { iksk_id: number; label: string; is_primary: boolean }[];
+}
+
+export interface ManagedUserFunction {
+  id: number;
+  code: string;
+  name: string;
+  /** Pemegang PIC Fungsi saat ini (seharusnya paling banyak satu). */
+  pics: { user_id: string; name: string | null }[];
 }
 
 export interface ManagedUserListData {
   items: ManagedUser[];
   pagination: SimanrisPagination;
-  summary: { total: number; active: number; pic_simanris: number; tim_manris: number; katim: number; without_function: number };
   team_schema_ready: boolean;
-  functions: { id: number; code: string; name: string }[];
+  functions: ManagedUserFunction[];
 }
 
 export interface TestingMonitoringRow {
@@ -1605,6 +1664,9 @@ export interface TestingMonitoringRow {
   total_eligible: number;
   not_started: number;
   draft: number;
+  waiting: number;
+  revision: number;
+  approved: number;
   completed: number;
   completion_percentage: number;
   last_updated: string | null;
@@ -1612,7 +1674,7 @@ export interface TestingMonitoringRow {
 
 export interface TestingMonitoringData {
   rows: TestingMonitoringRow[];
-  totals: { total_eligible: number; not_started: number; draft: number; completed: number; completion_percentage: number };
+  totals: { total_eligible: number; not_started: number; draft: number; waiting: number; revision: number; approved: number; completed: number; completion_percentage: number };
   eligibility_rule: string;
   filters: {
     periods: { id: number; year: number; semester: number; period_name: string }[];

@@ -98,9 +98,9 @@ export function SurveyView() {
     <div className="space-y-4">
       {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="min-w-0">
-          <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Kampanye survei</label>
+          <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">Kampanye survei</label>
           {campaigns.length > 0 ? (
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <select
@@ -116,10 +116,10 @@ export function SurveyView() {
               </select>
               {selected && <SurveyStatusBadge status={selected.status} />}
               {selected?.has_submitted ? (
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">Sudah mengisi</span>
+                <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Sudah mengisi</span>
               ) : (
                 selected?.has_submitted_in_period && (
-                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                  <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">
                     Periode {selected.year} sudah diisi
                   </span>
                 )

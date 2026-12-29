@@ -225,7 +225,7 @@ export function SubmissionPeriodView({
   };
 
   if (!canManage) {
-    return embedded ? null : <ReadOnlyBanner>Pengaturan jadwal pengisian hanya untuk PIC SIMANRIS.</ReadOnlyBanner>;
+    return embedded ? null : <ReadOnlyBanner>Pengaturan jadwal pengisian hanya untuk PIC Balai.</ReadOnlyBanner>;
   }
 
   const set = (key: keyof FormState, value: string) => setForm((f) => ({ ...f, [key]: value }));
@@ -247,7 +247,7 @@ export function SubmissionPeriodView({
         </div>
       ) : (
         <>
-          <section className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+          <section className="flex flex-wrap items-start justify-between gap-3 rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             <h2 className="text-base font-bold text-slate-900">Jadwal Pengisian</h2>
             <button type="button" className={primaryButton} onClick={openCreate}>
               <Plus className="h-4 w-4" /> Tambah Periode
@@ -264,7 +264,7 @@ export function SubmissionPeriodView({
 
       <NoticeBar notice={notice} onClose={() => setNotice(null)} />
 
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-2xs">
+      <section className="rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="flex flex-wrap gap-3 border-b border-slate-100 p-4">
           {!embedded && (
             <select className={`${inputClass} max-w-[200px]`} value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Filter jenis">
@@ -322,7 +322,7 @@ export function SubmissionPeriodView({
                     <td className="px-4 py-3 text-slate-700">
                       <p>{formatDateWita(item.starts_at, true)}</p>
                       <p className="text-xs text-slate-500">s.d. {formatDateWita(item.ends_at, true)}</p>
-                      {item.reopened_at && <p className="mt-1 text-[11px] text-amber-700">Dibuka ulang {formatDateWita(item.reopened_at, true)}</p>}
+                      {item.reopened_at && <p className="mt-1 text-xs text-amber-700">Dibuka ulang {formatDateWita(item.reopened_at, true)}</p>}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${SUBMISSION_STATE_STYLES[item.state]}`}>

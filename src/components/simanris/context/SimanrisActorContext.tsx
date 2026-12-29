@@ -8,8 +8,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { SimanrisAbility, SimanrisMe } from "../types";
-import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
+import type { SimanrisAbility, SimanrisMe, SimanrisWorkspace } from "../types";
+import { extractApiErrorMessage, setSimanrisWorkspace, simanrisApi } from "../lib/simanrisApi";
 
 /**
  * Status sesi SIMANRIS:
@@ -36,6 +36,32 @@ interface SimanrisActorContextValue {
    */
   can: (ability: SimanrisAbility, functionId?: number | null) => boolean;
   refresh: () => Promise<void>;
+  /** true bila akun punya lebih dari satu ruang kerja. */
+  canSwitchWorkspace: boolean;
+  /** true bila ruang kerja harus dipilih dulu sebelum menu ditampilkan. */
+  needsWorkspace: boolean;
+  /** Pindah ruang kerja, lalu muat ulang izin. Mengembalikan profil baru (null bila gagal). */
+  selectWorkspace: (workspace: SimanrisWorkspace) => Promise<SimanrisMe | null>;
+}
+
+/** Pilihan terakhir di browser ini. Hanya kemudahan; backend selalu memeriksa ulang perannya. */
+const WORKSPACE_KEY = "simanris:ruang-kerja";
+
+function readWorkspace(): SimanrisWorkspace | null {
+  try {
+    return window.localStorage.getItem(WORKSPACE_KEY) as SimanrisWorkspace | null;
+  } catch {
+    return null;
+  }
+}
+
+function storeWorkspace(workspace: SimanrisWorkspace | null) {
+  try {
+    if (workspace) window.localStorage.setItem(WORKSPACE_KEY, workspace);
+    else window.localStorage.removeItem(WORKSPACE_KEY);
+  } catch {
+    // Penyimpanan browser diblokir: pilihan berlaku sampai halaman dimuat ulang.
+  }
 }
 
 const SimanrisActorContext = createContext<SimanrisActorContextValue | null>(null);
@@ -62,19 +88,42 @@ export function SimanrisActorProvider({
   const [status, setStatus] = useState<SimanrisSessionStatus>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  const loadMe = useCallback(async (workspace: SimanrisWorkspace | null): Promise<SimanrisMe | null> => {
     setStatus("loading");
     setErrorMessage(null);
+    setSimanrisWorkspace(workspace);
     try {
       const data = await simanrisApi.getMe();
+      // Akun berperan tunggal, atau pilihan lama yang perannya sudah dilepas: jangan dikirim lagi.
+      if ((data.workspaces?.length ?? 0) < 2 || !data.active_workspace) {
+        setSimanrisWorkspace(null);
+        if (workspace) storeWorkspace(null);
+      }
       setMe(data);
       setStatus(data.is_authenticated ? "ready" : "unauthenticated");
+      return data;
     } catch (err) {
       setMe(null);
       setStatus(statusFromError(err));
       setErrorMessage(extractApiErrorMessage(err, "Gagal memuat profil SIMANRIS."));
+      return null;
     }
   }, []);
+
+  const refresh = useCallback(async () => {
+    await loadMe(readWorkspace());
+  }, [loadMe]);
+
+  const selectWorkspace = useCallback(
+    (workspace: SimanrisWorkspace) => {
+      storeWorkspace(workspace);
+      return loadMe(workspace);
+    },
+    [loadMe],
+  );
+
+  const canSwitchWorkspace = (me?.workspaces?.length ?? 0) > 1;
+  const needsWorkspace = canSwitchWorkspace && !me?.active_workspace;
 
   useEffect(() => {
     if (!enabled) {
@@ -95,8 +144,8 @@ export function SimanrisActorProvider({
   );
 
   const value = useMemo(
-    () => ({ me, status, errorMessage, can, refresh }),
-    [me, status, errorMessage, can, refresh],
+    () => ({ me, status, errorMessage, can, refresh, canSwitchWorkspace, needsWorkspace, selectWorkspace }),
+    [me, status, errorMessage, can, refresh, canSwitchWorkspace, needsWorkspace, selectWorkspace],
   );
 
   return (

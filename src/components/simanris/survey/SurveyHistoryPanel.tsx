@@ -65,7 +65,7 @@ export function SurveyHistoryPanel({
 
   return (
     <div className="space-y-4">
-      <p className="flex items-start gap-1.5 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-800">
+      <p className="flex items-start gap-1.5 rounded-xl border border-green-100 bg-green-50/70 px-4 py-2.5 text-xs text-green-800">
         <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         Halaman ini hanya menampilkan jawaban Anda sendiri dan tidak dapat dilihat oleh PIC atau pengguna lain.
       </p>
@@ -89,9 +89,9 @@ export function SurveyHistoryPanel({
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs">
+        <div className="overflow-x-auto rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
           <table className="min-w-full text-sm">
-            <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-2.5">No</th>
                 <th className="px-4 py-2.5">Periode</th>
@@ -192,7 +192,7 @@ function MyResponseDetail({ campaignId, onBack }: { campaignId: number; onBack: 
       <section className="rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-base font-bold text-[#004281]">{data.title}</h2>
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">
             <Lock className="h-3 w-3" /> Hanya-baca
           </span>
         </div>
@@ -206,7 +206,7 @@ function MyResponseDetail({ campaignId, onBack }: { campaignId: number; onBack: 
       </section>
 
       {data.sections.map((section) => (
-        <section key={section.code} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <section key={section.code} className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
           <h3 className="text-sm font-bold text-slate-900">
             {section.code}. {section.title}
           </h3>
@@ -242,7 +242,7 @@ function MyResponseDetail({ campaignId, onBack }: { campaignId: number; onBack: 
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
       <dd className="mt-0.5 font-medium text-slate-900">{value}</dd>
     </div>
   );

@@ -290,7 +290,7 @@ export function DashboardContent() {
               Belum terhubung ke API SIMANRIS ({SIMANRIS_API_BASE})
             </p>
             <p className="mt-1 text-amber-800">{apiError}</p>
-            <p className="mt-1 text-[11px] text-amber-700">
+            <p className="mt-1 text-xs text-amber-700">
               Pastikan backend Laravel SIMANRIS berjalan di{" "}
               <code>{SIMANRIS_API_BASE}</code> dan database{" "}
               <code>bbpo_simanris</code> sudah dimigrasi.
@@ -302,12 +302,12 @@ export function DashboardContent() {
       {!apiError && failedSections.length > 0 && (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900 flex items-start gap-3"
+          className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-900 flex items-start gap-3"
         >
-          <AlertCircle className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
+          <AlertCircle className="h-5 w-5 shrink-0 text-red-600 mt-0.5" />
           <div className="min-w-0">
             <p className="font-bold">Sebagian data gagal dimuat. Bagian yang gagal dikosongkan agar tidak menampilkan data yang keliru.</p>
-            <ul className="mt-1 space-y-0.5 text-rose-800">
+            <ul className="mt-1 space-y-0.5 text-red-800">
               {failedSections.map((key) => (
                 <li key={key}>
                   <b>{SECTION_LABELS[key]}</b>: {sectionErrors[key]}
@@ -317,7 +317,7 @@ export function DashboardContent() {
             <button
               type="button"
               onClick={() => void fetchAll()}
-              className="mt-2 rounded-lg border border-rose-300 bg-white px-2.5 py-1 font-semibold text-rose-900 hover:bg-rose-100"
+              className="mt-2 rounded-lg border border-red-300 bg-white px-2.5 py-1 font-semibold text-red-900 hover:bg-red-100"
             >
               Muat ulang semua
             </button>

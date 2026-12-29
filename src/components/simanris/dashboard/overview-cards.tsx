@@ -30,7 +30,7 @@ export function OverviewCards({
         {Array.from({ length: 6 }).map((_, idx) => (
           <div
             key={idx}
-            className="h-28 rounded-2xl border border-slate-200 bg-white animate-pulse p-4"
+            className="h-28 rounded-2xl bg-white animate-pulse p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]"
           />
         ))}
       </div>

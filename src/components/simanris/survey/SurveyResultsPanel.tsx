@@ -144,17 +144,17 @@ export function SurveyResultsPanel({
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Responden</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Responden</p>
               <p className="mt-1 text-2xl font-bold text-[#004281]">{data.total_responses}</p>
             </div>
             {data.likert && (
               <>
                 <div className="rounded-xl border border-slate-200 bg-white p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Rata-rata skor</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rata-rata skor</p>
                   <p className="mt-1 text-2xl font-bold text-[#004281]">{data.likert.overall_mean.toFixed(2)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Indeks pemahaman</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Indeks pemahaman</p>
                   <p className="mt-1 text-2xl font-bold text-[#004281]">{data.likert.index_percentage.toFixed(2)}%</p>
                 </div>
               </>
@@ -172,7 +172,7 @@ export function SurveyResultsPanel({
                     {data.aspects!.map((a) => (
                       <div key={a.key} className="rounded-xl border border-slate-200 bg-white p-4">
                         <p className="text-sm font-semibold text-slate-900">{a.title}</p>
-                        <p className="mb-3 text-[11px] text-slate-500">
+                        <p className="mb-3 text-xs text-slate-500">
                           Soal no. {a.question_number} · {a.answered} jawaban
                         </p>
                         <StatBars items={a.buckets} />
@@ -246,13 +246,13 @@ export function SurveyResultsPanel({
 
               <section className="rounded-xl border border-slate-200 bg-white p-4">
                 <p className="text-sm font-semibold text-slate-900">Masukan & Saran Pegawai ({data.suggestions?.length ?? 0})</p>
-                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
                   <Info className="h-3 w-3" /> Ditampilkan tanpa nama; fungsi dari kelompok kecil disamarkan.
                 </p>
                 <ul className="mt-3 space-y-2">
                   {(data.suggestions ?? []).map((s, i) => (
                     <li key={i} className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800">
-                      <span className="mr-2 inline-flex rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200">
+                      <span className="mr-2 inline-flex rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200">
                         {s.function_label}
                       </span>
                       {s.text}

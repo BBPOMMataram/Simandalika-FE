@@ -30,6 +30,7 @@ import type {
   SimanrisAdminItem,
   SimanrisEmployeeCandidate,
   SimanrisMe,
+  SimanrisWorkspace,
   SimanrisPicItem,
   SimanrisPicListData,
   SimanrisPublicSummary,
@@ -42,7 +43,8 @@ import type {
   RiskProposalItem,
   RiskProposalListData,
   RiskProposalPayload,
-  RiskProposalStatus,
+  RiskProposalDecisionPayload,
+  ManrisRecapData,
   SurveyCampaignDetail,
   SurveyCampaignSummary,
   SurveyHistoryItem,
@@ -60,13 +62,12 @@ import type {
   KatimAssignmentHistoryItem,
   KatimAssignmentListData,
   ManagedUserListData,
-  ManrisTeamHistoryItem,
-  ManrisTeamListData,
   SubmissionPeriodItem,
   SubmissionPeriodListData,
   SubmissionPeriodPayload,
   SubmissionStatus,
   SubmissionType,
+  SimanrisTask,
   TestingMonitoringData,
   TestingDetailResponse,
   TestingListResponse,
@@ -106,6 +107,21 @@ export function setSimanrisActorHeaders(actor?: {
     api.defaults.headers.common["X-Actor-Function-Name"] = actor.fungsi_name;
   }
 }
+
+let activeWorkspace: SimanrisWorkspace | null = null;
+
+/** Ruang kerja yang dikirim ke backend SIMANRIS. null = tidak dikirim (akun berperan tunggal). */
+export function setSimanrisWorkspace(workspace: SimanrisWorkspace | null) {
+  activeWorkspace = workspace;
+}
+
+// Hanya untuk permintaan ke SIMANRIS; aplikasi lain yang memakai klien api yang sama tidak menerimanya.
+api.interceptors.request.use((config) => {
+  if (activeWorkspace && config.url?.startsWith(simanrisUrl("/"))) {
+    config.headers.set("X-Simanris-Workspace", activeWorkspace);
+  }
+  return config;
+});
 
 function compactParams(params: Record<string, unknown> = {}) {
   const cleaned: Record<string, string | number | boolean> = {};
@@ -258,12 +274,53 @@ export const simanrisApi = {
     return res.data.data;
   },
 
-  async reviewRiskProposal(id: number, status: RiskProposalStatus, review_notes?: string | null): Promise<RiskProposalItem> {
-    const res = await api.patch<SimanrisApiResponse<RiskProposalItem>>(simanrisUrl(`/risk-proposals/${id}/status`), {
-      status,
-      review_notes: review_notes || null,
-    });
+  /** Tahap 1: PIC Fungsi mengajukan draf ke semua Katim fungsi. */
+  async forwardRiskProposal(
+    id: number,
+    payload: { draft_risk_description: string; draft_cause: string; supporting_link: string },
+  ): Promise<{ message: string }> {
+    const res = await api.post<{ status: string; message: string }>(simanrisUrl(`/risk-proposals/${id}/forward`), payload);
+    return { message: res.data.message };
+  },
+
+  async approveRiskProposal(id: number): Promise<{ message: string }> {
+    const res = await api.post<{ status: string; message: string }>(simanrisUrl(`/risk-proposals/${id}/approve`));
+    return { message: res.data.message };
+  },
+
+  /** Aksi yang wajib disertai alasan. */
+  async riskProposalWithReason(id: number, action: "request-revision" | "reject" | "reopen", reason: string): Promise<{ message: string }> {
+    const res = await api.post<{ status: string; message: string }>(simanrisUrl(`/risk-proposals/${id}/${action}`), { reason });
+    return { message: res.data.message };
+  },
+
+  /** Tahap 2: hasil rapat. Level dihitung ulang oleh server. */
+  async decideRiskProposal(id: number, payload: RiskProposalDecisionPayload): Promise<{ message: string }> {
+    const res = await api.post<{ status: string; message: string }>(simanrisUrl(`/risk-proposals/${id}/decide`), payload);
+    return { message: res.data.message };
+  },
+
+  async getManrisRecap(periodId: number): Promise<ManrisRecapData> {
+    const res = await api.get<SimanrisApiResponse<ManrisRecapData>>(simanrisUrl("/manris-recap"), { params: { period_id: periodId } });
     return res.data.data;
+  },
+
+  async downloadManrisRecapExcel(periodId: number): Promise<void> {
+    await downloadBlob("/manris-recap/export", { period_id: periodId }, "SIMANRIS_Rekap_Manris.xlsx");
+  },
+
+  /** Tugas yang menunggu aktor di ruang kerja aktif. */
+  async getTasks(): Promise<SimanrisTask[]> {
+    const res = await api.get<SimanrisApiResponse<SimanrisTask[]>>(simanrisUrl("/tasks"));
+    return res.data.data ?? [];
+  },
+
+  async reviewTesting(id: number, decision: "approved" | "revision", notes?: string): Promise<void> {
+    await api.post(simanrisUrl(`/testing/${id}/review`), { decision, notes: notes || null });
+  },
+
+  async reopenTesting(id: number, reason: string): Promise<void> {
+    await api.post(simanrisUrl(`/testing/${id}/reopen`), { reason });
   },
 
   async deleteRiskProposal(id: number): Promise<void> {
@@ -312,12 +369,6 @@ export const simanrisApi = {
 
   async downloadManrisProposalsExcel(filters: ManrisProposalFilters = {}): Promise<void> {
     await downloadBlob("/manris-proposals/export", cleanParams({ ...filters, page: undefined, per_page: undefined }), "SIMANRIS_Usulan_Manris.xlsx");
-  },
-
-  /** Survei yang masih perlu diisi pegawai ini (null bila tidak ada) — untuk pop-up pengingat. */
-  async getPendingSurvey(): Promise<SurveyCampaignSummary | null> {
-    const res = await api.get<SimanrisApiResponse<SurveyCampaignSummary | null>>(simanrisUrl("/surveys/pending"));
-    return res.data.data ?? null;
   },
 
   async getMySurveyHistory(): Promise<SurveyHistoryItem[]> {
@@ -1035,14 +1086,7 @@ export const simanrisApi = {
     await api.delete(simanrisUrl(`/submission-periods/${id}`));
   },
 
-  // ------------------------------------------------------------------ Kelola Tim Manris
-
-  async listManrisTeams(filters: { fungsi_id?: number | string; search?: string } = {}): Promise<ManrisTeamListData> {
-    const res = await api.get<SimanrisApiResponse<ManrisTeamListData>>(simanrisUrl("/manris-teams"), {
-      params: cleanParams(filters),
-    });
-    return res.data.data;
-  },
+  // ------------------------------------------------------------------ PIC Fungsi
 
   async searchTeamCandidates(search: string): Promise<SimanrisEmployeeCandidate[]> {
     const res = await api.get<SimanrisApiResponse<SimanrisEmployeeCandidate[]>>(simanrisUrl("/manris-teams/candidates"), {
@@ -1051,37 +1095,18 @@ export const simanrisApi = {
     return res.data.data;
   },
 
-  async addManrisTeamMembers(payload: {
-    nama_tim: string;
-    fungsi_id: number;
-    katim_id: number | null;
-    user_ids: string[];
-    allow_cross_function: boolean;
-  }): Promise<{ message: string }> {
-    const res = await api.post<{ status: string; message: string }>(simanrisUrl("/manris-teams/members"), payload);
+  /** Satu fungsi satu orang: `replace` wajib true bila fungsi sudah punya PIC lain. */
+  async assignPicFungsi(
+    functionId: number,
+    payload: { auth_user_id: string; replace: boolean; allow_cross_function: boolean },
+  ): Promise<{ message: string }> {
+    const res = await api.put<{ status: string; message: string }>(simanrisUrl(`/manris-teams/${functionId}`), payload);
     return { message: res.data.message };
   },
 
-  async updateManrisTeam(payload: {
-    old_nama_tim: string;
-    old_fungsi_id: number;
-    nama_tim: string;
-    fungsi_id: number;
-    katim_id: number | null;
-    allow_cross_function: boolean;
-  }): Promise<{ message: string }> {
-    const res = await api.put<{ status: string; message: string }>(simanrisUrl("/manris-teams"), payload);
+  async releasePicFungsi(functionId: number, userId: string): Promise<{ message: string }> {
+    const res = await api.delete<{ status: string; message: string }>(simanrisUrl(`/manris-teams/${functionId}/${userId}`));
     return { message: res.data.message };
-  },
-
-  async removeManrisTeamMember(id: number): Promise<{ message: string }> {
-    const res = await api.delete<{ status: string; message: string }>(simanrisUrl(`/manris-teams/members/${id}`));
-    return { message: res.data.message };
-  },
-
-  async getManrisTeamHistory(): Promise<ManrisTeamHistoryItem[]> {
-    const res = await api.get<SimanrisApiResponse<ManrisTeamHistoryItem[]>>(simanrisUrl("/manris-teams/history"));
-    return res.data.data;
   },
 
   // ------------------------------------------------------------------ Kelola Katim
@@ -1112,7 +1137,6 @@ export const simanrisApi = {
     search?: string;
     role?: string;
     function_id?: number | string;
-    status?: string;
     page?: number;
     per_page?: number;
   } = {}): Promise<ManagedUserListData> {

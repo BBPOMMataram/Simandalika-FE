@@ -82,7 +82,7 @@ export function HighResidualRisksTable({
   return (
     <div
       ref={cardRef}
-      className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4"
+      className="rounded-2xl bg-white p-5 sm:p-6 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div>
@@ -97,7 +97,7 @@ export function HighResidualRisksTable({
           <p className="mt-1 text-xs text-slate-500">
             {items.length} risiko · urut skor tertinggi
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
             <span className="text-slate-500 font-medium">Warna Matriks Risiko:</span>
             <span className="inline-flex items-center gap-1 rounded-md bg-red-800 px-2 py-0.5 font-bold text-white">
               20–25 Sangat Tinggi
@@ -111,7 +111,7 @@ export function HighResidualRisksTable({
             <span className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-2 py-0.5 font-bold text-slate-950">
               10–15 Sedang
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 font-bold text-white">
+            <span className="inline-flex items-center gap-1 rounded-md bg-green-500 px-2 py-0.5 font-bold text-white">
               5–9 Rendah
             </span>
             <span className="inline-flex items-center gap-1 rounded-md bg-sky-500 px-2 py-0.5 font-bold text-white">
@@ -264,7 +264,7 @@ export function HighResidualRisksTable({
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-xs">
-            <thead className="bg-slate-50 text-left text-[11px] font-bold uppercase tracking-wider text-slate-600">
+            <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-600">
               <tr>
                 <th className="px-3.5 py-3 w-28">Kode Risiko</th>
                 <th className="px-3.5 py-3">Uraian Risiko (Risk Event)</th>
@@ -288,23 +288,23 @@ export function HighResidualRisksTable({
                   <td className="px-3.5 py-3 text-slate-800 align-top space-y-1">
                     <div className="font-semibold">{row.risk_event}</div>
                     {row.risk_cause && (
-                      <div className="text-[11px] text-slate-500 line-clamp-2">
+                      <div className="text-xs text-slate-500 line-clamp-2">
                         <b>Penyebab:</b> {row.risk_cause}
                       </div>
                     )}
                     {row.potential_impact && (
-                      <div className="text-[11px] text-slate-500 line-clamp-2">
+                      <div className="text-xs text-slate-500 line-clamp-2">
                         <b>Dampak:</b> {row.potential_impact}
                       </div>
                     )}
                   </td>
                   <td className="px-3.5 py-3 text-slate-700 align-top space-y-0.5">
                     <div className="font-medium">{row.function_name}</div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-xs text-slate-500">
                       {row.category_name}
                     </div>
                     {row.risk_source && (
-                      <span className="inline-block rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
+                      <span className="inline-block rounded-md bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">
                         {row.risk_source}
                       </span>
                     )}

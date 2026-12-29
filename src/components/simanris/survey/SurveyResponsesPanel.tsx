@@ -84,9 +84,9 @@ export function SurveyResponsesPanel({
         <SuppressedNotice message={data.message} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             <table className="min-w-full text-sm">
-              <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-3 py-2">Responden</th>
                   <th className="px-3 py-2">Fungsi</th>
@@ -124,12 +124,12 @@ export function SurveyResponsesPanel({
                 )}
               </tbody>
             </table>
-            <p className="border-t border-slate-100 px-3 py-2 text-[11px] text-slate-500">
+            <p className="border-t border-slate-100 px-3 py-2 text-xs text-slate-500">
               {items.length} dari {data.total_responses} respons
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             {selected ? (
               <>
                 <p className="text-sm font-bold text-slate-900">{selected.label}</p>

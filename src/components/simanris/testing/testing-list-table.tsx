@@ -4,16 +4,12 @@ import { useState } from "react";
 import type { PaginatedData, TestingListItem } from "../types";
 import { RiskLevelBadge } from "../shared/RiskLevelBadge";
 import { TestingStatusBadge } from "./testing-status-badge";
+import { primaryButton, secondaryButton } from "../proposal/shared";
 import {
   ChevronDown,
   ChevronUp,
-  Edit3,
-  Eye,
-  FileSpreadsheet,
-  AlertCircle,
   Clock,
   ShieldCheck,
-  CheckCircle2,
   Paperclip,
   User,
 } from "lucide-react";
@@ -23,6 +19,8 @@ interface TestingListTableProps {
   loading?: boolean;
   onSelectRisk: (riskRecordId: number) => void;
   onPageChange: (page: number) => void;
+  /** Mode PIC Balai: tombol membuka formulir untuk ditinjau, bukan diisi. */
+  review?: boolean;
 }
 
 export function TestingListTable({
@@ -30,6 +28,7 @@ export function TestingListTable({
   loading = false,
   onSelectRisk,
   onPageChange,
+  review = false,
 }: TestingListTableProps) {
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
 
@@ -46,37 +45,34 @@ export function TestingListTable({
           <ShieldCheck className="h-7 w-7" />
         </div>
         <h3 className="mt-4 text-base font-bold text-slate-800">
-          Tidak Ada Aktivitas Pengendalian yang Memenuhi Kriteria
+          Tidak ada data untuk pilihan ini
         </h3>
         <p className="mt-1 text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-          Sistem hanya menampilkan risiko dengan{" "}
-          <b>Level Risiko Inheren ≥ 16</b> pada dataset aktif. Silakan pilih
-          periode lain atau sesuaikan filter pencarian.
+          Yang tampil hanya risiko dengan level inheren atau residual ≥ 16. Coba pilih periode atau status lain.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+    <div className="rounded-2xl bg-white overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
-              <th className="py-3.5 px-4 w-12 text-center">#</th>
-              <th className="py-3.5 px-4 w-32">Kode Risiko</th>
-              <th className="py-3.5 px-4 w-40">Unit / Fungsi</th>
-              <th className="py-3.5 px-4 w-28 text-center">Level Inheren</th>
-              <th className="py-3.5 px-4 min-w-65">Aktivitas Pengendalian (Kolom O)</th>
-              <th className="py-3.5 px-4 w-32 text-center">Status</th>
-              <th className="py-3.5 px-4 w-44">Hasil Pengujian</th>
-              <th className="py-3.5 px-4 w-28 text-center">Aksi</th>
+          <thead className="bg-slate-50 text-xs font-semibold text-slate-500">
+            <tr>
+              <th className="py-3.5 px-3 w-12 text-center">#</th>
+              <th className="py-3.5 px-3 w-32">Kode Risiko</th>
+              <th className="py-3.5 px-3 w-28 text-center">Level</th>
+              <th className="py-3.5 px-3 min-w-52">Aktivitas Pengendalian</th>
+              <th className="py-3.5 px-3 w-32 text-center">Status</th>
+              <th className="py-3.5 px-3 w-44">Hasil Pengujian</th>
+              <th className="py-3.5 px-3 w-28 text-center">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {loading ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-slate-400">
+                <td colSpan={7} className="py-12 text-center text-slate-400">
                   <div className="inline-flex items-center gap-2">
                     <span className="loading loading-spinner loading-sm text-[#005baa]"></span>
                     <span>Memuat daftar aktivitas pengendalian...</span>
@@ -98,45 +94,33 @@ export function TestingListTable({
                   >
                     {/* Row Num */}
 
-                    <td className="py-3.5 px-4 text-center font-medium text-slate-400">
+                    <td className="py-3.5 px-3 text-center font-medium text-slate-400">
                       {rowNum}
                     </td>
 
                     {/* Kode Risiko */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-3">
                       <span className="font-extrabold text-[#004281] block">
                         {r.risk_code || "-"}
                       </span>
-                      <span className="text-[10px] text-slate-400">
-                        Baris {r.source_row} ({r.source_sheet})
+                      <span className="block text-xs text-slate-600">{r.function_name}</span>
+                      <span className="block text-xs text-slate-400">
+                        Baris {r.source_row}
                       </span>
-                    </td>
-
-                    {/* Fungsi */}
-                    <td className="py-3.5 px-4">
-                      <span className="font-bold text-slate-800 block">
-                        {r.function_name}
-                      </span>
-                      {r.category_name && (
-                        <span className="text-[10px] text-slate-400 block truncate max-w-[150px]">
-                          {r.category_name}
-                        </span>
-                      )}
                     </td>
 
                     {/* Inherent Level */}
-                    <td className="py-3.5 px-4 text-center">
+                    <td className="py-3.5 px-3 text-center">
                       <div className="inline-flex flex-col items-center gap-1">
                         <RiskLevelBadge level={r.inherent_level} />
-                        <span className="text-[10px] text-slate-400">
-                          K: {r.inherent_likelihood ?? "-"} × D:{" "}
-                          {r.inherent_impact ?? "-"}
+                        <span className="text-xs text-slate-400">
+                          Residual {r.residual_level ?? "-"}
                         </span>
                       </div>
                     </td>
 
                     {/* Aktivitas Pengendalian */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-3">
                       <div className="space-y-1">
                         <p
                           className={`text-slate-800 leading-relaxed font-medium whitespace-pre-line ${
@@ -154,7 +138,7 @@ export function TestingListTable({
                         {r.control_attributes && (
                           <div className="pt-1">
                             {isExpanded ? (
-                              <div className="rounded-lg bg-indigo-50/60 p-2.5 border border-indigo-100 mt-2 text-[11px] text-indigo-900">
+                              <div className="rounded-lg bg-blue-50/60 p-2.5 border border-blue-100 mt-2 text-xs text-blue-900">
                                 <span className="font-bold block mb-0.5">
                                   Atribut Pengendalian (Kolom P):
                                 </span>
@@ -167,7 +151,7 @@ export function TestingListTable({
                             <button
                               type="button"
                               onClick={() => toggleExpand(r.id)}
-                              className="text-[11px] font-bold text-[#005baa] hover:underline inline-flex items-center gap-0.5 mt-0.5"
+                              className="text-xs font-bold text-[#005baa] hover:underline inline-flex items-center gap-0.5 mt-0.5"
                             >
                               {isExpanded ? (
                                 <>
@@ -186,12 +170,12 @@ export function TestingListTable({
                     </td>
 
                     {/* Status */}
-                    <td className="py-3.5 px-4 text-center">
-                      <TestingStatusBadge status={status} size="sm" />
+                    <td className="py-3.5 px-3 text-center">
+                      <TestingStatusBadge status={status} />
                     </td>
 
                     {/* Hasil Pengujian */}
-                    <td className="py-3.5 px-4 text-[11px]">
+                    <td className="py-3.5 px-3 text-xs">
                       {t &&
                       t.sample_count !== null &&
                       t.sample_count !== undefined ? (
@@ -211,14 +195,14 @@ export function TestingListTable({
                             )
                           </div>
                           {t.control_effectiveness_conclusion && (
-                            <div className="text-[10px] text-emerald-700 font-bold">
+                            <div className={`text-xs font-semibold ${t.control_effectiveness_conclusion === "Efektif" ? "text-green-700" : "text-red-700"}`}>
                               {t.control_effectiveness_conclusion}
                             </div>
                           )}
                           {(r.supporting_link ||
                             (r.supporting_files_count ?? 0) > 0 ||
                             (t as any)?.supporting_link) && (
-                            <div className="flex items-center gap-1 text-[10px] text-blue-700 font-semibold mt-0.5">
+                            <div className="flex items-center gap-1 text-xs text-blue-700 font-semibold mt-0.5">
                               <Paperclip className="h-3 w-3 text-[#005baa] shrink-0" />
                               <span>
                                 {(r.supporting_files_count ?? 0) > 0
@@ -228,7 +212,7 @@ export function TestingListTable({
                             </div>
                           )}
                           {(t.updated_by || (t as any)?.created_by) && (
-                            <div className="text-[10px] text-slate-600 font-semibold flex items-center gap-1 mt-1 pt-1 border-t border-slate-100">
+                            <div className="text-xs text-slate-600 font-semibold flex items-center gap-1 mt-1 pt-1 border-t border-slate-100">
                               <User className="h-2.5 w-2.5 text-slate-400 shrink-0" />
                               <span
                                 className="truncate max-w-[130px]"
@@ -239,7 +223,7 @@ export function TestingListTable({
                             </div>
                           )}
                           {t.updated_at && (
-                            <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                            <div className="text-xs text-slate-400 flex items-center gap-1">
                               <Clock className="h-2.5 w-2.5 shrink-0" />
                               <span>{t.updated_at.split(" ")[0]}</span>
                             </div>
@@ -253,48 +237,18 @@ export function TestingListTable({
                     </td>
 
                     {/* Action Button */}
-                    <td className="py-3.5 px-4 text-center">
-                      {r.can_edit === false ? (
-                        <button
-                          type="button"
-                          onClick={() => onSelectRisk(r.id)}
-                          className="inline-flex items-center gap-1 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 border border-slate-200 transition-colors"
-                          title="Lihat Detail (Read-only — Bukan fungsi unit kerja Anda)"
-                        >
-                          <Eye className="h-3.5 w-3.5 text-slate-500" />
-                          <span>Lihat</span>
-                        </button>
-                      ) : status === "completed" ? (
-                        <button
-                          type="button"
-                          onClick={() => onSelectRisk(r.id)}
-                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors"
-                          title="Edit / Tinjau Hasil Pengujian"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                          <span>Edit</span>
-                        </button>
-                      ) : status === "draft" ? (
-                        <button
-                          type="button"
-                          onClick={() => onSelectRisk(r.id)}
-                          className="inline-flex items-center gap-1 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors"
-                          title="Lanjutkan Pengisian Draft"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                          <span>Lanjut</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onSelectRisk(r.id)}
-                          className="inline-flex items-center gap-1 rounded-xl bg-[#004281] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#005baa] shadow-2xs transition-colors"
-                          title="Mulai Isi Pengujian Aktivitas Pengendalian"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                          <span>Isi Uji</span>
-                        </button>
-                      )}
+                    <td className="py-3.5 px-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => onSelectRisk(r.id)}
+                        className={`${
+                          (review ? status === "waiting" : r.can_edit !== false) ? primaryButton : secondaryButton
+                        } whitespace-nowrap`}
+                      >
+                        {review
+                          ? status === "waiting" ? "Tinjau" : "Lihat"
+                          : r.can_edit === false ? "Lihat" : status === "not_started" ? "Isi" : status === "revision" ? "Perbaiki" : "Lanjutkan"}
+                      </button>
                     </td>
                   </tr>
                 );

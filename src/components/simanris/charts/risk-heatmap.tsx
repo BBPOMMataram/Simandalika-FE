@@ -56,7 +56,7 @@ export function RiskHeatmap({
 
   if (loading && !data) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <ChartLoadingState heightClass="h-80" label="Memuat matriks peta risiko..." />
       </div>
     );
@@ -64,7 +64,7 @@ export function RiskHeatmap({
 
   if (!data || !data.available) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <h3 className="text-sm font-bold text-slate-900 mb-2">
           Peta Matriks Risiko 5×5 (SAPA APIP)
         </h3>
@@ -90,7 +90,7 @@ export function RiskHeatmap({
   const cols = [1, 2, 3, 4, 5];
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3.5">
+    <div className="rounded-2xl bg-white p-5 space-y-3.5 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
           <h3 className="text-sm font-bold text-slate-900">
@@ -132,7 +132,7 @@ export function RiskHeatmap({
       {/* Local Filter Bar for Heatmap */}
       {onFilterChange && (
         <div data-export-ignore="true" className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
             Filter Matriks:
           </span>
 
@@ -189,7 +189,7 @@ export function RiskHeatmap({
                   risk_category_id: "",
                 })
               }
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
               title="Reset filter matriks ini"
             >
               <RotateCcw className="h-3 w-3" />
@@ -203,13 +203,13 @@ export function RiskHeatmap({
         <table className="w-full min-w-[540px] border-separate border-spacing-1.5 text-xs">
           <thead>
             <tr>
-              <th className="w-40 text-left text-[11px] font-semibold text-slate-500 px-1">
+              <th className="w-40 text-left text-xs font-semibold text-slate-500 px-1">
                 Kemungkinan ↓ / Dampak →
               </th>
               {cols.map((imp) => (
                 <th
                   key={imp}
-                  className="text-center font-bold text-slate-700 px-1 py-1 text-[11px]"
+                  className="text-center font-bold text-slate-700 px-1 py-1 text-xs"
                 >
                   {IMPACT_LABELS[imp]}
                 </th>
@@ -219,7 +219,7 @@ export function RiskHeatmap({
           <tbody>
             {rows.map((lik) => (
               <tr key={lik}>
-                <td className="font-semibold text-slate-700 px-1 py-1 text-[11px] whitespace-nowrap">
+                <td className="font-semibold text-slate-700 px-1 py-1 text-xs whitespace-nowrap">
                   {LIKELIHOOD_LABELS[lik]}
                 </td>
                 {cols.map((imp) => {
@@ -273,7 +273,7 @@ export function RiskHeatmap({
                         isSelectable ? " · klik untuk tampilkan di tabel Risiko Residual Tinggi" : ""
                       }`}
                     >
-                      <div className="text-[10px] opacity-80">Lvl {lvl ?? "-"}</div>
+                      <div className="text-xs opacity-80">Lvl {lvl ?? "-"}</div>
                       <div className="text-base font-extrabold leading-none">
                         {count > 0 ? count : ""}
                       </div>
@@ -286,7 +286,7 @@ export function RiskHeatmap({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
         <div>
           Batas Risiko Tinggi periode aktif:{" "}
           <b className="text-red-700 font-bold">

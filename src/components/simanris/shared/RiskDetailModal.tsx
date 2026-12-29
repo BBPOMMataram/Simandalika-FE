@@ -58,7 +58,7 @@ export function RiskDetailModal({
       <div className="max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl flex flex-col">
         <div className="flex items-center justify-between border-b border-slate-200 bg-[#004281] px-6 py-4 text-white">
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-blue-200">
+            <p className="text-xs uppercase tracking-wider text-blue-200">
               Detail Identifikasi & Penelusuran Risiko
             </p>
             <h3 className="text-base font-bold">
@@ -98,7 +98,7 @@ export function RiskDetailModal({
                   </span>
                 ) : null}
                 {r.risk_source && (
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">
+                  <span className="rounded-full bg-green-50 px-3 py-1 font-semibold text-green-700">
                     Sumber: {r.risk_source}
                   </span>
                 )}
@@ -109,7 +109,7 @@ export function RiskDetailModal({
                   </span>
                 )}
                 {r.is_duplicate_code_candidate && (
-                  <span className="rounded-full bg-purple-100 px-3 py-1 font-semibold text-purple-800">
+                  <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold text-slate-800">
                     Kandidat Kode Ganda
                   </span>
                 )}
@@ -195,7 +195,7 @@ export function RiskDetailModal({
                             {rtp.treatment_plan || rtp.action_plan || "Tindak lanjut"}
                           </div>
                           {(rtp.pic || rtp.target_timeline) && (
-                            <div className="mt-1 text-[11px] text-slate-500">
+                            <div className="mt-1 text-xs text-slate-500">
                               PIC: {rtp.pic || "-"} · Target: {rtp.target_timeline || "-"}
                             </div>
                           )}
@@ -217,7 +217,7 @@ export function RiskDetailModal({
                       {detail.control_testings.map((ct) => (
                         <li key={ct.id} className="rounded-lg bg-slate-50 p-2">
                           <div className="font-semibold">{ct.control_name || "Pengujian"}</div>
-                          <div className="mt-0.5 text-[11px] text-slate-500">
+                          <div className="mt-0.5 text-xs text-slate-500">
                             Hasil: {ct.testing_result || "-"}
                           </div>
                         </li>
@@ -238,7 +238,7 @@ export function RiskDetailModal({
                       {detail.reviews.map((rv) => (
                         <li key={rv.id} className="rounded-lg bg-slate-50 p-2">
                           <div className="font-semibold">{rv.review_result || "Catatan reviu"}</div>
-                          <div className="mt-0.5 text-[11px] text-slate-500">
+                          <div className="mt-0.5 text-xs text-slate-500">
                             {rv.reviewer || "-"} {rv.review_date ? `(${rv.review_date})` : ""}
                           </div>
                         </li>
@@ -255,7 +255,7 @@ export function RiskDetailModal({
                   <summary className="cursor-pointer font-semibold text-slate-700">
                     Lihat Raw Snapshot Baris Excel (Traceability)
                   </summary>
-                  <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-slate-900 p-3 text-[11px] text-slate-100">
+                  <pre className="mt-2 max-h-56 overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
                     {JSON.stringify(r.raw_data, null, 2)}
                   </pre>
                 </details>

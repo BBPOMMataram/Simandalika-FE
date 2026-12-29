@@ -27,20 +27,20 @@ export function DataQualityModal({ open, data, onClose }: DataQualityModalProps)
   const renderSeverityBadge = (severity: ImportIssueItem["severity"]) => {
     if (severity === "error") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-800">
+        <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">
           <AlertCircle className="h-3 w-3" /> Error
         </span>
       );
     }
     if (severity === "warning") {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
           <AlertTriangle className="h-3 w-3" /> Warning
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-800">
+      <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
         <Info className="h-3 w-3" /> Info
       </span>
     );
@@ -51,7 +51,7 @@ export function DataQualityModal({ open, data, onClose }: DataQualityModalProps)
       <div className="max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl flex flex-col">
         <div className="flex items-center justify-between border-b border-slate-200 bg-[#004281] px-6 py-4 text-white">
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-blue-200">
+            <p className="text-xs uppercase tracking-wider text-blue-200">
               Laporan Kualitas Data & Rekonsiliasi Workbook
             </p>
             <h3 className="text-base font-bold">
@@ -104,7 +104,7 @@ export function DataQualityModal({ open, data, onClose }: DataQualityModalProps)
             </div>
           ) : (
             <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-3 py-2.5">Severity</th>
                   <th className="px-3 py-2.5">Sheet & Baris</th>
@@ -124,11 +124,11 @@ export function DataQualityModal({ open, data, onClose }: DataQualityModalProps)
                       {issue.row_number ? ` · Baris ${issue.row_number}` : ""}
                       {issue.column_name ? ` (${issue.column_name})` : ""}
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap font-mono text-[11px] text-slate-600">
+                    <td className="px-3 py-2.5 whitespace-nowrap font-mono text-xs text-slate-600">
                       {issue.issue_code}
                     </td>
                     <td className="px-3 py-2.5 text-slate-800">{issue.message}</td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-slate-500 max-w-xs truncate">
+                    <td className="px-3 py-2.5 font-mono text-xs text-slate-500 max-w-xs truncate">
                       {issue.raw_value ?? "-"}
                     </td>
                   </tr>

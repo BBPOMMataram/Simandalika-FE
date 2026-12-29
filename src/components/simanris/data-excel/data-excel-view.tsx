@@ -222,18 +222,18 @@ export function DataExcelView() {
     <div className="space-y-6">
       {/* Notifikasi Sukses / Error */}
       {uploadSuccessMsg && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 flex items-start justify-between gap-3 shadow-2xs">
+        <div className="rounded-2xl border border-green-200 bg-green-50 p-4 text-xs text-green-900 flex items-start justify-between gap-3 shadow-2xs">
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0 mt-0.5" />
             <div>
               <div className="font-bold">Pemrosesan Data Excel Berhasil</div>
-              <p className="mt-0.5 text-emerald-800">{uploadSuccessMsg}</p>
+              <p className="mt-0.5 text-green-800">{uploadSuccessMsg}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setUploadSuccessMsg(null)}
-            className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100"
+            className="rounded-lg p-1 text-green-700 hover:bg-green-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -260,7 +260,7 @@ export function DataExcelView() {
       )}
 
       {/* BAGIAN ATAS — UNGGAH DATA EXCEL */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+      <section className="rounded-2xl bg-white p-5 sm:p-6 space-y-5 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#005baa]">
@@ -275,7 +275,7 @@ export function DataExcelView() {
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 self-start sm:self-center rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-semibold text-emerald-800">
+          <span className="inline-flex items-center gap-1.5 self-start sm:self-center rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-semibold text-green-800">
             <Sparkles className="h-3.5 w-3.5 text-[#04a451]" />
             Auto-Detect Semua Tab Excel
           </span>
@@ -398,7 +398,7 @@ export function DataExcelView() {
                           ? `${file.name} (${(file.size / 1024).toFixed(1)} KB)`
                           : "Pilih File Workbook Excel (.xlsx atau .xls)"}
                       </div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs text-slate-500">
                         Seluruh sheet/tab di dalam file akan dibaca dan disimpan secara utuh di server.
                       </div>
                     </div>
@@ -445,7 +445,7 @@ export function DataExcelView() {
           <div className="flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-[#004281]">
             <Eye className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              Mode lihat. Unggah, publikasi, dan aktivasi dataset Excel hanya dapat dilakukan oleh Admin MR.
+              Mode lihat. Unggah, publikasi, dan aktivasi dataset Excel hanya dapat dilakukan oleh PIC Balai.
               Anda tetap dapat melihat riwayat dan mengunduh file.
             </span>
           </div>
@@ -482,7 +482,7 @@ export function DataExcelView() {
       )}
 
       {/* BAGIAN BAWAH — RIWAYAT UNGGAH EXCEL */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+      <section className="rounded-2xl bg-white p-5 sm:p-6 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 pb-4">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
@@ -565,7 +565,7 @@ export function DataExcelView() {
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-xs">
-              <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-3 py-3">Nama File &amp; Tab</th>
                   <th className="px-3 py-3">Tahun</th>
@@ -596,7 +596,7 @@ export function DataExcelView() {
                     <tr
                       key={b.id}
                       className={
-                        b.is_active ? "bg-emerald-50/35" : "hover:bg-slate-50"
+                        b.is_active ? "bg-green-50/35" : "hover:bg-slate-50"
                       }
                     >
                       <td className="px-3 py-3 max-w-xs">
@@ -606,16 +606,16 @@ export function DataExcelView() {
                             <div className="font-bold text-slate-900 truncate">
                               {b.file_name}
                             </div>
-                            <div className="mt-0.5 text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                            <div className="mt-0.5 text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
                               <span>Batch #{b.id}</span>
                               {tabCount > 0 && (
-                                <span className="rounded bg-blue-50 px-1.5 py-0.2 text-[10px] font-semibold text-[#005baa]">
+                                <span className="rounded bg-blue-50 px-1.5 py-0.2 text-xs font-semibold text-[#005baa]">
                                   {tabCount} Tab Terbaca
                                 </span>
                               )}
                             </div>
                             {b.notes && (
-                              <div className="mt-1 text-[11px] italic text-slate-600 line-clamp-1">
+                              <div className="mt-1 text-xs italic text-slate-600 line-clamp-1">
                                 &ldquo;{b.notes}&rdquo;
                               </div>
                             )}
@@ -629,7 +629,7 @@ export function DataExcelView() {
                         {pSem}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-700">
                           v{b.version ?? 1}
                         </span>
                       </td>
@@ -637,7 +637,7 @@ export function DataExcelView() {
                         <div className="font-bold text-slate-900">
                           {b.total_rows} risiko
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="text-xs text-slate-500">
                           {b.warning_rows} warning · {b.error_rows} error
                         </div>
                       </td>
@@ -655,9 +655,9 @@ export function DataExcelView() {
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             b.status === "published"
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? "bg-green-100 text-green-800"
                               : b.status === "ready_to_publish"
                                 ? "bg-blue-100 text-[#004281]"
                                 : b.status === "validation_failed" ||
@@ -677,11 +677,11 @@ export function DataExcelView() {
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
                         {b.is_active ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#04a451] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-2xs">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#04a451] px-2.5 py-0.5 text-xs font-bold text-white shadow-2xs">
                             <CheckCircle2 className="h-3 w-3" /> Terbaru / Aktif
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                          <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
                             Arsip Riwayat
                           </span>
                         )}
@@ -692,7 +692,7 @@ export function DataExcelView() {
                             type="button"
                             disabled={downloadingBatchId === b.id}
                             onClick={() => void handleDownloadOriginal(b)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#005baa] hover:bg-blue-100 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#005baa] hover:bg-blue-100 disabled:opacity-50"
                             title="Unduh file Excel asli yang diunggah"
                           >
                             <Download className="h-3.5 w-3.5" />
@@ -707,7 +707,7 @@ export function DataExcelView() {
                               setPreviewBatchId(b.id);
                               window.scrollTo({ top: 240, behavior: "smooth" });
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                           >
                             <Eye className="h-3.5 w-3.5" /> Preview Tab
                           </button>
@@ -721,7 +721,7 @@ export function DataExcelView() {
                                 type="button"
                                 disabled={busyBatchId === b.id}
                                 onClick={() => void handleActivateBatch(b)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-[#04a451] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#04a451] px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50"
                               >
                                 <Rocket className="h-3.5 w-3.5" />
                                 {busyBatchId === b.id

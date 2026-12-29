@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 import { simanrisApi, extractApiErrorMessage } from "../lib/simanrisApi";
 import { useConfirm } from "../shared/ConfirmDialog";
+import { useToast } from "../shared/Toast";
+import { useUnsavedChanges } from "../shared/useUnsavedChanges";
 import type {
   TestingAttachmentItem,
   TestingDetailResponse,
@@ -43,16 +45,17 @@ function getFileIcon(ext: string) {
     return <FileText className="h-4 w-4 text-red-500 shrink-0" />;
   }
   if (["xlsx", "xls", "csv"].includes(clean)) {
-    return <FileSpreadsheet className="h-4 w-4 text-emerald-600 shrink-0" />;
+    return <FileSpreadsheet className="h-4 w-4 text-green-600 shrink-0" />;
   }
   if (["png", "jpg", "jpeg", "webp"].includes(clean)) {
-    return <ImageIcon className="h-4 w-4 text-indigo-500 shrink-0" />;
+    return <ImageIcon className="h-4 w-4 text-blue-500 shrink-0" />;
   }
   return <Paperclip className="h-4 w-4 text-slate-500 shrink-0" />;
 }
 
 export function TestingDetailPage() {
   const confirmAction = useConfirm();
+  const toast = useToast();
   const params = useParams();
   const router = useRouter();
   const riskRecordId = params?.id ? Number(params.id) : null;
@@ -70,7 +73,7 @@ export function TestingDetailPage() {
   const [controlWeakness, setControlWeakness] = useState<string>("");
   const [controlEffectiveness, setControlEffectiveness] = useState<string>("");
   const [recommendation, setRecommendation] = useState<string>("");
-  const [testingMethod, setTestingMethod] = useState<string>("Reviu dokumen");
+  const [testingMethod, setTestingMethod] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
 
   // Data Dukung State (Link & Unggah Berkas Maks 5)
@@ -82,6 +85,7 @@ export function TestingDetailPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [hasChanges, setHasChanges] = useState<boolean>(false);
+  const { confirmLeave } = useUnsavedChanges(hasChanges);
 
   // Hak Akses Edit
   const canEdit = data?.can_edit !== false;
@@ -125,7 +129,7 @@ export function TestingDetailPage() {
           setControlWeakness(t.control_weakness_assessment || "");
           setControlEffectiveness(t.control_effectiveness_conclusion || "");
           setRecommendation(t.recommendation || "");
-          setTestingMethod(t.testing_method || "Reviu dokumen");
+          setTestingMethod(t.testing_method || "");
           setNotes(t.notes || "");
           setSupportingLink(t.supporting_link || "");
           setSupportingFiles(
@@ -136,10 +140,10 @@ export function TestingDetailPage() {
           setCompliantCount("");
           setNonCompliantCount("");
           setNonComplianceDesc("");
-          setControlWeakness("Kelemahan Tidak Signifikan");
-          setControlEffectiveness("Efektif");
-          setRecommendation("Rancangan Pengendalian Telah Efektif");
-          setTestingMethod("Reviu dokumen");
+          setControlWeakness("");
+          setControlEffectiveness("");
+          setRecommendation("");
+          setTestingMethod("");
           setNotes("");
           setSupportingLink("");
           setSupportingFiles([]);
@@ -191,16 +195,7 @@ export function TestingDetailPage() {
   };
 
   const handleBack = async () => {
-    if (hasChanges) {
-      const confirmLeave = await confirmAction({
-        action: "danger",
-        title: "Tinggalkan halaman?",
-        message: "Perubahan belum disimpan. Yakin ingin kembali ke daftar pengujian?",
-        confirmLabel: "Ya, tinggalkan",
-        cancelLabel: "Tetap di sini",
-      });
-      if (!confirmLeave) return;
-    }
+    if (!(await confirmLeave())) return;
     router.push("/simanris/entry-pengujian");
   };
 
@@ -331,7 +326,7 @@ export function TestingDetailPage() {
       setData((prev) =>
         prev ? { ...prev, testing: { ...prev.testing, ...res } } : prev,
       );
-      alert("Draft pengujian aktivitas pengendalian berhasil disimpan.");
+      toast.success("Draf pengujian disimpan.");
     } catch (err) {
       setError(extractApiErrorMessage(err));
     } finally {
@@ -393,7 +388,7 @@ export function TestingDetailPage() {
     try {
       await simanrisApi.completeTesting(riskRecordId, buildPayload());
       setHasChanges(false);
-      alert("Pengujian aktivitas pengendalian berhasil diselesaikan!");
+      toast.success("Pengujian ditandai selesai.");
       router.push("/simanris/entry-pengujian");
     } catch (err) {
       setError(extractApiErrorMessage(err));
@@ -403,7 +398,7 @@ export function TestingDetailPage() {
   };
 
   const r = data?.risk_record;
-  const currentStatus = data?.testing?.status || "not_started";
+  const currentStatus = data?.testing_status ?? "not_started";
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
@@ -425,13 +420,13 @@ export function TestingDetailPage() {
               </span>
               <TestingStatusBadge status={currentStatus} />
               {!canEdit && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200">
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700 border border-amber-200">
                   <Lock className="h-3 w-3" /> Read-only
                 </span>
               )}
               {data?.testing &&
                 (data.testing.updated_by || data.testing.created_by) && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700 border border-slate-200">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200">
                     <User className="h-3 w-3 text-slate-500" />
                     Petugas:{" "}
                     {data.testing.updated_by || data.testing.created_by}
@@ -461,7 +456,7 @@ export function TestingDetailPage() {
               type="button"
               onClick={handleComplete}
               disabled={saving || loading || isUploading}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#005baa] to-[#004281] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#005baa] hover:bg-[#004281] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-all disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
               {saving ? "Memproses..." : "Tandai Selesai"}
@@ -523,7 +518,7 @@ export function TestingDetailPage() {
           )}
 
           {/* Section A: Informasi Risiko (Read-Only) */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-2xl bg-white p-5 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="h-4 w-4 text-[#005baa]" />
@@ -531,7 +526,7 @@ export function TestingDetailPage() {
                   Bagian A — Informasi Risiko dan Aktivitas Pengendalian Sumber
                 </h2>
               </div>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
                 Sumber: Sheet {r.source_sheet || "Kompilasi"} (Baris{" "}
                 {r.source_row})
               </span>
@@ -539,7 +534,7 @@ export function TestingDetailPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
-                <p className="text-[10px] uppercase text-slate-400 font-bold">
+                <p className="text-xs uppercase text-slate-400 font-bold">
                   Periode
                 </p>
                 <p className="font-bold text-slate-800 mt-0.5">
@@ -547,7 +542,7 @@ export function TestingDetailPage() {
                 </p>
               </div>
               <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
-                <p className="text-[10px] uppercase text-slate-400 font-bold">
+                <p className="text-xs uppercase text-slate-400 font-bold">
                   Kode Risiko
                 </p>
                 <p className="font-bold text-[#004281] mt-0.5">
@@ -555,7 +550,7 @@ export function TestingDetailPage() {
                 </p>
               </div>
               <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
-                <p className="text-[10px] uppercase text-slate-400 font-bold">
+                <p className="text-xs uppercase text-slate-400 font-bold">
                   Unit Kerja / Fungsi
                 </p>
                 <p className="font-semibold text-slate-800 mt-0.5">
@@ -563,12 +558,12 @@ export function TestingDetailPage() {
                 </p>
               </div>
               <div className="rounded-xl bg-slate-50 p-3 border border-slate-100">
-                <p className="text-[10px] uppercase text-slate-400 font-bold">
+                <p className="text-xs uppercase text-slate-400 font-bold">
                   Level Inheren
                 </p>
                 <div className="mt-1 flex items-center gap-2">
                   <RiskLevelBadge level={r.inherent_level} />
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-xs text-slate-500">
                     (K: {r.inherent_likelihood ?? "-"}, D:{" "}
                     {r.inherent_impact ?? "-"})
                   </span>
@@ -577,7 +572,7 @@ export function TestingDetailPage() {
             </div>
 
             <div className="rounded-xl bg-slate-50 p-4 border border-slate-100 text-xs">
-              <p className="text-[10px] uppercase font-bold text-slate-400">
+              <p className="text-xs uppercase font-bold text-slate-400">
                 Peristiwa Risiko (Risk Event)
               </p>
               <p className="mt-1 text-slate-800 leading-relaxed font-medium">
@@ -600,12 +595,12 @@ export function TestingDetailPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4 space-y-2">
-                <div className="flex items-center gap-1.5 font-bold text-indigo-900">
+              <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-4 space-y-2">
+                <div className="flex items-center gap-1.5 font-bold text-blue-900">
                   <FileCheck className="h-4 w-4" />
                   <span>Atribut Pengendalian (Kolom P)</span>
                 </div>
-                <div className="whitespace-pre-line text-slate-800 leading-relaxed font-medium bg-white p-3.5 rounded-lg border border-indigo-100">
+                <div className="whitespace-pre-line text-slate-800 leading-relaxed font-medium bg-white p-3.5 rounded-lg border border-blue-100">
                   {r.control_attributes || (
                     <span className="text-slate-400 italic">
                       Atribut pengendalian belum tersedia pada data sumber.
@@ -625,7 +620,7 @@ export function TestingDetailPage() {
                   </span>
                 </div>
                 {data.testing.updated_at && (
-                  <div className="flex items-center gap-1.5 text-slate-500 font-medium text-[11px]">
+                  <div className="flex items-center gap-1.5 text-slate-500 font-medium text-xs">
                     <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                     <span>Terakhir disimpan: {data.testing.updated_at}</span>
                   </div>
@@ -644,7 +639,7 @@ export function TestingDetailPage() {
           </div>
 
           {/* Section B: Hasil Pengujian (Input) */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-2xl bg-white p-5 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Calculator className="h-4 w-4 text-[#005baa]" />
@@ -652,7 +647,7 @@ export function TestingDetailPage() {
                   Bagian B — Hasil Pengujian Sampel
                 </h2>
               </div>
-              <span className="text-[11px] text-slate-500 font-medium">
+              <span className="text-xs text-slate-500 font-medium">
                 Aturan: Jumlah Sampel = Sampel Sesuai + Sampel Tidak Sesuai
               </span>
             </div>
@@ -674,7 +669,7 @@ export function TestingDetailPage() {
                   placeholder="0"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs focus:border-[#005baa] focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
                 />
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-xs text-slate-400">
                   Total berkas/transaksi yang diuji
                 </p>
               </div>
@@ -694,9 +689,9 @@ export function TestingDetailPage() {
                     handleFieldChange();
                   }}
                   placeholder="0"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-emerald-700 shadow-2xs focus:border-emerald-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-green-700 shadow-2xs focus:border-green-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
                 />
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-xs text-slate-400">
                   Memenuhi seluruh SOP & atribut
                 </p>
               </div>
@@ -718,7 +713,7 @@ export function TestingDetailPage() {
                   placeholder="0"
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-amber-700 shadow-2xs focus:border-amber-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
                 />
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-xs text-slate-400">
                   Terdapat deviasi pengendalian
                 </p>
               </div>
@@ -732,12 +727,12 @@ export function TestingDetailPage() {
                   nonCompliantCount === ""
                     ? "border-slate-200 bg-slate-50 text-slate-500"
                     : mathValid
-                      ? "border-emerald-200 bg-emerald-50/60 text-emerald-800"
+                      ? "border-green-200 bg-green-50/60 text-green-800"
                       : "border-red-200 bg-red-50 text-red-700"
                 }`}
               >
                 {mathValid ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-green-600 shrink-0" />
                 ) : (
                   <AlertTriangle className="h-4 w-4 text-red-600 shrink-0" />
                 )}
@@ -745,7 +740,7 @@ export function TestingDetailPage() {
                   {sampleCount === "" &&
                   compliantCount === "" &&
                   nonCompliantCount === ""
-                    ? "Masukkan angka sampel untuk verifikasi rumus keseimbangan."
+                    ? "Jumlah sampel = sesuai + tidak sesuai."
                     : mathValid
                       ? `Rumus Seimbang: ${numSample} = ${numCompliant} + ${numNonCompliant} ✓`
                       : `Ketidakseimbangan: Total (${numSample ?? 0}) ≠ Sesuai (${numCompliant ?? 0}) + Tidak Sesuai (${numNonCompliant ?? 0})`}
@@ -754,10 +749,10 @@ export function TestingDetailPage() {
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] uppercase font-bold text-slate-500">
+                  <p className="text-xs uppercase font-bold text-slate-500">
                     Persentase Ketidaksesuaian (Otomatis)
                   </p>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-xs text-slate-400">
                     Formula: (Sampel Tidak Sesuai / Jumlah Sampel) × 100%
                   </p>
                 </div>
@@ -799,7 +794,7 @@ export function TestingDetailPage() {
           </div>
 
           {/* Section C: Resume Pengujian (Input) */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-2xl bg-white p-5 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <HelpCircle className="h-4 w-4 text-[#005baa]" />
@@ -869,14 +864,14 @@ export function TestingDetailPage() {
                   setRecommendation(e.target.value);
                   handleFieldChange();
                 }}
-                placeholder="Contoh: Rancangan Pengendalian Telah Efektif, atau rekomendasi perbaikan pengendalian..."
+                placeholder="Contoh: rekomendasi perbaikan pengendalian..."
                 className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800 leading-relaxed shadow-2xs focus:border-[#005baa] focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
               />
             </div>
           </div>
 
           {/* Section D: Metode Pengujian & Keterangan (Input) */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-2xl bg-white p-5 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <FileCheck className="h-4 w-4 text-[#005baa]" />
@@ -900,7 +895,8 @@ export function TestingDetailPage() {
                   }}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-2xs focus:border-[#005baa] focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
                 >
-                  {data?.options.method_options.map((m) => (
+                  <option value="">Pilih metode...</option>
+                      {data?.options.method_options.map((m) => (
                     <option key={m} value={m}>
                       {m}
                     </option>
@@ -929,7 +925,7 @@ export function TestingDetailPage() {
           </div>
 
           {/* Section E: Data Dukung Pengujian (Link & Unggah Berkas Maks 5) */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
+          <div className="rounded-2xl bg-white p-5 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Paperclip className="h-4 w-4 text-[#005baa]" />
@@ -937,7 +933,7 @@ export function TestingDetailPage() {
                   Bagian E — Data Dukung Pengujian
                 </h2>
               </div>
-              <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
+              <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
                 Maks. 5 Berkas ({supportingFiles.length}/5)
               </span>
             </div>
@@ -963,7 +959,7 @@ export function TestingDetailPage() {
                     className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3.5 py-2 text-xs text-slate-800 shadow-2xs placeholder:text-slate-400 focus:border-[#005baa] focus:outline-none disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed"
                   />
                 </div>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-xs text-slate-400">
                   Tautkan folder Google Drive, Dropbox, atau repositori data
                   dukung fungsi terkait.
                 </p>
@@ -978,7 +974,7 @@ export function TestingDetailPage() {
                       (Maks. 5 berkas)
                     </span>
                   </label>
-                  <span className="text-[10px] text-slate-500 font-medium">
+                  <span className="text-xs text-slate-500 font-medium">
                     PDF, Excel (.xlsx, .xls), Gambar (.png, .jpg, .jpeg)
                   </span>
                 </div>
@@ -1029,7 +1025,7 @@ export function TestingDetailPage() {
                 )}
 
                 {uploadError && (
-                  <p className="text-[11px] font-semibold text-red-600 flex items-center gap-1 mt-1">
+                  <p className="text-xs font-semibold text-red-600 flex items-center gap-1 mt-1">
                     <AlertTriangle className="h-3 w-3 shrink-0" /> {uploadError}
                   </p>
                 )}
@@ -1039,7 +1035,7 @@ export function TestingDetailPage() {
             {/* List Berkas yang telah diunggah */}
             {supportingFiles.length > 0 && (
               <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Daftar Berkas Terlampir ({supportingFiles.length}/5):
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1057,7 +1053,7 @@ export function TestingDetailPage() {
                           >
                             {f.name}
                           </p>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-xs text-slate-400">
                             {f.size_formatted ||
                               `${Math.round(f.size / 1024)} KB`}
                           </p>
@@ -1097,7 +1093,7 @@ export function TestingDetailPage() {
           </div>
 
           {/* Bottom Action Strip */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-2xl bg-white p-4 flex flex-wrap items-center justify-between gap-3 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
             <div className="text-xs text-slate-500">
               {canEdit ? (
                 <div className="flex flex-col">
@@ -1109,7 +1105,7 @@ export function TestingDetailPage() {
                     </b>
                   </span>
                   {hasChanges && (
-                    <span className="text-amber-600 font-bold text-[11px] mt-0.5">
+                    <span className="text-amber-600 font-bold text-xs mt-0.5">
                       • Ada perubahan belum disimpan
                     </span>
                   )}
@@ -1148,7 +1144,7 @@ export function TestingDetailPage() {
                     type="button"
                     onClick={handleComplete}
                     disabled={saving || loading || isUploading}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#005baa] to-[#004281] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-all disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#005baa] hover:bg-[#004281] px-5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 transition-all disabled:opacity-50"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     {saving ? "Memproses..." : "Tandai Selesai"}

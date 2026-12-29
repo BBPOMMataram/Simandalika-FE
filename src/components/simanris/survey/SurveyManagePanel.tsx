@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CalendarClock, Loader2, Lock, RefreshCw, Rocket, Sparkles } from "lucide-react";
 import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
 import { useConfirm } from "../shared/ConfirmDialog";
+import { NoticeBar } from "../management/common";
 import { Modal, formatDateWita, inputClass, primaryButton, secondaryButton } from "../proposal/shared";
 import type { SurveyCampaignSummary, SurveyStatus, SurveyTemplateType } from "../types";
 
@@ -24,11 +25,11 @@ const STATUS_LABEL: Record<SurveyStatus, string> = {
 export function SurveyStatusBadge({ status }: { status: SurveyStatus }) {
   const cls =
     status === "open"
-      ? "bg-emerald-100 text-emerald-800"
+      ? "bg-green-100 text-green-800"
       : status === "draft"
         ? "bg-slate-200 text-slate-700"
         : "bg-amber-100 text-amber-800";
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}>{STATUS_LABEL[status]}</span>;
+  return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>{STATUS_LABEL[status]}</span>;
 }
 
 export function SurveyManagePanel({
@@ -113,17 +114,9 @@ export function SurveyManagePanel({
 
   return (
     <div className="space-y-4">
-      {notice && (
-        <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
-            notice.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"
-          }`}
-        >
-          {notice.text}
-        </div>
-      )}
+      <NoticeBar notice={notice} onClose={() => setNotice(null)} />
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+      <section className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
           <Sparkles className="h-4 w-4 text-[#005baa]" /> Buat Kampanye Survei
         </h3>
@@ -153,7 +146,7 @@ export function SurveyManagePanel({
               onChange={(e) => setEndsAt(e.target.value)}
               className={`mt-1 ${inputCls}`}
             />
-            <span className="mt-0.5 block text-[11px] font-normal text-slate-500">s.d. pukul 23.59 WITA</span>
+            <span className="mt-0.5 block text-xs font-normal text-slate-500">s.d. pukul 23.59 WITA</span>
           </label>
           <label className="block text-xs font-semibold text-slate-700 md:col-span-2 xl:col-span-4">
             Judul (opsional)
@@ -179,9 +172,9 @@ export function SurveyManagePanel({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <table className="min-w-full text-sm">
-          <thead className="bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-4 py-2">Kampanye</th>
               <th className="px-4 py-2">Deadline</th>
@@ -221,7 +214,7 @@ export function SurveyManagePanel({
                       type="button"
                       disabled={busyId !== null}
                       onClick={() => setScheduleTarget(c)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                     >
                       <CalendarClock className="h-3 w-3" /> Deadline
                     </button>
@@ -230,7 +223,7 @@ export function SurveyManagePanel({
                         type="button"
                         disabled={busyId !== null}
                         onClick={() => void changeStatus(c, "open")}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#04a451] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#04a451] px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50"
                       >
                         {c.status === "closed" ? <RefreshCw className="h-3 w-3" /> : <Rocket className="h-3 w-3" />}
                         {c.status === "closed" ? "Buka Kembali" : "Buka"}
@@ -241,7 +234,7 @@ export function SurveyManagePanel({
                         type="button"
                         disabled={busyId !== null}
                         onClick={() => void changeStatus(c, "closed")}
-                        className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50"
                       >
                         <Lock className="h-3 w-3" /> Tutup
                       </button>
@@ -333,7 +326,7 @@ function ScheduleModal({
         <label className="block text-xs font-semibold text-slate-700">
           Deadline <span className="text-red-500">*</span>
           <input type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className={`mt-1 ${inputClass}`} />
-          <span className="mt-0.5 block text-[11px] font-normal text-slate-500">s.d. pukul 23.59 WITA</span>
+          <span className="mt-0.5 block text-xs font-normal text-slate-500">s.d. pukul 23.59 WITA</span>
         </label>
       </div>
     </Modal>

@@ -72,7 +72,7 @@ export function FunctionDistributionChart({
   return (
     <div
       ref={cardRef}
-      className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col gap-4"
+      className="rounded-2xl bg-white p-5 sm:p-6 flex flex-col gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]"
     >
       <div className="space-y-3 border-b border-slate-100 pb-3.5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -127,7 +127,7 @@ export function FunctionDistributionChart({
         {/* Local Filter Bar for Chart 2 */}
         {onFilterChange && (
           <div data-export-ignore="true" className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
               Filter Grafik:
             </span>
 
@@ -182,7 +182,7 @@ export function FunctionDistributionChart({
                     risk_category_id: "",
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors"
                 title="Reset filter grafik ini"
               >
                 <RotateCcw className="h-3 w-3" />

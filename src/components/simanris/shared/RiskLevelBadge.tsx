@@ -52,8 +52,8 @@ export function getRiskLevelStyle(
   if (level >= 5) {
     return {
       label: `Rendah (${level})`,
-      badgeClass: "bg-emerald-500 text-white border-emerald-600 shadow-2xs",
-      cellBg: "bg-emerald-500 text-white",
+      badgeClass: "bg-green-500 text-white border-green-600 shadow-2xs",
+      cellBg: "bg-green-500 text-white",
       dotColor: "#10b981",
     };
   }
