@@ -60,6 +60,34 @@ async function loadImageDataUrl(url: string): Promise<string | null> {
     }
 }
 
+const QUARTERS = [
+    { value: "1", label: "Triwulan I (Jan - Mar)", startMonth: "01", endMonth: "03", endDay: "31" },
+    { value: "2", label: "Triwulan II (Apr - Jun)", startMonth: "04", endMonth: "06", endDay: "30" },
+    { value: "3", label: "Triwulan III (Jul - Sep)", startMonth: "07", endMonth: "09", endDay: "30" },
+    { value: "4", label: "Triwulan IV (Okt - Des)", startMonth: "10", endMonth: "12", endDay: "31" },
+];
+
+const YEAR_OPTIONS = [2024, 2025, 2026, 2027, 2028];
+
+function formatDateId(dateStr: string): string {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+    });
+}
+
+function formatMonthId(ym: string): string {
+    if (!/^\d{4}-\d{2}$/.test(ym)) return ym;
+    const [y, m] = ym.split("-").map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString("id-ID", {
+        month: "long",
+        year: "numeric",
+    });
+}
+
 function getStatusTl(item: any): string {
     if (item.is_fixed === 1 || item.is_fixed === true) return "Selesai diperbaiki";
     if (item.is_fixed === 0 || item.is_fixed === false) return "Tidak dapat diperbaiki";
@@ -82,7 +110,12 @@ export default function AdminLaporanSimpelBmn() {
     const [ticket, setTicket] = useState("");
     const [status, setStatus] = useState("");
     const [petugas, setPetugas] = useState("");
+    const [periodMode, setPeriodMode] = useState<"month" | "quarter" | "range">("month");
     const [monthYear, setMonthYear] = useState(""); // format YYYY-MM
+    const [quarter, setQuarter] = useState(""); // "1" | "2" | "3" | "4"
+    const [quarterYear, setQuarterYear] = useState(String(new Date().getFullYear()));
+    const [startDate, setStartDate] = useState(""); // format YYYY-MM-DD
+    const [endDate, setEndDate] = useState(""); // format YYYY-MM-DD
 
     const [petugasOptions, setPetugasOptions] = useState<PetugasOption[]>([]);
     const [katuInfo, setKatuInfo] = useState<KatuInfo | null>(null);
@@ -163,13 +196,44 @@ export default function AdminLaporanSimpelBmn() {
         if (ticket) params.ticket = ticket;
         if (status) params.status = status;
         if (petugas) params.petugas = petugas;
-        if (monthYear && /^\d{4}-\d{2}$/.test(monthYear)) {
+
+        if (periodMode === "month" && monthYear && /^\d{4}-\d{2}$/.test(monthYear)) {
             const [y, m] = monthYear.split("-");
             params.year = Number(y);
             params.month = Number(m);
+        } else if (periodMode === "quarter" && quarter) {
+            const qObj = QUARTERS.find((q) => q.value === quarter);
+            if (qObj && quarterYear) {
+                params.start_date = `${quarterYear}-${qObj.startMonth}-01`;
+                params.end_date = `${quarterYear}-${qObj.endMonth}-${qObj.endDay}`;
+            }
+        } else if (periodMode === "range") {
+            if (startDate) params.start_date = startDate;
+            if (endDate) params.end_date = endDate;
         }
+
         return params;
-    }, [ticket, status, petugas, monthYear]);
+    }, [ticket, status, petugas, periodMode, monthYear, quarter, quarterYear, startDate, endDate]);
+
+    const getPeriodLabel = useCallback((): string | null => {
+        if (periodMode === "month" && monthYear) {
+            return `Periode: ${formatMonthId(monthYear)}`;
+        }
+        if (periodMode === "quarter" && quarter) {
+            const qObj = QUARTERS.find((q) => q.value === quarter);
+            return qObj ? `Periode: ${qObj.label} ${quarterYear}` : null;
+        }
+        if (periodMode === "range" && (startDate || endDate)) {
+            if (startDate && endDate) {
+                return startDate === endDate
+                    ? `Tanggal: ${formatDateId(startDate)}`
+                    : `Periode: ${formatDateId(startDate)} s/d ${formatDateId(endDate)}`;
+            }
+            if (startDate) return `Mulai: ${formatDateId(startDate)}`;
+            if (endDate) return `Sampai: ${formatDateId(endDate)}`;
+        }
+        return null;
+    }, [periodMode, monthYear, quarter, quarterYear, startDate, endDate]);
 
     const fetchLaporan = useCallback(async () => {
         setLoading(true);
@@ -209,11 +273,23 @@ export default function AdminLaporanSimpelBmn() {
         setTicket("");
         setStatus("");
         setPetugas("");
+        setPeriodMode("month");
         setMonthYear("");
+        setQuarter("");
+        setQuarterYear(String(new Date().getFullYear()));
+        setStartDate("");
+        setEndDate("");
         setPage(1);
     };
 
-    const hasActiveFilter = Boolean(ticket || status || petugas || monthYear);
+    const hasActiveFilter = Boolean(
+        ticket ||
+            status ||
+            petugas ||
+            (periodMode === "month" && monthYear) ||
+            (periodMode === "quarter" && quarter) ||
+            (periodMode === "range" && (startDate || endDate))
+    );
 
     const handleExportExcel = async () => {
         setExporting(true);
@@ -258,7 +334,7 @@ export default function AdminLaporanSimpelBmn() {
             doc.setFontSize(9);
             const filterSummary = [
                 "BBPOM di Mataram",
-                monthYear ? `Periode: ${monthYear}` : null,
+                getPeriodLabel(),
                 petugas ? `Petugas: ${petugas === "unassigned" ? "Belum ditentukan" : petugas}` : null,
                 status ? `Status: ${status.toUpperCase()}` : null,
                 `Total: ${rows.length} item`,
@@ -437,102 +513,217 @@ export default function AdminLaporanSimpelBmn() {
             </div>
 
             <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
-                {/* Filter Toolbar terbuka langsung (Status, Petugas, Bulan, Pencarian) */}
+                {/* Filter Toolbar terbuka langsung (Status, Petugas, Periode Bulan/Triwulan/Rentang Tanggal, Pencarian) */}
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
                         setPage(1);
                         setTicket(ticketInput.trim());
                     }}
-                    className="p-4 border-b border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end"
+                    className="p-4 border-b border-slate-100 space-y-3"
                 >
-                    <div className="lg:col-span-2">
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                            Status
-                        </label>
-                        <select
-                            value={status}
-                            onChange={(e) => {
-                                setStatus(e.target.value);
-                                setPage(1);
-                            }}
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none cursor-pointer"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="open">Open (Proses)</option>
-                            <option value="closed">Closed (Selesai)</option>
-                        </select>
-                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+                        <div className="lg:col-span-2">
+                            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                Status
+                            </label>
+                            <select
+                                value={status}
+                                onChange={(e) => {
+                                    setStatus(e.target.value);
+                                    setPage(1);
+                                }}
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none cursor-pointer"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="open">Open (Proses)</option>
+                                <option value="closed">Closed (Selesai)</option>
+                            </select>
+                        </div>
 
-                    <div className="lg:col-span-3">
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                            Petugas
-                        </label>
-                        <select
-                            value={petugas}
-                            onChange={(e) => {
-                                setPetugas(e.target.value);
-                                setPage(1);
-                            }}
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none cursor-pointer"
-                        >
-                            <option value="">Semua Petugas</option>
-                            <option value="unassigned">Belum Ditentukan</option>
-                            {petugasOptions.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                        <div className="lg:col-span-3">
+                            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                Petugas
+                            </label>
+                            <select
+                                value={petugas}
+                                onChange={(e) => {
+                                    setPetugas(e.target.value);
+                                    setPage(1);
+                                }}
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none cursor-pointer"
+                            >
+                                <option value="">Semua Petugas</option>
+                                <option value="unassigned">Belum Ditentukan</option>
+                                {petugasOptions.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
 
-                    <div className="lg:col-span-2">
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                            Bulan
-                        </label>
-                        <input
-                            type="month"
-                            value={monthYear}
-                            onChange={(e) => {
-                                setMonthYear(e.target.value);
-                                setPage(1);
-                            }}
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none"
-                        />
-                    </div>
+                        <div className="lg:col-span-5">
+                            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                Cari Tiket / Barang / Pelapor
+                            </label>
+                            <div className="relative">
+                                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                <input
+                                    type="text"
+                                    value={ticketInput}
+                                    onChange={(e) => setTicketInput(e.target.value)}
+                                    placeholder="Kode tiket, nama barang, atau pelapor..."
+                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-3 py-2 text-xs text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none"
+                                />
+                            </div>
+                        </div>
 
-                    <div className="lg:col-span-3">
-                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                            Cari Tiket / Barang / Pelapor
-                        </label>
-                        <div className="relative">
-                            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input
-                                type="text"
-                                value={ticketInput}
-                                onChange={(e) => setTicketInput(e.target.value)}
-                                placeholder="Kode tiket, nama barang, atau pelapor..."
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-3 py-2 text-xs text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none"
-                            />
+                        <div className="lg:col-span-2 flex items-center gap-1.5">
+                            <button
+                                type="submit"
+                                className="flex-1 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-700 transition cursor-pointer"
+                            >
+                                Cari
+                            </button>
+                            {hasActiveFilter && (
+                                <button
+                                    type="button"
+                                    onClick={handleResetFilters}
+                                    title="Reset Filter"
+                                    className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 p-2 text-slate-600 transition cursor-pointer"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                </button>
+                            )}
                         </div>
                     </div>
 
-                    <div className="lg:col-span-2 flex items-center gap-1.5">
-                        <button
-                            type="submit"
-                            className="flex-1 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-700 transition cursor-pointer"
-                        >
-                            Cari
-                        </button>
-                        {hasActiveFilter && (
-                            <button
-                                type="button"
-                                onClick={handleResetFilters}
-                                title="Reset Filter"
-                                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 p-2 text-slate-600 transition cursor-pointer"
-                            >
-                                <RotateCcw className="h-3.5 w-3.5" />
-                            </button>
+                    {/* Baris Filter Periode: Per Bulan / Triwulan / Rentang Tanggal */}
+                    <div className="flex flex-wrap items-end gap-2.5 pt-2.5 border-t border-slate-100">
+                        <div>
+                            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                Filter Periode
+                            </label>
+                            <div className="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold">
+                                {[
+                                    { id: "month", label: "Per Bulan" },
+                                    { id: "quarter", label: "Triwulan" },
+                                    { id: "range", label: "Rentang Tanggal" },
+                                ].map((tab) => (
+                                    <button
+                                        key={tab.id}
+                                        type="button"
+                                        onClick={() => {
+                                            setPeriodMode(tab.id as "month" | "quarter" | "range");
+                                            setPage(1);
+                                        }}
+                                        className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                                            periodMode === tab.id
+                                                ? "bg-white text-teal-700 shadow-2xs"
+                                                : "text-slate-600 hover:text-slate-900"
+                                        }`}
+                                    >
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {periodMode === "month" && (
+                            <div className="min-w-[180px]">
+                                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                    Pilih Bulan
+                                </label>
+                                <input
+                                    type="month"
+                                    value={monthYear}
+                                    onChange={(e) => {
+                                        setMonthYear(e.target.value);
+                                        setPage(1);
+                                    }}
+                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none"
+                                />
+                            </div>
+                        )}
+
+                        {periodMode === "quarter" && (
+                            <>
+                                <div className="min-w-[200px]">
+                                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                        Pilih Triwulan
+                                    </label>
+                                    <select
+                                        value={quarter}
+                                        onChange={(e) => {
+                                            setQuarter(e.target.value);
+                                            setPage(1);
+                                        }}
+                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none cursor-pointer"
+                                    >
+                                        <option value="">Semua Triwulan</option>
+                                        {QUARTERS.map((q) => (
+                                            <option key={q.value} value={q.value}>
+                                                {q.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="min-w-[100px]">
+                                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                        Tahun
+                                    </label>
+                                    <select
+                                        value={quarterYear}
+                                        onChange={(e) => {
+                                            setQuarterYear(e.target.value);
+                                            setPage(1);
+                                        }}
+                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none cursor-pointer"
+                                    >
+                                        {YEAR_OPTIONS.map((y) => (
+                                            <option key={y} value={y}>
+                                                {y}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </>
+                        )}
+
+                        {periodMode === "range" && (
+                            <>
+                                <div className="min-w-[160px]">
+                                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                        Dari Tanggal
+                                    </label>
+                                    <input
+                                        type="date"
+                                        value={startDate}
+                                        max={endDate || undefined}
+                                        onChange={(e) => {
+                                            setStartDate(e.target.value);
+                                            setPage(1);
+                                        }}
+                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+                                <div className="min-w-[160px]">
+                                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                                        Sampai Tanggal
+                                    </label>
+                                    <input
+                                        type="date"
+                                        value={endDate}
+                                        min={startDate || undefined}
+                                        onChange={(e) => {
+                                            setEndDate(e.target.value);
+                                            setPage(1);
+                                        }}
+                                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+                            </>
                         )}
                     </div>
                 </form>
