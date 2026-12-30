@@ -101,8 +101,53 @@ interface DevReportResponse {
     fetched_at: string | null;
 }
 
+interface KatuInfo {
+    name: string;
+    nip: string | null;
+    jabatan: string;
+    signatureUrl: string | null;
+}
+
 const AUTH_URL = process.env.NEXT_PUBLIC_BACKEND_URL_AUTH;
 const PAGE_SIZE = 20;
+
+function formatKatuName(rawName?: string, gelarDepan?: string | null, gelarBelakang?: string | null): string {
+    if (!rawName) return "Kepala Bagian Tata Usaha";
+    const gd = (gelarDepan || "").trim();
+    const cleanGd = gd === "-" || gd.toLowerCase() === "null" ? "" : gd;
+    const gb = (gelarBelakang || "").trim();
+    const cleanGb = gb === "-" || gb.toLowerCase() === "null" ? "" : gb;
+    return `${cleanGd ? cleanGd + " " : ""}${rawName}${cleanGb ? ", " + cleanGb : ""}`;
+}
+
+function buildSignatureUrl(sigPath?: string | null): string | null {
+    if (!sigPath) return null;
+    const trimmed = String(sigPath).trim();
+    if (!trimmed || trimmed === "-" || trimmed.toLowerCase() === "null") return null;
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:image/")) {
+        return trimmed;
+    }
+    const base = (AUTH_URL || "").replace(/\/$/, "");
+    const cleanPath = trimmed.startsWith("/") ? trimmed.slice(1) : trimmed;
+    return base ? `${base}/storage/${cleanPath}` : null;
+}
+
+async function loadImageDataUrl(url: string): Promise<string | null> {
+    if (url.startsWith("data:image/")) return url;
+    try {
+        const resp = await fetch(url, { mode: "cors" });
+        if (!resp.ok) return null;
+        const blob = await resp.blob();
+        return await new Promise<string | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+        });
+    } catch {
+        return null;
+    }
+}
 
 function getCurrentMonth(): string {
     const now = new Date();
@@ -144,9 +189,34 @@ export default function AdminDevReportSuper() {
     const [page, setPage] = useState<number>(1);
 
     const [data, setData] = useState<DevReportResponse | null>(null);
+    const [katuInfo, setKatuInfo] = useState<KatuInfo | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
     const [refreshing, setRefreshing] = useState<boolean>(false);
     const [fetchError, setFetchError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        api.get(`${AUTH_URL}/api/get-katu`)
+            .then((res) => {
+                if (!active || !res.data) return;
+                const emp = res.data;
+                const user = emp.user || {};
+                const fullName = formatKatuName(user.name, emp.gelar_depan, emp.gelar_belakang);
+                const nipRaw = (emp.nip || "").trim();
+                setKatuInfo({
+                    name: fullName,
+                    nip: nipRaw && nipRaw !== "-" ? nipRaw : null,
+                    jabatan: (emp.jabatan || "").trim() || "Kepala Bagian Tata Usaha",
+                    signatureUrl: buildSignatureUrl(user.signature_path),
+                });
+            })
+            .catch(() => {
+                // fallback jika endpoint get-katu tidak tersedia
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
 
     const loadReport = useCallback(
         async (forceRefresh = false) => {
@@ -244,7 +314,7 @@ export default function AdminDevReportSuper() {
         URL.revokeObjectURL(url);
     };
 
-    const handleExportPdf = () => {
+    const handleExportPdf = async () => {
         if (!commits.length) return;
         const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
         const orgName = data?.org || "BBPOMMataram";
@@ -287,6 +357,64 @@ export default function AdminDevReportSuper() {
                 5: { cellWidth: "auto" },
             },
         });
+
+        // Blok Tanda Tangan KATU di bawah bagian kanan
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const lastY = (doc as any).lastAutoTable?.finalY ?? 40;
+        const sigBlockHeight = 48;
+        let sigY = lastY + 12;
+
+        if (sigY + sigBlockHeight > pageHeight - 10) {
+            doc.addPage();
+            sigY = 22;
+        }
+
+        const sigX = pageWidth - 88; // margin kanan ~14mm, lebar blok ~74mm
+        const todayText = new Date().toLocaleDateString("id-ID", {
+            timeZone: "Asia/Makassar",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
+
+        doc.setFontSize(9.5);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(30);
+        doc.text(`Mataram, ${todayText}`, sigX, sigY);
+        doc.text("Mengetahui,", sigX, sigY + 5.5);
+        doc.text(katuInfo?.jabatan || "Kepala Bagian Tata Usaha", sigX, sigY + 10.5);
+
+        // Sisipkan gambar TTD digital KATU jika tersedia di Auth-BPOM
+        if (katuInfo?.signatureUrl) {
+            const sigDataUrl = await loadImageDataUrl(katuInfo.signatureUrl);
+            if (sigDataUrl) {
+                try {
+                    const fmt = sigDataUrl.includes("image/jpeg") || sigDataUrl.includes("image/jpg") ? "JPEG" : "PNG";
+                    doc.addImage(sigDataUrl, fmt, sigX, sigY + 13, 36, 17);
+                } catch {
+                    // biarkan ruang tanda tangan kosong jika gagal render gambar
+                }
+            }
+        }
+
+        const nameY = sigY + 34;
+        const katuName = katuInfo?.name || "Kepala Bagian Tata Usaha";
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(0);
+        doc.text(katuName, sigX, nameY);
+
+        const nameWidth = doc.getTextWidth(katuName);
+        doc.setDrawColor(60);
+        doc.setLineWidth(0.3);
+        doc.line(sigX, nameY + 1.2, sigX + Math.max(nameWidth, 55), nameY + 1.2);
+
+        if (katuInfo?.nip) {
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(60);
+            doc.text(`NIP. ${katuInfo.nip}`, sigX, nameY + 5.5);
+        }
 
         doc.save(`dev-report-${orgName}-${month}-${selectedRepo}.pdf`);
     };
