@@ -1,26 +1,54 @@
 import api from "@/utils/api"
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useRef } from "react"
 import { useDispatch, useSelector } from "react-redux"
-import { Eye, KeyRound, Pencil, Plus, RotateCcw, Search, Trash2, X } from "lucide-react"
+import { Eye, KeyRound, Pencil, PenTool, Plus, RotateCcw, Search, Trash2, Upload, X } from "lucide-react"
+import SignatureCanvas from "react-signature-canvas"
+import { getUserPhotoUrl } from "@/utils/userPhoto"
 
 const AUTH_URL = process.env.NEXT_PUBLIC_BACKEND_URL_AUTH
 
 interface Site { id: number; name: string }
 interface Role { id: number; level: string; description: string }
 interface FungsiItem { id: number; name: string }
+interface EmployeeData {
+    id?: number
+    nip?: string | null
+    unit_kerja?: string | null
+    fungsi_id?: number | null
+    group_jabatan_id?: number | null
+    jabatan?: string | null
+    pangkat?: string | null
+    golongan?: string | null
+    gelar_depan?: string | null
+    gelar_belakang?: string | null
+    petugas_bmn_id?: number | null
+    is_katim_pengujian?: boolean | number | null
+    is_ppk?: boolean | number | null
+    is_pp?: boolean | number | null
+    is_security?: boolean | number | null
+}
+interface StudentData {
+    id?: number
+    university?: string | null
+    jurusan?: string | null
+    nim?: string | null
+    angkatan?: string | null
+}
 interface UserRow {
     id: string
     name: string
     email: string
     call_name?: string | null
+    nik?: string | null
     signature_path?: string | null
     photo_path?: string | null
     is_active: number | boolean
     role?: Role | null
     sites?: Site[]
     phones?: { id?: number; phone_number?: string; is_main?: boolean }[]
-    employee?: { nip?: string; unit_kerja?: string } | null
-    student?: { nim?: string; university?: string } | null
+    addresses?: { id?: number; address?: string; is_main?: boolean }[]
+    employee?: EmployeeData | null
+    student?: StudentData | null
 }
 
 const DEFAULT_FUNGSIS: FungsiItem[] = [
@@ -99,7 +127,43 @@ export default function AdminUserAdminSuper() {
 
     // edit modal state
     const [editing, setEditing] = useState<UserRow | null>(null)
-    const [form, setForm] = useState({ name: "", email: "", call_name: "", role_id: "", is_active: true, site_ids: [] as number[] })
+    const [form, setForm] = useState({
+        name: "",
+        email: "",
+        call_name: "",
+        nik: "",
+        phone: "",
+        address: "",
+        role_id: "",
+        is_active: true,
+        site_ids: [] as number[],
+        has_employee: false,
+        nip: "",
+        unit_kerja: "BBPOM di Mataram",
+        fungsi_id: "",
+        group_jabatan_id: "4",
+        jabatan: "",
+        pangkat: "",
+        golongan: "",
+        gelar_depan: "",
+        gelar_belakang: "",
+        petugas_bmn_id: "",
+        is_katim_pengujian: false,
+        is_ppk: false,
+        is_pp: false,
+        is_security: false,
+        has_student: false,
+        university: "",
+        jurusan: "",
+        nim: "",
+        angkatan: "",
+    })
+    const [editPhotoFile, setEditPhotoFile] = useState<File | null>(null)
+    const [editPhotoPreview, setEditPhotoPreview] = useState<string | null>(null)
+    const [editSignatureFile, setEditSignatureFile] = useState<File | null>(null)
+    const [editDeleteSignature, setEditDeleteSignature] = useState(false)
+    const [isDrawingSignature, setIsDrawingSignature] = useState(false)
+    const signatureCanvasRef = useRef<any>(null)
     const [resetTarget, setResetTarget] = useState<UserRow | null>(null)
     const [resetting, setResetting] = useState(false)
     const [saving, setSaving] = useState(false)
@@ -157,14 +221,47 @@ export default function AdminUserAdminSuper() {
     }, [])
 
     const openEdit = (u: UserRow) => {
+        const mainPhone = u.phones?.find((p) => p.is_main) || u.phones?.[0]
+        const mainAddr = u.addresses?.find((a) => a.is_main) || u.addresses?.[0]
+        const emp = u.employee
+        const stu = u.student
+
         setEditing(u)
+        setEditPhotoFile(null)
+        setEditPhotoPreview(null)
+        setEditSignatureFile(null)
+        setEditDeleteSignature(false)
+        setIsDrawingSignature(false)
         setForm({
             name: u.name || "",
             email: u.email || "",
             call_name: u.call_name || "",
+            nik: u.nik || "",
+            phone: mainPhone?.phone_number || "",
+            address: mainAddr?.address || "",
             role_id: String(u.role?.id ?? ""),
             is_active: !!u.is_active,
             site_ids: (u.sites || []).map((s: any) => Number(s.id)),
+            has_employee: Boolean(emp),
+            nip: emp?.nip || "",
+            unit_kerja: emp?.unit_kerja || "BBPOM di Mataram",
+            fungsi_id: emp?.fungsi_id ? String(emp.fungsi_id) : "",
+            group_jabatan_id: emp?.group_jabatan_id ? String(emp.group_jabatan_id) : "4",
+            jabatan: emp?.jabatan || "",
+            pangkat: emp?.pangkat || "",
+            golongan: emp?.golongan || "",
+            gelar_depan: emp?.gelar_depan || "",
+            gelar_belakang: emp?.gelar_belakang || "",
+            petugas_bmn_id: emp?.petugas_bmn_id ? String(emp.petugas_bmn_id) : "",
+            is_katim_pengujian: Boolean(emp?.is_katim_pengujian),
+            is_ppk: Boolean(emp?.is_ppk),
+            is_pp: Boolean(emp?.is_pp),
+            is_security: Boolean(emp?.is_security),
+            has_student: Boolean(stu),
+            university: stu?.university || "",
+            jurusan: stu?.jurusan || "",
+            nim: stu?.nim || "",
+            angkatan: stu?.angkatan || "",
         })
     }
 
@@ -196,21 +293,64 @@ export default function AdminUserAdminSuper() {
         if (!editing) return
         setSaving(true)
         try {
-            const payload: any = {
-                name: form.name,
-                email: form.email,
-                call_name: form.call_name,
-                role_id: Number(form.role_id),
-                is_active: form.is_active,
-                site_ids: form.site_ids,
+            const fd = new FormData()
+            fd.append("_method", "PATCH")
+            fd.append("name", form.name.trim())
+            fd.append("email", form.email.trim())
+            fd.append("call_name", form.call_name.trim())
+            fd.append("nik", form.nik.trim())
+            fd.append("phone", form.phone.trim())
+            fd.append("address", form.address.trim())
+            if (form.role_id) fd.append("role_id", String(Number(form.role_id)))
+            fd.append("is_active", form.is_active ? "1" : "0")
+            fd.append("sync_sites", "1")
+            form.site_ids.forEach((sid) => fd.append("site_ids[]", String(sid)))
+
+            if (editPhotoFile) {
+                fd.append("photo_path", editPhotoFile)
             }
-            await api.patch(`${AUTH_URL}/api/super/users/${editing.id}`, payload)
+
+            if (editSignatureFile) {
+                fd.append("signature_file", editSignatureFile)
+            } else if (isDrawingSignature && signatureCanvasRef.current && !signatureCanvasRef.current.isEmpty()) {
+                fd.append("signature_path", signatureCanvasRef.current.toDataURL())
+            } else if (editDeleteSignature) {
+                fd.append("delete_signature", "1")
+            }
+
+            if (form.has_employee) {
+                fd.append("employee[nip]", form.nip.trim())
+                fd.append("employee[unit_kerja]", form.unit_kerja.trim() || "BBPOM di Mataram")
+                if (form.fungsi_id) fd.append("employee[fungsi_id]", form.fungsi_id)
+                if (form.group_jabatan_id) fd.append("employee[group_jabatan_id]", form.group_jabatan_id)
+                fd.append("employee[jabatan]", form.jabatan.trim())
+                fd.append("employee[pangkat]", form.pangkat.trim())
+                fd.append("employee[golongan]", form.golongan.trim())
+                fd.append("employee[gelar_depan]", form.gelar_depan.trim())
+                fd.append("employee[gelar_belakang]", form.gelar_belakang.trim())
+                if (form.petugas_bmn_id) fd.append("employee[petugas_bmn_id]", form.petugas_bmn_id)
+                fd.append("employee[is_katim_pengujian]", form.is_katim_pengujian ? "1" : "0")
+                fd.append("employee[is_ppk]", form.is_ppk ? "1" : "0")
+                fd.append("employee[is_pp]", form.is_pp ? "1" : "0")
+                fd.append("employee[is_security]", form.is_security ? "1" : "0")
+            }
+
+            if (form.has_student) {
+                fd.append("student[university]", form.university.trim())
+                fd.append("student[jurusan]", form.jurusan.trim())
+                fd.append("student[nim]", form.nim.trim())
+                fd.append("student[angkatan]", form.angkatan.trim())
+            }
+
+            await api.post(`${AUTH_URL}/api/super/users/${editing.id}`, fd, {
+                headers: { "Content-Type": "multipart/form-data" },
+            })
             notify(true, `User "${form.name}" berhasil diperbarui.`)
             setEditing(null)
             loadUsers()
         } catch (e: any) {
             const errs = (e?.response?.data?.errors || {}) as Record<string, string[]>
-            const msg = e?.response?.data?.message || Object.values(errs)?.[0]?.[0] || "Gagal menyimpan perubahan."
+            const msg = Object.values(errs)?.[0]?.[0] || e?.response?.data?.message || "Gagal menyimpan perubahan."
             notify(false, String(msg))
         } finally {
             setSaving(false)
@@ -685,7 +825,7 @@ export default function AdminUserAdminSuper() {
                         if (e.target === e.currentTarget && !saving) setEditing(null)
                     }}
                 >
-                    <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+                    <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
                         {/* Header */}
                         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-6 py-4 bg-slate-50/60">
                             <div className="min-w-0">
@@ -707,58 +847,418 @@ export default function AdminUserAdminSuper() {
 
                         {/* Body */}
                         <div className="p-6 overflow-y-auto space-y-5">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                        Nama Lengkap
-                                    </label>
+                            {/* Foto Profil & Identitas Utama */}
+                            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={editPhotoPreview || getUserPhotoUrl(editing.photo_path)}
+                                    alt={editing.name}
+                                    className="h-14 w-14 rounded-full object-cover border border-slate-200 bg-white shrink-0"
+                                    onError={(ev) => { ev.currentTarget.src = "/assets/images/noimage.webp" }}
+                                />
+                                <div className="flex-1 min-w-[200px]">
+                                    <p className="text-xs font-bold text-slate-800">Foto Profil</p>
+                                    <p className="text-[11px] text-slate-500 mb-1.5">JPG/PNG/WebP maksimal 2 MB</p>
                                     <input
-                                        type="text"
-                                        value={form.name}
-                                        onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                                        className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={(e) => {
+                                            const f = e.target.files?.[0] || null
+                                            setEditPhotoFile(f)
+                                            setEditPhotoPreview(f ? URL.createObjectURL(f) : null)
+                                        }}
+                                        className="block w-full text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-[#005baa]/10 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#005baa] hover:file:bg-[#005baa]/20 cursor-pointer"
                                     />
                                 </div>
+                            </div>
 
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                        Email
-                                    </label>
-                                    <input
-                                        type="email"
-                                        value={form.email}
-                                        onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                                        className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
-                                    />
+                            {/* Data Akun & Profil Umum */}
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                                    Informasi Akun &amp; Kontak
+                                </p>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            Nama Lengkap <span className="text-rose-500">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={form.name}
+                                            onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                                            className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            Email <span className="text-rose-500">*</span>
+                                        </label>
+                                        <input
+                                            type="email"
+                                            value={form.email}
+                                            onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                                            className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            Nama Panggilan (Call Name)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={form.call_name}
+                                            onChange={e => setForm(f => ({ ...f, call_name: e.target.value }))}
+                                            className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            NIK
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={form.nik}
+                                            onChange={e => setForm(f => ({ ...f, nik: e.target.value }))}
+                                            placeholder="16 digit NIK"
+                                            className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            No. HP
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={form.phone}
+                                            onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+                                            placeholder="08xxxxxxxxxx"
+                                            className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            Role
+                                        </label>
+                                        <select
+                                            value={form.role_id}
+                                            onChange={e => setForm(f => ({ ...f, role_id: e.target.value }))}
+                                            className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition cursor-pointer"
+                                        >
+                                            <option value="">— Pilih Role —</option>
+                                            <option value="1">Superadmin</option>
+                                            <option value="2">Admin</option>
+                                            <option value="3">User</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="md:col-span-2">
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            Alamat
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={form.address}
+                                            onChange={e => setForm(f => ({ ...f, address: e.target.value }))}
+                                            placeholder="Alamat domisili"
+                                            className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
+                                        />
+                                    </div>
                                 </div>
+                            </div>
 
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                        Call Name
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={form.call_name}
-                                        onChange={e => setForm(f => ({ ...f, call_name: e.target.value }))}
-                                        className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition"
-                                    />
+                            {/* Data Pegawai (Employee) */}
+                            {form.has_employee ? (
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3.5">
+                                    <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                                        Data Kepegawaian
+                                    </p>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">NIP</label>
+                                            <input
+                                                type="text"
+                                                value={form.nip}
+                                                onChange={e => setForm(f => ({ ...f, nip: e.target.value }))}
+                                                placeholder="Nomor Induk Pegawai"
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Unit Kerja</label>
+                                            <input
+                                                type="text"
+                                                value={form.unit_kerja}
+                                                onChange={e => setForm(f => ({ ...f, unit_kerja: e.target.value }))}
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Gelar Depan</label>
+                                            <input
+                                                type="text"
+                                                value={form.gelar_depan}
+                                                onChange={e => setForm(f => ({ ...f, gelar_depan: e.target.value }))}
+                                                placeholder="Contoh: apt. / Dr."
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Gelar Belakang</label>
+                                            <input
+                                                type="text"
+                                                value={form.gelar_belakang}
+                                                onChange={e => setForm(f => ({ ...f, gelar_belakang: e.target.value }))}
+                                                placeholder="Contoh: S.Farm., Apt."
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Jabatan</label>
+                                            <input
+                                                type="text"
+                                                value={form.jabatan}
+                                                onChange={e => setForm(f => ({ ...f, jabatan: e.target.value }))}
+                                                placeholder="Contoh: Kepala Bagian Tata Usaha"
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Fungsi</label>
+                                            <select
+                                                value={form.fungsi_id}
+                                                onChange={e => setForm(f => ({ ...f, fungsi_id: e.target.value }))}
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none cursor-pointer"
+                                            >
+                                                <option value="">— Pilih Fungsi —</option>
+                                                {fungsis.map((fn) => (
+                                                    <option key={fn.id} value={String(fn.id)}>{fn.name}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Pangkat</label>
+                                            <input
+                                                type="text"
+                                                value={form.pangkat}
+                                                onChange={e => setForm(f => ({ ...f, pangkat: e.target.value }))}
+                                                placeholder="Contoh: Pembina"
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Golongan</label>
+                                            <input
+                                                type="text"
+                                                value={form.golongan}
+                                                onChange={e => setForm(f => ({ ...f, golongan: e.target.value }))}
+                                                placeholder="Contoh: IV/a atau IX"
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Group Jabatan</label>
+                                            <select
+                                                value={form.group_jabatan_id}
+                                                onChange={e => setForm(f => ({ ...f, group_jabatan_id: e.target.value }))}
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none cursor-pointer"
+                                            >
+                                                {GROUP_JABATAN_OPTIONS.map((g) => (
+                                                    <option key={g.id} value={String(g.id)}>{g.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Petugas BMN</label>
+                                            <select
+                                                value={form.petugas_bmn_id}
+                                                onChange={e => setForm(f => ({ ...f, petugas_bmn_id: e.target.value }))}
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none cursor-pointer"
+                                            >
+                                                <option value="">— Bukan Petugas BMN —</option>
+                                                {PETUGAS_BMN_OPTIONS.map((b) => (
+                                                    <option key={b.id} value={String(b.id)}>{b.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-4 pt-1">
+                                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                            <input type="checkbox" className="checkbox checkbox-xs checkbox-primary" checked={form.is_katim_pengujian} onChange={e => setForm(f => ({ ...f, is_katim_pengujian: e.target.checked }))} />
+                                            <span>Katim Pengujian</span>
+                                        </label>
+                                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                            <input type="checkbox" className="checkbox checkbox-xs checkbox-primary" checked={form.is_ppk} onChange={e => setForm(f => ({ ...f, is_ppk: e.target.checked }))} />
+                                            <span>PPK</span>
+                                        </label>
+                                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                            <input type="checkbox" className="checkbox checkbox-xs checkbox-primary" checked={form.is_pp} onChange={e => setForm(f => ({ ...f, is_pp: e.target.checked }))} />
+                                            <span>Pejabat Pengadaan</span>
+                                        </label>
+                                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                            <input type="checkbox" className="checkbox checkbox-xs checkbox-primary" checked={form.is_security} onChange={e => setForm(f => ({ ...f, is_security: e.target.checked }))} />
+                                            <span>Security</span>
+                                        </label>
+                                    </div>
                                 </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                                        Role
-                                    </label>
-                                    <select
-                                        value={form.role_id}
-                                        onChange={e => setForm(f => ({ ...f, role_id: e.target.value }))}
-                                        className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#005baa] focus:ring-2 focus:ring-[#005baa]/15 focus:outline-none transition cursor-pointer"
+                            ) : !form.has_student ? (
+                                <div className="flex items-center justify-between rounded-xl border border-dashed border-slate-300 bg-slate-50/40 px-4 py-2.5">
+                                    <span className="text-xs text-slate-500">User ini belum memiliki data kepegawaian.</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setForm(f => ({ ...f, has_employee: true }))}
+                                        className="text-xs font-bold text-[#005baa] hover:underline cursor-pointer"
                                     >
-                                        <option value="">— Pilih Role —</option>
-                                        <option value="1">Superadmin</option>
-                                        <option value="2">Admin</option>
-                                        <option value="3">User</option>
-                                    </select>
+                                        + Lengkapi Data Pegawai
+                                    </button>
                                 </div>
+                            ) : null}
+
+                            {/* Data Mahasiswa (Student) */}
+                            {form.has_student && (
+                                <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+                                    <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                                        Data Mahasiswa / PKL
+                                    </p>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Universitas</label>
+                                            <input
+                                                type="text"
+                                                value={form.university}
+                                                onChange={e => setForm(f => ({ ...f, university: e.target.value }))}
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Jurusan</label>
+                                            <input
+                                                type="text"
+                                                value={form.jurusan}
+                                                onChange={e => setForm(f => ({ ...f, jurusan: e.target.value }))}
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">NIM</label>
+                                            <input
+                                                type="text"
+                                                value={form.nim}
+                                                onChange={e => setForm(f => ({ ...f, nim: e.target.value }))}
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Angkatan</label>
+                                            <input
+                                                type="text"
+                                                value={form.angkatan}
+                                                onChange={e => setForm(f => ({ ...f, angkatan: e.target.value }))}
+                                                className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Tanda Tangan Digital */}
+                            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <PenTool className="h-4 w-4 text-[#005baa]" />
+                                        <span className="text-xs font-bold text-slate-800">Tanda Tangan Digital</span>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setIsDrawingSignature((prev) => !prev)
+                                                setEditSignatureFile(null)
+                                                setEditDeleteSignature(false)
+                                            }}
+                                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                        >
+                                            <PenTool className="h-3 w-3" />
+                                            <span>{isDrawingSignature ? "Tutup Kanvas" : "Gambar TTD"}</span>
+                                        </button>
+                                        <label className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+                                            <Upload className="h-3 w-3" />
+                                            <span>Upload PNG</span>
+                                            <input
+                                                type="file"
+                                                accept="image/png,image/jpeg,image/webp"
+                                                className="hidden"
+                                                onChange={(e) => {
+                                                    const f = e.target.files?.[0] || null
+                                                    setEditSignatureFile(f)
+                                                    if (f) {
+                                                        setIsDrawingSignature(false)
+                                                        setEditDeleteSignature(false)
+                                                    }
+                                                }}
+                                            />
+                                        </label>
+                                        {editing.signature_path && !editDeleteSignature && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setEditDeleteSignature(true)
+                                                    setEditSignatureFile(null)
+                                                    setIsDrawingSignature(false)
+                                                }}
+                                                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                            >
+                                                <Trash2 className="h-3 w-3" />
+                                                <span>Hapus</span>
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {editSignatureFile ? (
+                                    <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                                        <span>File TTD dipilih: <strong>{editSignatureFile.name}</strong></span>
+                                        <button type="button" onClick={() => setEditSignatureFile(null)} className="text-rose-600 font-semibold hover:underline cursor-pointer">Batal</button>
+                                    </div>
+                                ) : isDrawingSignature ? (
+                                    <div className="space-y-2">
+                                        <div className="rounded-lg border border-slate-300 bg-white overflow-hidden">
+                                            <SignatureCanvas
+                                                ref={signatureCanvasRef}
+                                                penColor="black"
+                                                canvasProps={{ className: "w-full h-32" }}
+                                            />
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => signatureCanvasRef.current?.clear()}
+                                            className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+                                        >
+                                            Bersihkan Kanvas
+                                        </button>
+                                    </div>
+                                ) : editDeleteSignature ? (
+                                    <p className="text-xs text-rose-600 font-medium">
+                                        Tanda tangan akan dihapus saat Anda menekan Simpan Perubahan.{" "}
+                                        <button type="button" onClick={() => setEditDeleteSignature(false)} className="underline font-bold cursor-pointer">Batalkan</button>
+                                    </p>
+                                ) : editing.signature_path ? (
+                                    <div className="rounded-lg border border-slate-200 bg-white p-2 inline-block">
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            src={getSignatureUrl(editing.signature_path) || ""}
+                                            alt="Tanda Tangan"
+                                            className="h-16 w-auto object-contain"
+                                        />
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-slate-400">Belum ada tanda tangan digital tersimpan.</p>
+                                )}
                             </div>
 
                             {/* Status Aktif */}
