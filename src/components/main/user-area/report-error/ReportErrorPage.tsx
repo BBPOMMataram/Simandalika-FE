@@ -10,9 +10,11 @@ import {
     Clock,
     Image as ImageIcon,
     MessageSquarePlus,
+    MessageSquareText,
     Pencil,
     Plus,
     Search,
+    ShieldCheck,
     Trash2,
     Upload,
     X,
@@ -124,13 +126,28 @@ export default function ReportErrorPage({ user }: { user: User }) {
     const authUrl = process.env.NEXT_PUBLIC_BACKEND_URL_AUTH || "http://localhost:8000";
 
     const [reports, setReports] = useState<ErrorReportItem[]>([]);
+    const [picReports, setPicReports] = useState<ErrorReportItem[]>([]);
+    const [managedSites, setManagedSites] = useState<{ id: number; name: string }[]>([]);
+    const [activeTab, setActiveTab] = useState<"own" | "pic">("own");
+    const [picTabInitialized, setPicTabInitialized] = useState(false);
     const [sites, setSites] = useState<SiteOption[]>([]);
     const [loading, setLoading] = useState(true);
 
-    // Filter state
+    // Filter state (Laporan Saya)
     const [searchQuery, setSearchQuery] = useState("");
     const [filterModule, setFilterModule] = useState("all");
     const [filterStatus, setFilterStatus] = useState("all");
+
+    // Filter state (Laporan Aplikasi PIC)
+    const [picSearchQuery, setPicSearchQuery] = useState("");
+    const [picFilterModule, setPicFilterModule] = useState("all");
+    const [picFilterStatus, setPicFilterStatus] = useState("all");
+
+    // Modal Respon PIC
+    const [respondTarget, setRespondTarget] = useState<ErrorReportItem | null>(null);
+    const [respondStatus, setRespondStatus] = useState<"open" | "in_progress" | "resolved">("open");
+    const [respondNote, setRespondNote] = useState("");
+    const [savingRespond, setSavingRespond] = useState(false);
 
     // Modal Create/Edit state (mendukung banyak screenshot sekaligus)
     const [modalOpen, setModalOpen] = useState(false);
@@ -183,6 +200,15 @@ export default function ReportErrorPage({ user }: { user: User }) {
         try {
             const res = await api.get(`${authUrl}/api/error-reports`);
             setReports(Array.isArray(res.data?.data) ? res.data.data : []);
+            const incomingPic: ErrorReportItem[] = Array.isArray(res.data?.pic_reports)
+                ? res.data.pic_reports
+                : [];
+            setPicReports(incomingPic);
+            setManagedSites(Array.isArray(res.data?.managed_sites) ? res.data.managed_sites : []);
+            if (!picTabInitialized && incomingPic.length > 0) {
+                setActiveTab("pic");
+                setPicTabInitialized(true);
+            }
         } catch (err: any) {
             console.error("Gagal memuat laporan eror:", err);
             const msg =
@@ -192,7 +218,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
         } finally {
             setLoading(false);
         }
-    }, [authUrl, dispatch]);
+    }, [authUrl, dispatch, picTabInitialized]);
 
     useEffect(() => {
         fetchSites();
@@ -351,6 +377,84 @@ export default function ReportErrorPage({ user }: { user: User }) {
             return true;
         });
     }, [reports, searchQuery, filterModule, filterStatus]);
+
+    const picModuleFilterOptions = useMemo(() => {
+        const names = new Set<string>();
+        picReports.forEach((r) => {
+            if (r.module_name) names.add(r.module_name);
+        });
+        return Array.from(names).sort((a, b) => a.localeCompare(b));
+    }, [picReports]);
+
+    const filteredPicReports = useMemo(() => {
+        const q = picSearchQuery.trim().toLowerCase();
+        return picReports.filter((item) => {
+            if (picFilterStatus !== "all" && item.status !== picFilterStatus) return false;
+            if (picFilterModule !== "all" && item.module_name !== picFilterModule) return false;
+            if (q) {
+                const hay = [
+                    item.module_name,
+                    item.description,
+                    item.admin_note,
+                    item.user?.name,
+                    item.user?.call_name,
+                    item.user?.email,
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            return true;
+        });
+    }, [picReports, picSearchQuery, picFilterModule, picFilterStatus]);
+
+    const picSummary = useMemo(() => {
+        return {
+            total: picReports.length,
+            open: picReports.filter((r) => r.status === "open").length,
+            in_progress: picReports.filter((r) => r.status === "in_progress").length,
+            resolved: picReports.filter((r) => r.status === "resolved").length,
+        };
+    }, [picReports]);
+
+    const openRespondModal = (item: ErrorReportItem) => {
+        setRespondTarget(item);
+        setRespondStatus(item.status);
+        setRespondNote(item.admin_note || "");
+    };
+
+    const handleSaveRespond = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!respondTarget || savingRespond) return;
+        setSavingRespond(true);
+        try {
+            const res = await api.patch(`${authUrl}/api/error-reports/${respondTarget.id}/respond`, {
+                status: respondStatus,
+                admin_note: respondNote.trim() || null,
+            });
+            const updated: ErrorReportItem | undefined = res.data?.data;
+            if (updated) {
+                setPicReports((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+                setReports((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+            } else {
+                await fetchReports();
+            }
+            dispatch(
+                showAlert({
+                    type: "success",
+                    message: "Respon Tersimpan",
+                    description: "Status dan respon laporan eror berhasil diperbarui.",
+                })
+            );
+            setRespondTarget(null);
+        } catch (err: any) {
+            const msg = err?.response?.data?.message || "Gagal menyimpan respon laporan eror.";
+            dispatch(showAlert({ type: "error", message: "Gagal Menyimpan", description: msg }));
+        } finally {
+            setSavingRespond(false);
+        }
+    };
 
     const resetForm = () => {
         revokeUrls(newScreenshotPreviews);
@@ -600,6 +704,272 @@ export default function ReportErrorPage({ user }: { user: User }) {
                 </button>
             </div>
 
+            {/* Tab Switcher — hanya muncul jika user adalah PIC dan ada laporan masuk ke aplikasinya */}
+            {picReports.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3">
+                    <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200/80 shadow-2xs">
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab("pic")}
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                                activeTab === "pic"
+                                    ? "bg-[#005baa] text-white shadow-2xs"
+                                    : "text-slate-600 hover:text-slate-900"
+                            }`}
+                        >
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            <span>Laporan Aplikasi Anda (PIC)</span>
+                            <span
+                                className={`ml-0.5 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                    activeTab === "pic"
+                                        ? "bg-white/20 text-white"
+                                        : picSummary.open + picSummary.in_progress > 0
+                                        ? "bg-amber-100 text-amber-800"
+                                        : "bg-slate-100 text-slate-600"
+                                }`}
+                            >
+                                {picSummary.total}
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab("own")}
+                            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                                activeTab === "own"
+                                    ? "bg-[#005baa] text-white shadow-2xs"
+                                    : "text-slate-600 hover:text-slate-900"
+                            }`}
+                        >
+                            <span>Laporan Saya</span>
+                            <span
+                                className={`ml-0.5 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                                    activeTab === "own"
+                                        ? "bg-white/20 text-white"
+                                        : "bg-slate-100 text-slate-600"
+                                }`}
+                            >
+                                {reports.length}
+                            </span>
+                        </button>
+                    </div>
+
+                    {managedSites.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                            <span className="font-semibold text-slate-500">Aplikasi PIC:</span>
+                            {managedSites.map((s) => (
+                                <span
+                                    key={s.id}
+                                    className="rounded-md bg-white border border-blue-200 px-2 py-0.5 font-semibold text-[#005baa]"
+                                >
+                                    {s.name}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Tampilan PIC Aplikasi (mirip Super Admin, khusus laporan ke aplikasi yg dikelola) */}
+            {picReports.length > 0 && activeTab === "pic" ? (
+                <div className="space-y-4">
+                    {/* Summary Cards PIC */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Masuk</p>
+                            <p className="mt-1 text-2xl font-extrabold text-slate-900">{picSummary.total}</p>
+                        </div>
+                        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-4 shadow-xs">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-700">Menunggu</p>
+                            <p className="mt-1 text-2xl font-extrabold text-amber-700">{picSummary.open}</p>
+                        </div>
+                        <div className="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 shadow-xs">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#005baa]">Diproses</p>
+                            <p className="mt-1 text-2xl font-extrabold text-[#005baa]">{picSummary.in_progress}</p>
+                        </div>
+                        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 shadow-xs">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Selesai</p>
+                            <p className="mt-1 text-2xl font-extrabold text-emerald-700">{picSummary.resolved}</p>
+                        </div>
+                    </div>
+
+                    {/* Filter Toolbar PIC */}
+                    <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+                        <div className="relative flex-1 min-w-[200px] sm:max-w-sm">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="text"
+                                value={picSearchQuery}
+                                onChange={(e) => setPicSearchQuery(e.target.value)}
+                                placeholder="Cari pelapor, kendala, atau modul..."
+                                className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-[#005baa] focus:bg-white focus:outline-none transition"
+                            />
+                        </div>
+
+                        <select
+                            value={picFilterModule}
+                            onChange={(e) => setPicFilterModule(e.target.value)}
+                            className="h-9 rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-xs text-slate-700 focus:border-[#005baa] focus:bg-white focus:outline-none transition"
+                        >
+                            <option value="all">Semua Aplikasi Anda</option>
+                            {picModuleFilterOptions.map((mod) => (
+                                <option key={mod} value={mod}>
+                                    {mod}
+                                </option>
+                            ))}
+                        </select>
+
+                        <select
+                            value={picFilterStatus}
+                            onChange={(e) => setPicFilterStatus(e.target.value)}
+                            className="h-9 rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-xs text-slate-700 focus:border-[#005baa] focus:bg-white focus:outline-none transition"
+                        >
+                            <option value="all">Semua Status</option>
+                            <option value="open">Menunggu</option>
+                            <option value="in_progress">Diproses</option>
+                            <option value="resolved">Selesai</option>
+                        </select>
+
+                        <span className="ml-auto text-xs text-slate-500">
+                            Menampilkan <strong className="text-slate-800">{filteredPicReports.length}</strong> laporan
+                        </span>
+                    </div>
+
+                    {/* Tabel Laporan Masuk PIC */}
+                    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+                        <div className="overflow-x-auto">
+                            <table className="w-full border-collapse text-left text-xs">
+                                <thead>
+                                    <tr className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                                        <th className="w-12 px-4 py-3 text-center">No</th>
+                                        <th className="px-4 py-3">Aplikasi / Modul</th>
+                                        <th className="px-4 py-3">Pelapor</th>
+                                        <th className="px-4 py-3">Kendala</th>
+                                        <th className="px-4 py-3 text-center">Screenshot</th>
+                                        <th className="px-4 py-3 text-center">Status</th>
+                                        <th className="px-4 py-3 whitespace-nowrap">Tanggal</th>
+                                        <th className="px-4 py-3 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 text-slate-700">
+                                    {filteredPicReports.length === 0 ? (
+                                        <tr>
+                                            <td colSpan={8} className="py-10 text-center text-slate-400">
+                                                Tidak ada laporan yang cocok dengan filter.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        filteredPicReports.map((item, idx) => {
+                                            const meta = STATUS_META[item.status] || STATUS_META.open;
+                                            const StatusIcon = meta.icon;
+                                            const imgs = getReportScreenshots(item);
+
+                                            return (
+                                                <tr key={`pic-${item.id}`} className="hover:bg-slate-50/70 transition-colors align-top">
+                                                    <td className="px-4 py-3.5 text-center font-mono text-slate-400">
+                                                        {idx + 1}
+                                                    </td>
+                                                    <td className="px-4 py-3.5">
+                                                        <span className="inline-flex rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 text-[11px] font-bold text-[#005baa] whitespace-nowrap">
+                                                            {item.module_name}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3.5 whitespace-nowrap">
+                                                        <div className="font-semibold text-slate-800">
+                                                            {item.user?.call_name || item.user?.name || "-"}
+                                                        </div>
+                                                        {item.user?.email && (
+                                                            <div className="text-[11px] text-slate-400">{item.user.email}</div>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-3.5 max-w-md">
+                                                        <p className="whitespace-pre-line leading-relaxed text-slate-800">
+                                                            {item.description}
+                                                        </p>
+                                                        {item.admin_note && (
+                                                            <div className="mt-2 rounded-lg bg-blue-50/60 border border-blue-100 px-2.5 py-1.5 text-[11px] text-slate-700">
+                                                                <strong className="text-[#005baa]">Respon PIC / Admin:</strong>{" "}
+                                                                {item.admin_note}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-3.5 text-center">
+                                                        {imgs.length === 0 ? (
+                                                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-300">
+                                                                <ImageIcon className="h-3.5 w-3.5" />
+                                                                -
+                                                            </span>
+                                                        ) : (
+                                                            <div className="inline-flex items-center justify-center gap-1.5">
+                                                                {imgs.slice(0, 2).map((url, imgIdx) => (
+                                                                    <button
+                                                                        key={`pic-${item.id}-img-${imgIdx}`}
+                                                                        type="button"
+                                                                        onClick={() => setPreviewGallery({ urls: imgs, index: imgIdx })}
+                                                                        className="group relative inline-block overflow-hidden rounded-lg border border-slate-200 bg-slate-50 cursor-pointer"
+                                                                        title={`Lihat screenshot ${imgIdx + 1} dari ${imgs.length}`}
+                                                                    >
+                                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                                        <img
+                                                                            src={url}
+                                                                            alt={`Screenshot ${imgIdx + 1}`}
+                                                                            className="h-12 w-14 object-cover transition group-hover:scale-105"
+                                                                        />
+                                                                        {imgIdx === 1 && imgs.length > 2 && (
+                                                                            <span className="absolute inset-0 flex items-center justify-center bg-slate-900/65 text-xs font-extrabold text-white">
+                                                                                +{imgs.length - 2}
+                                                                            </span>
+                                                                        )}
+                                                                    </button>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-3.5 text-center">
+                                                        <span
+                                                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${meta.className}`}
+                                                        >
+                                                            <StatusIcon className="h-3 w-3" />
+                                                            {meta.label}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
+                                                        <div className="font-medium text-slate-700">
+                                                            {formatReportDate(item.reported_date, item.created_at)}
+                                                        </div>
+                                                        {item.reported_date && (
+                                                            <div className="text-[10px] text-slate-400 mt-0.5">
+                                                                Input: {formatDateTime(item.created_at)}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-3.5 text-center">
+                                                        {item.status === "resolved" ? (
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 whitespace-nowrap">
+                                                                <CheckCircle2 className="h-3 w-3" />
+                                                                Selesai
+                                                            </span>
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => openRespondModal(item)}
+                                                                className="inline-flex items-center gap-1 rounded-lg bg-[#005baa] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#00448a] transition cursor-pointer whitespace-nowrap"
+                                                            >
+                                                                <MessageSquareText className="h-3.5 w-3.5" />
+                                                                <span>Respon</span>
+                                                            </button>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            ) : (
+                <>
             {/* Filter Toolbar */}
             <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
                 <div className="relative flex-1 min-w-[200px] sm:max-w-sm">
@@ -832,6 +1202,94 @@ export default function ReportErrorPage({ user }: { user: User }) {
                     </table>
                 </div>
             </div>
+                </>
+            )}
+
+            {/* Modal Respon Laporan Eror oleh PIC */}
+            {respondTarget && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[2px]"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget && !savingRespond) setRespondTarget(null);
+                    }}
+                >
+                    <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden">
+                        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900">Respon Laporan Eror (PIC)</h2>
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                    {respondTarget.module_name} • Pelapor: {respondTarget.user?.call_name || respondTarget.user?.name || "-"}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                disabled={savingRespond}
+                                onClick={() => setRespondTarget(null)}
+                                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleSaveRespond} className="p-6 space-y-4 text-xs">
+                            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                    Uraian Kendala
+                                </p>
+                                <p className="whitespace-pre-line text-slate-700 leading-relaxed">
+                                    {respondTarget.description}
+                                </p>
+                            </div>
+
+                            <div>
+                                <label className="block font-semibold text-slate-700 mb-1.5">
+                                    Status Penanganan <span className="text-rose-500">*</span>
+                                </label>
+                                <select
+                                    value={respondStatus}
+                                    onChange={(e) => setRespondStatus(e.target.value as "open" | "in_progress" | "resolved")}
+                                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-xs text-slate-800 focus:border-[#005baa] focus:bg-white focus:outline-none transition"
+                                >
+                                    <option value="open">Menunggu</option>
+                                    <option value="in_progress">Diproses</option>
+                                    <option value="resolved">Selesai</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block font-semibold text-slate-700 mb-1.5">
+                                    Catatan / Respon Tindak Lanjut
+                                </label>
+                                <textarea
+                                    rows={3}
+                                    value={respondNote}
+                                    onChange={(e) => setRespondNote(e.target.value)}
+                                    placeholder="Tuliskan penjelasan perbaikan atau tindak lanjut untuk pelapor..."
+                                    className="w-full rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-xs text-slate-800 placeholder-slate-400 focus:border-[#005baa] focus:bg-white focus:outline-none transition"
+                                />
+                            </div>
+
+                            <div className="flex justify-end gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    disabled={savingRespond}
+                                    onClick={() => setRespondTarget(null)}
+                                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={savingRespond}
+                                    className="rounded-xl bg-[#005baa] px-5 py-2 text-xs font-semibold text-white hover:bg-[#00448a] transition disabled:opacity-60 cursor-pointer"
+                                >
+                                    {savingRespond ? "Menyimpan..." : "Simpan Respon"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* Modal Buat / Edit Laporan Eror */}
             {modalOpen && (
