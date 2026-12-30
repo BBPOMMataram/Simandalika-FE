@@ -1023,7 +1023,7 @@ export default function AdminUserAdminSuper() {
                                                 type="text"
                                                 value={form.jabatan}
                                                 onChange={e => setForm(f => ({ ...f, jabatan: e.target.value }))}
-                                                placeholder="Contoh: Kepala Bagian Tata Usaha"
+                                                placeholder="Contoh: Prakom Ahli Pertama"
                                                 className="h-9 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#005baa] focus:outline-none"
                                             />
                                         </div>
@@ -1505,7 +1505,7 @@ export default function AdminUserAdminSuper() {
                             </div>
                             <div className="form-control">
                                 <label className="label"><span className="label-text">Jabatan</span></label>
-                                <input type="text" className="input input-bordered" value={createForm.jabatan}
+                                <input type="text" className="input input-bordered" placeholder="Contoh: Prakom Ahli Pertama" value={createForm.jabatan}
                                     onChange={e => setCreateForm(f => ({ ...f, jabatan: e.target.value }))} />
                             </div>
                             <div className="form-control">

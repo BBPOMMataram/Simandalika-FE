@@ -368,7 +368,7 @@ export default function AdminDevReportSuper() {
             doc.setTextColor(30);
             doc.text(`Mataram, ${todayText}`, sigX, sigY);
             doc.text("Mengetahui,", sigX, sigY + 5.5);
-            doc.text(katuInfo?.jabatan || "Kepala Bagian Tata Usaha", sigX, sigY + 10.5);
+            doc.text("Kepala Bagian Tata Usaha", sigX, sigY + 10.5);
 
             if (mode === "srikandi") {
                 // Placeholder resmi Srikandi (${ttd_pengirim}) sama seperti laporan E-SAPA
