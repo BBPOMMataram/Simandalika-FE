@@ -144,12 +144,13 @@ export default function ListRoomTypes() {
                 </table>
             </div>
 
-            <div className="fixed bottom-4 lg:bottom-8 right-4 lg:right-8 tooltip tooltip-left" data-tip="Tambah Tipe Ruangan">
+            <div className="fixed bottom-20 md:bottom-8 right-4 md:right-8 z-30">
                 <Link
                     href="/sismora/ruangan/room-types/form"
-                    className="btn btn-primary btn-floating btn-circle hover:scale-110 hover:rotate-90 transition-all duration-200 ease-in-out"
+                    className="btn btn-primary btn-sm md:btn-md rounded-full shadow-lg gap-1.5"
                 >
-                    <span className="material-symbols-outlined">add</span>
+                    <span className="material-symbols-outlined text-[18px]">add</span>
+                    <span>Tambah Tipe</span>
                 </Link>
             </div>
 

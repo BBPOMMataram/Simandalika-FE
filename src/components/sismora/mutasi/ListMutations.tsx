@@ -322,15 +322,6 @@ export default function ListMutations() {
                 )}
             </div>
 
-            <div className="fixed bottom-4 lg:bottom-8 right-4 lg:right-8 tooltip tooltip-left" data-tip="Tambah Mutasi">
-                <Link
-                    href="/sismora/mutasi/form"
-                    className="btn btn-primary btn-floating btn-circle hover:scale-110 hover:rotate-90 transition-all duration-200 ease-in-out"
-                >
-                    <span className="material-symbols-outlined">add</span>
-                </Link>
-            </div>
-
             {showModalDelete && (
                 <ModalGeneral open={showModalDelete} onClose={closeDeleteHandler}>
                     <div className="text-center">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ListMutations from "./ListMutations";
 import FormMutation from "./FormMutation";
@@ -24,7 +25,18 @@ export default function Mutasi() {
 
     return (
         <div className="space-y-4">
-            <h1 className="text-2xl font-bold text-gray-800 uppercase">Mutasi Ruangan</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-800 uppercase">Mutasi Ruangan</h1>
+                {isList && (
+                    <Link
+                        href="/sismora/mutasi/form"
+                        className="btn btn-primary btn-sm sm:btn-md rounded-xl gap-1.5 shadow-sm"
+                    >
+                        <span className="material-symbols-outlined text-[18px]">add</span>
+                        <span>Tambah Mutasi</span>
+                    </Link>
+                )}
+            </div>
             {renderContent()}
         </div>
     );
