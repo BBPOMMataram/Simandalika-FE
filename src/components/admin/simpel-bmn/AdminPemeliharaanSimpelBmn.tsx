@@ -228,7 +228,8 @@ export default function AdminPemeliharaanSimpelBmn() {
                                 <th className="px-3 py-3">Tipe</th>
                                 <th className="px-3 py-3">Aset / Keluhan</th>
                                 <th className="px-3 py-3">Petugas</th>
-                                <th className="px-3 py-3">Tanggal</th>
+                                <th className="px-3 py-3">Tgl Pengajuan</th>
+                                <th className="px-3 py-3">Tgl Selesai</th>
                                 <th className="px-3 py-3 text-center">Status</th>
                                 <th className="px-3 py-3 text-center">Aksi</th>
                             </tr>
@@ -236,13 +237,13 @@ export default function AdminPemeliharaanSimpelBmn() {
                         <tbody className="divide-y divide-slate-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={9} className="px-4 py-10 text-center text-slate-400">
+                                    <td colSpan={10} className="px-4 py-10 text-center text-slate-400">
                                         Memuat data pemeliharaan...
                                     </td>
                                 </tr>
                             ) : items.length === 0 ? (
                                 <tr>
-                                    <td colSpan={9} className="px-4 py-10 text-center text-slate-400 italic">
+                                    <td colSpan={10} className="px-4 py-10 text-center text-slate-400 italic">
                                         Tidak ada data pemeliharaan.
                                     </td>
                                 </tr>
@@ -255,6 +256,9 @@ export default function AdminPemeliharaanSimpelBmn() {
                                     const firstKeluhan =
                                         bmn[0]?.keluhan || nonBmn[0]?.keluhan || "";
                                     const totalAssets = bmn.length + nonBmn.length;
+                                    const dispos = item.disposisi_new_pemeliharaan || [];
+                                    const doneDispo = [...dispos].reverse().find((d: any) => d?.status === "done" || d?.status === "rb");
+                                    const closedAt = doneDispo?.created_at || (item.status === "closed" ? item.updated_at : null);
 
                                     return (
                                         <tr key={item.id} className="odd:bg-slate-50/60 hover:bg-slate-100/80">
@@ -298,6 +302,19 @@ export default function AdminPemeliharaanSimpelBmn() {
                                                           year: "numeric",
                                                       })
                                                     : "-"}
+                                            </td>
+                                            <td className="px-3 py-2.5 whitespace-nowrap text-slate-600">
+                                                {closedAt ? (
+                                                    <span className="font-medium text-emerald-700">
+                                                        {new Date(closedAt).toLocaleDateString("id-ID", {
+                                                            day: "2-digit",
+                                                            month: "short",
+                                                            year: "numeric",
+                                                        })}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-slate-400">-</span>
+                                                )}
                                             </td>
                                             <td className="px-3 py-2.5 text-center">
                                                 <span

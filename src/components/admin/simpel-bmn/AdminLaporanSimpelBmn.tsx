@@ -97,6 +97,16 @@ function getStatusTl(item: any): string {
     return "Belum ditentukan";
 }
 
+function getClosedAt(pemeliharaan: any): string | null {
+    const dispos = pemeliharaan?.disposisi_new_pemeliharaan || [];
+    const doneDispo = dispos.find((d: any) => d?.status === "done" || d?.status === "rb");
+    if (doneDispo?.created_at) return doneDispo.created_at;
+    if (pemeliharaan?.status === "closed" && pemeliharaan?.updated_at) {
+        return pemeliharaan.updated_at;
+    }
+    return null;
+}
+
 export default function AdminLaporanSimpelBmn() {
     const [items, setItems] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -309,6 +319,10 @@ export default function AdminLaporanSimpelBmn() {
                 "Tanggal Pengajuan": item.new_pemeliharaan?.created_at
                     ? new Date(item.new_pemeliharaan.created_at).toLocaleString("id-ID")
                     : "-",
+                "Tanggal Selesai": (() => {
+                    const closedAt = getClosedAt(item.new_pemeliharaan);
+                    return closedAt ? new Date(closedAt).toLocaleString("id-ID") : "-";
+                })(),
                 Status: (item.new_pemeliharaan?.status || "open").toUpperCase(),
             }));
 
@@ -355,24 +369,29 @@ export default function AdminLaporanSimpelBmn() {
                     "Keluhan",
                     "Petugas",
                     "Status TL",
-                    "Tanggal",
+                    "Tgl Pengajuan",
+                    "Tgl Selesai",
                     "Status",
                 ]],
-                body: rows.map((item, idx) => [
-                    String(idx + 1),
-                    item.new_pemeliharaan?.code || "-",
-                    item.new_pemeliharaan?.pelapor?.name || "-",
-                    item.barang?.kode || "-",
-                    String(item.barang?.nup ?? "-"),
-                    item.barang?.nama || "-",
-                    item.keluhan || "-",
-                    item.new_pemeliharaan?.petugas?.name || "Belum ditentukan",
-                    getStatusTl(item),
-                    item.new_pemeliharaan?.created_at
-                        ? new Date(item.new_pemeliharaan.created_at).toLocaleDateString("id-ID")
-                        : "-",
-                    (item.new_pemeliharaan?.status || "open").toUpperCase(),
-                ]),
+                body: rows.map((item, idx) => {
+                    const closedAt = getClosedAt(item.new_pemeliharaan);
+                    return [
+                        String(idx + 1),
+                        item.new_pemeliharaan?.code || "-",
+                        item.new_pemeliharaan?.pelapor?.name || "-",
+                        item.barang?.kode || "-",
+                        String(item.barang?.nup ?? "-"),
+                        item.barang?.nama || "-",
+                        item.keluhan || "-",
+                        item.new_pemeliharaan?.petugas?.name || "Belum ditentukan",
+                        getStatusTl(item),
+                        item.new_pemeliharaan?.created_at
+                            ? new Date(item.new_pemeliharaan.created_at).toLocaleDateString("id-ID")
+                            : "-",
+                        closedAt ? new Date(closedAt).toLocaleDateString("id-ID") : "-",
+                        (item.new_pemeliharaan?.status || "open").toUpperCase(),
+                    ];
+                }),
                 styles: { fontSize: 7.5, cellPadding: 2 },
                 headStyles: { fillColor: [13, 148, 136], textColor: 255 },
             });
@@ -603,7 +622,7 @@ export default function AdminLaporanSimpelBmn() {
                     <div className="flex flex-wrap items-end gap-2.5 pt-2.5 border-t border-slate-100">
                         <div>
                             <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                                Filter Periode
+                                Filter Periode (Tgl Selesai)
                             </label>
                             <div className="inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold">
                                 {[
@@ -742,19 +761,20 @@ export default function AdminLaporanSimpelBmn() {
                                 <th className="px-3 py-3">Petugas</th>
                                 <th className="px-3 py-3">Status TL</th>
                                 <th className="px-3 py-3">Tgl Pengajuan</th>
+                                <th className="px-3 py-3">Tgl Selesai</th>
                                 <th className="px-3 py-3">Status</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={11} className="px-4 py-10 text-center text-slate-400">
+                                    <td colSpan={12} className="px-4 py-10 text-center text-slate-400">
                                         Memuat laporan...
                                     </td>
                                 </tr>
                             ) : items.length === 0 ? (
                                 <tr>
-                                    <td colSpan={11} className="px-4 py-10 text-center text-slate-400 italic">
+                                    <td colSpan={12} className="px-4 py-10 text-center text-slate-400 italic">
                                         Tidak ada data laporan.
                                     </td>
                                 </tr>
@@ -762,6 +782,7 @@ export default function AdminLaporanSimpelBmn() {
                                 items.map((item, idx) => {
                                     const tl = getStatusTl(item);
                                     const st = item.new_pemeliharaan?.status || "open";
+                                    const closedAt = getClosedAt(item.new_pemeliharaan);
                                     return (
                                         <tr key={item.id} className="odd:bg-slate-50/60 hover:bg-slate-100/80">
                                             <td className="px-3 py-2.5 text-center text-slate-500">
@@ -811,6 +832,21 @@ export default function AdminLaporanSimpelBmn() {
                                                           minute: "2-digit",
                                                       })
                                                     : "-"}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-center whitespace-nowrap text-slate-600">
+                                                {closedAt ? (
+                                                    <span className="font-medium text-emerald-700">
+                                                        {new Date(closedAt).toLocaleString("id-ID", {
+                                                            day: "2-digit",
+                                                            month: "2-digit",
+                                                            year: "2-digit",
+                                                            hour: "2-digit",
+                                                            minute: "2-digit",
+                                                        })}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-slate-400">-</span>
+                                                )}
                                             </td>
                                             <td className="px-3 py-2.5 text-center">
                                                 <span

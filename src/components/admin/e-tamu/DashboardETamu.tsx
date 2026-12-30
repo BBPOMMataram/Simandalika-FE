@@ -8,6 +8,9 @@ import { useRouter, usePathname } from "next/navigation";
 import { RootState, AppDispatch } from "@/redux/store";
 import { getUser } from "@/features/authSlice";
 import api from "@/utils/api";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
+import { ChevronDown, FileDown, FileText, QrCode } from "lucide-react";
 import { Bar } from "react-chartjs-2";
 import {
     Chart as ChartJS,
@@ -20,6 +23,52 @@ import {
 } from "chart.js";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ChartTitle, Tooltip, Legend);
+
+const AUTH_URL = process.env.NEXT_PUBLIC_BACKEND_URL_AUTH;
+
+interface KatuInfo {
+    name: string;
+    nip: string | null;
+    signatureUrl: string | null;
+}
+
+function formatKatuName(rawName?: string, gelarDepan?: string | null, gelarBelakang?: string | null): string {
+    if (!rawName) return "Kepala Bagian Tata Usaha";
+    const gd = (gelarDepan || "").trim();
+    const cleanGd = gd === "-" || gd.toLowerCase() === "null" ? "" : gd;
+    const gb = (gelarBelakang || "").trim();
+    const cleanGb = gb === "-" || gb.toLowerCase() === "null" ? "" : gb;
+    return `${cleanGd ? cleanGd + " " : ""}${rawName}${cleanGb ? ", " + cleanGb : ""}`;
+}
+
+function buildSignatureUrl(sigPath?: string | null): string | null {
+    if (!sigPath) return null;
+    const trimmed = String(sigPath).trim();
+    if (!trimmed || trimmed === "-" || trimmed.toLowerCase() === "null") return null;
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:image/")) {
+        return trimmed;
+    }
+    const base = (AUTH_URL || "").replace(/\/$/, "");
+    const cleanPath = trimmed.startsWith("/") ? trimmed.slice(1) : trimmed;
+    return base ? `${base}/storage/${cleanPath}` : null;
+}
+
+async function loadImageDataUrl(url: string): Promise<string | null> {
+    if (url.startsWith("data:image/")) return url;
+    try {
+        const resp = await fetch(url, { mode: "cors" });
+        if (!resp.ok) return null;
+        const blob = await resp.blob();
+        return await new Promise<string | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+        });
+    } catch {
+        return null;
+    }
+}
 
 export default function DashboardETamu() {
     const [callName, setCallName] = useState<string>("");
@@ -47,6 +96,10 @@ export default function DashboardETamu() {
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [isTableLoading, setIsTableLoading] = useState<boolean>(false);
     const [isDownloadingExcel, setIsDownloadingExcel] = useState<boolean>(false);
+    const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
+    const [pdfMenuOpen, setPdfMenuOpen] = useState<boolean>(false);
+    const [katuInfo, setKatuInfo] = useState<KatuInfo | null>(null);
+    const pdfMenuRef = useRef<HTMLDivElement>(null);
     const [dashboardData, setDashboardData] = useState<any>({
         total_guests: 0,
         today_guests: 0,
@@ -94,10 +147,34 @@ export default function DashboardETamu() {
             if (yearDropdownRef.current && !yearDropdownRef.current.contains(event.target as Node)) {
                 setIsYearDropdownOpen(false);
             }
+            if (pdfMenuRef.current && !pdfMenuRef.current.contains(event.target as Node)) {
+                setPdfMenuOpen(false);
+            }
         };
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
+
+    useEffect(() => {
+        if (!user || !AUTH_URL) return;
+        let active = true;
+        api.get(`${AUTH_URL}/api/get-katu`)
+            .then((res) => {
+                if (!active || !res.data) return;
+                const emp = res.data;
+                const u = emp.user || {};
+                const nipRaw = (emp.nip || "").trim();
+                setKatuInfo({
+                    name: formatKatuName(u.name, emp.gelar_depan, emp.gelar_belakang),
+                    nip: nipRaw && nipRaw !== "-" ? nipRaw : null,
+                    signatureUrl: buildSignatureUrl(u.signature_path),
+                });
+            })
+            .catch(() => {});
+        return () => {
+            active = false;
+        };
+    }, [user]);
 
     const fetchDashboardData = async (
         page: number = currentPage,
@@ -225,6 +302,138 @@ export default function DashboardETamu() {
             window.open(`${baseURL}/api/e-tamu/download-excel?${queryParams.toString()}`, '_blank');
         } finally {
             setIsDownloadingExcel(false);
+        }
+    };
+
+    const handleExportPdf = async (pdfMode: "normal" | "srikandi") => {
+        if (isExportingPdf) return;
+        setPdfMenuOpen(false);
+        setIsExportingPdf(true);
+        try {
+            const res = await api.get(`${baseURL}/api/e-tamu/dashboard`, {
+                params: {
+                    year: filterYear,
+                    month: filterMonth,
+                    page: 1,
+                    per_page: 2000,
+                },
+            });
+            const rows: any[] = Array.isArray(res.data?.table_data) ? res.data.table_data : [];
+
+            const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(13);
+            doc.text("LAPORAN DATA KUNJUNGAN TAMU — E-TAMU", 14, 15);
+
+            const monthLabel = filterMonth
+                ? new Date(0, Number(filterMonth) - 1).toLocaleString("id-ID", { month: "long" })
+                : "Semua Bulan";
+            const yearLabel = filterYear || "Semua Tahun";
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(71, 85, 105);
+            doc.text(
+                `BBPOM di Mataram  •  Periode: ${monthLabel} ${yearLabel}  •  Total: ${rows.length} tamu`,
+                14,
+                21
+            );
+            doc.setTextColor(0);
+
+            autoTable(doc, {
+                startY: 25,
+                head: [["No", "Nama", "No. HP", "Instansi", "Keperluan", "Waktu Datang"]],
+                body: rows.map((guest, idx) => [
+                    String(idx + 1),
+                    guest.name || "-",
+                    guest.hp || "-",
+                    guest.company || "-",
+                    guest.service_name || "-",
+                    guest.date ? `${guest.date}, ${guest.time || ""} WITA`.trim() : "-",
+                ]),
+                styles: { fontSize: 8.5, cellPadding: 2.3, overflow: "linebreak" },
+                headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: "bold" },
+                columnStyles: {
+                    0: { cellWidth: 12, halign: "center" },
+                    1: { cellWidth: 48 },
+                    2: { cellWidth: 34 },
+                    3: { cellWidth: 58 },
+                    4: { cellWidth: 56 },
+                    5: { cellWidth: "auto" },
+                },
+            });
+
+            // Blok Tanda Tangan KATU di bawah bagian kanan
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const lastY = (doc as any).lastAutoTable?.finalY ?? 40;
+            const sigBlockHeight = 52;
+            let sigY = lastY + 12;
+
+            if (sigY + sigBlockHeight > pageHeight - 10) {
+                doc.addPage();
+                sigY = 22;
+            }
+
+            const sigX = pageWidth - 88;
+            const todayText = new Date().toLocaleDateString("id-ID", {
+                timeZone: "Asia/Makassar",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+            });
+
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(30);
+            doc.text(`Mataram, ${todayText}`, sigX, sigY);
+            doc.text("Mengetahui,", sigX, sigY + 5.5);
+            doc.text("Kepala Bagian Tata Usaha", sigX, sigY + 10.5);
+
+            if (pdfMode === "srikandi") {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9.5);
+                doc.setTextColor(0);
+                doc.text("${ttd_pengirim}", sigX + 8, sigY + 24);
+            } else if (katuInfo?.signatureUrl) {
+                const sigDataUrl = await loadImageDataUrl(katuInfo.signatureUrl);
+                if (sigDataUrl) {
+                    try {
+                        const fmt =
+                            sigDataUrl.includes("image/jpeg") || sigDataUrl.includes("image/jpg") ? "JPEG" : "PNG";
+                        doc.addImage(sigDataUrl, fmt, sigX, sigY + 13, 36, 17);
+                    } catch {
+                        // biarkan ruang tanda tangan kosong jika gagal render gambar
+                    }
+                }
+            }
+
+            const nameY = pdfMode === "srikandi" ? sigY + 37 : sigY + 34;
+            const katuName = katuInfo?.name || "Kepala Bagian Tata Usaha";
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.setTextColor(0);
+            doc.text(katuName, sigX, nameY);
+
+            const nameWidth = doc.getTextWidth(katuName);
+            doc.setDrawColor(60);
+            doc.setLineWidth(0.3);
+            doc.line(sigX, nameY + 1.2, sigX + Math.max(nameWidth, 55), nameY + 1.2);
+
+            if (katuInfo?.nip) {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.setTextColor(60);
+                doc.text(`NIP. ${katuInfo.nip}`, sigX, nameY + 5.5);
+            }
+
+            const suffix = pdfMode === "srikandi" ? "-srikandi" : "";
+            const fileName = `data-tamu${filterYear ? `-${filterYear}` : ""}${filterMonth ? `-bulan-${filterMonth}` : ""}${suffix}.pdf`;
+            doc.save(fileName);
+        } catch (error) {
+            console.error("Gagal mengekspor data tamu ke PDF", error);
+        } finally {
+            setIsExportingPdf(false);
         }
     };
 
@@ -530,26 +739,68 @@ export default function DashboardETamu() {
                 <h2 className="text-sm font-bold text-white tracking-wide">Tabel Data Tamu</h2>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-visible">
                 <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <button 
-                        type="button"
-                        onClick={handleDownloadExcel}
-                        disabled={isDownloadingExcel}
-                        className="bg-[#0284c7] hover:bg-[#0369a1] text-white font-medium py-2 px-5 rounded-lg shadow-sm transition-colors text-sm inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
-                    >
-                        {isDownloadingExcel ? (
-                            <>
-                                <span className="loading loading-spinner loading-xs"></span>
-                                <span>Mendownload...</span>
-                            </>
-                        ) : (
-                            <>
-                                <span className="material-symbols-outlined text-[18px]">description</span>
-                                <span>Download xlsx</span>
-                            </>
-                        )}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button 
+                            type="button"
+                            onClick={handleDownloadExcel}
+                            disabled={isDownloadingExcel}
+                            className="bg-[#0284c7] hover:bg-[#0369a1] text-white font-medium py-2 px-5 rounded-lg shadow-sm transition-colors text-sm inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                        >
+                            {isDownloadingExcel ? (
+                                <>
+                                    <span className="loading loading-spinner loading-xs"></span>
+                                    <span>Mendownload...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <span className="material-symbols-outlined text-[18px]">description</span>
+                                    <span>Download xlsx</span>
+                                </>
+                            )}
+                        </button>
+
+                        <div className="relative" ref={pdfMenuRef}>
+                            <button
+                                type="button"
+                                onClick={() => setPdfMenuOpen((prev) => !prev)}
+                                disabled={isExportingPdf || (dashboardData.pagination?.total || 0) === 0}
+                                className="bg-[#1e293b] hover:bg-slate-800 text-white font-medium py-2 px-4 rounded-lg shadow-sm transition-colors text-sm inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                            >
+                                <FileDown className="w-4 h-4" />
+                                <span>{isExportingPdf ? "Membuat PDF..." : "Ekspor PDF"}</span>
+                                <ChevronDown className={`w-4 h-4 transition-transform ${pdfMenuOpen ? "rotate-180" : ""}`} />
+                            </button>
+
+                            {pdfMenuOpen && (
+                                <div className="absolute left-0 mt-1.5 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-30">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleExportPdf("normal")}
+                                        className="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer"
+                                    >
+                                        <FileText className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <div className="text-xs font-semibold text-slate-800">PDF</div>
+                                            <div className="text-[10px] text-slate-500">TTD dari data profil KATU</div>
+                                        </div>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleExportPdf("srikandi")}
+                                        className="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer"
+                                    >
+                                        <QrCode className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <div className="text-xs font-semibold text-slate-800">PDF Srikandi</div>
+                                            <div className="text-[10px] text-slate-500">Format barcode TTE Srikandi</div>
+                                        </div>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
                     {dashboardData.pagination && dashboardData.pagination.total > 0 && (
                         <div className="text-xs text-slate-500 font-medium bg-slate-50 border border-slate-200/60 px-3 py-1.5 rounded-lg">
