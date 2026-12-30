@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
     AlertTriangle,
-    Download,
+    ChevronDown,
     ExternalLink,
     FileDown,
+    FileText,
     FolderGit2,
     GitCommitHorizontal,
     Lock,
+    QrCode,
     RefreshCw,
     RotateCcw,
     Search,
@@ -187,6 +189,9 @@ export default function AdminDevReportSuper() {
     const [activeSearch, setActiveSearch] = useState<string>("");
     const [summaryTab, setSummaryTab] = useState<"repo" | "author">("repo");
     const [page, setPage] = useState<number>(1);
+    const [pdfMenuOpen, setPdfMenuOpen] = useState<boolean>(false);
+    const [exportingPdf, setExportingPdf] = useState<boolean>(false);
+    const pdfMenuRef = useRef<HTMLDivElement | null>(null);
 
     const [data, setData] = useState<DevReportResponse | null>(null);
     const [katuInfo, setKatuInfo] = useState<KatuInfo | null>(null);
@@ -216,6 +221,16 @@ export default function AdminDevReportSuper() {
         return () => {
             active = false;
         };
+    }, []);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (pdfMenuRef.current && !pdfMenuRef.current.contains(e.target as Node)) {
+                setPdfMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
     const loadReport = useCallback(
@@ -284,139 +299,121 @@ export default function AdminDevReportSuper() {
     const maxRepoCount = topRepo?.count || 1;
     const maxAuthorCount = data?.summary?.by_author?.[0]?.count || 1;
 
-    const handleExportCsv = () => {
-        if (!commits.length) return;
-        const headers = ["No", "Tanggal (WITA)", "Repository", "Commit Hash", "Author", "GitHub Login", "Pesan Commit", "URL"];
-        const rows = commits.map((c, idx) => [
-            String(idx + 1),
-            formatDateTimeWita(c.date),
-            c.repo,
-            c.short_sha,
-            c.author_name,
-            c.author_login || "-",
-            c.title.replace(/"/g, '""'),
-            c.html_url,
-        ]);
+    const handleExportPdf = async (mode: "normal" | "srikandi") => {
+        if (!commits.length || exportingPdf) return;
+        setPdfMenuOpen(false);
+        setExportingPdf(true);
 
-        const csv = [
-            headers.map((h) => `"${h}"`).join(","),
-            ...rows.map((r) => r.map((v) => `"${v}"`).join(",")),
-        ].join("\r\n");
+        try {
+            const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+            const orgName = data?.org || "BBPOMMataram";
+            const monthText = formatMonthLabel(month);
+            const repoText = selectedRepo === "all" ? "Semua Repository" : selectedRepo;
 
-        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `dev-report-${data?.org || "BBPOMMataram"}-${month}-${selectedRepo}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-    };
+            doc.setFontSize(14);
+            doc.setFont("helvetica", "bold");
+            doc.text(`Dev Report — Riwayat Commit GitHub (${orgName})`, 14, 15);
 
-    const handleExportPdf = async () => {
-        if (!commits.length) return;
-        const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-        const orgName = data?.org || "BBPOMMataram";
-        const monthText = formatMonthLabel(month);
-        const repoText = selectedRepo === "all" ? "Semua Repository" : selectedRepo;
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(80);
+            doc.text(
+                `Periode: ${monthText}   |   Repository: ${repoText}   |   Total Commit: ${commits.length}   |   Kontributor: ${data?.summary?.contributors_count ?? 0}`,
+                14,
+                21
+            );
+            doc.setTextColor(0);
 
-        doc.setFontSize(14);
-        doc.setFont("helvetica", "bold");
-        doc.text(`Dev Report — Riwayat Commit GitHub (${orgName})`, 14, 15);
+            autoTable(doc, {
+                startY: 26,
+                head: [["No", "Tanggal (WITA)", "Repository", "Pesan Commit"]],
+                body: commits.map((c, idx) => [
+                    String(idx + 1),
+                    formatDateTimeWita(c.date),
+                    c.repo,
+                    c.title,
+                ]),
+                styles: { fontSize: 8.5, cellPadding: 2.4, overflow: "linebreak" },
+                headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: "bold" },
+                columnStyles: {
+                    0: { cellWidth: 12, halign: "center" },
+                    1: { cellWidth: 38 },
+                    2: { cellWidth: 46 },
+                    3: { cellWidth: "auto" },
+                },
+            });
 
-        doc.setFontSize(9.5);
-        doc.setFont("helvetica", "normal");
-        doc.setTextColor(80);
-        doc.text(
-            `Periode: ${monthText}   |   Repository: ${repoText}   |   Total Commit: ${commits.length}   |   Kontributor: ${data?.summary?.contributors_count ?? 0}`,
-            14,
-            21
-        );
-        doc.setTextColor(0);
+            // Blok Tanda Tangan KATU di bawah bagian kanan
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const lastY = (doc as any).lastAutoTable?.finalY ?? 40;
+            const sigBlockHeight = 52;
+            let sigY = lastY + 12;
 
-        autoTable(doc, {
-            startY: 26,
-            head: [["No", "Tanggal (WITA)", "Repository", "SHA", "Author", "Pesan Commit"]],
-            body: commits.map((c, idx) => [
-                String(idx + 1),
-                formatDateTimeWita(c.date),
-                c.repo,
-                c.short_sha,
-                c.author_login ? `${c.author_name} (@${c.author_login})` : c.author_name,
-                c.title,
-            ]),
-            styles: { fontSize: 8, cellPadding: 2.2, overflow: "linebreak" },
-            headStyles: { fillColor: [15, 23, 42], textColor: 255, fontStyle: "bold" },
-            columnStyles: {
-                0: { cellWidth: 10, halign: "center" },
-                1: { cellWidth: 34 },
-                2: { cellWidth: 38 },
-                3: { cellWidth: 20, font: "courier" },
-                4: { cellWidth: 46 },
-                5: { cellWidth: "auto" },
-            },
-        });
+            if (sigY + sigBlockHeight > pageHeight - 10) {
+                doc.addPage();
+                sigY = 22;
+            }
 
-        // Blok Tanda Tangan KATU di bawah bagian kanan
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const pageHeight = doc.internal.pageSize.getHeight();
-        const lastY = (doc as any).lastAutoTable?.finalY ?? 40;
-        const sigBlockHeight = 48;
-        let sigY = lastY + 12;
+            const sigX = pageWidth - 88; // margin kanan ~14mm, lebar blok ~74mm
+            const todayText = new Date().toLocaleDateString("id-ID", {
+                timeZone: "Asia/Makassar",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+            });
 
-        if (sigY + sigBlockHeight > pageHeight - 10) {
-            doc.addPage();
-            sigY = 22;
-        }
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(30);
+            doc.text(`Mataram, ${todayText}`, sigX, sigY);
+            doc.text("Mengetahui,", sigX, sigY + 5.5);
+            doc.text(katuInfo?.jabatan || "Kepala Bagian Tata Usaha", sigX, sigY + 10.5);
 
-        const sigX = pageWidth - 88; // margin kanan ~14mm, lebar blok ~74mm
-        const todayText = new Date().toLocaleDateString("id-ID", {
-            timeZone: "Asia/Makassar",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-        });
-
-        doc.setFontSize(9.5);
-        doc.setFont("helvetica", "normal");
-        doc.setTextColor(30);
-        doc.text(`Mataram, ${todayText}`, sigX, sigY);
-        doc.text("Mengetahui,", sigX, sigY + 5.5);
-        doc.text(katuInfo?.jabatan || "Kepala Bagian Tata Usaha", sigX, sigY + 10.5);
-
-        // Sisipkan gambar TTD digital KATU jika tersedia di Auth-BPOM
-        if (katuInfo?.signatureUrl) {
-            const sigDataUrl = await loadImageDataUrl(katuInfo.signatureUrl);
-            if (sigDataUrl) {
-                try {
-                    const fmt = sigDataUrl.includes("image/jpeg") || sigDataUrl.includes("image/jpg") ? "JPEG" : "PNG";
-                    doc.addImage(sigDataUrl, fmt, sigX, sigY + 13, 36, 17);
-                } catch {
-                    // biarkan ruang tanda tangan kosong jika gagal render gambar
+            if (mode === "srikandi") {
+                // Placeholder resmi Srikandi (${ttd_pengirim}) sama seperti laporan E-SAPA
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9.5);
+                doc.setTextColor(0);
+                doc.text("${ttd_pengirim}", sigX + 8, sigY + 24);
+            } else if (katuInfo?.signatureUrl) {
+                // Format biasa: sisipkan gambar TTD dari data profil Auth-BPOM
+                const sigDataUrl = await loadImageDataUrl(katuInfo.signatureUrl);
+                if (sigDataUrl) {
+                    try {
+                        const fmt =
+                            sigDataUrl.includes("image/jpeg") || sigDataUrl.includes("image/jpg") ? "JPEG" : "PNG";
+                        doc.addImage(sigDataUrl, fmt, sigX, sigY + 13, 36, 17);
+                    } catch {
+                        // biarkan ruang tanda tangan kosong jika gagal render gambar
+                    }
                 }
             }
+
+            const nameY = mode === "srikandi" ? sigY + 37 : sigY + 34;
+            const katuName = katuInfo?.name || "Kepala Bagian Tata Usaha";
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.setTextColor(0);
+            doc.text(katuName, sigX, nameY);
+
+            const nameWidth = doc.getTextWidth(katuName);
+            doc.setDrawColor(60);
+            doc.setLineWidth(0.3);
+            doc.line(sigX, nameY + 1.2, sigX + Math.max(nameWidth, 55), nameY + 1.2);
+
+            if (katuInfo?.nip) {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.setTextColor(60);
+                doc.text(`NIP. ${katuInfo.nip}`, sigX, nameY + 5.5);
+            }
+
+            const suffix = mode === "srikandi" ? "-srikandi" : "";
+            doc.save(`dev-report-${orgName}-${month}-${selectedRepo}${suffix}.pdf`);
+        } finally {
+            setExportingPdf(false);
         }
-
-        const nameY = sigY + 34;
-        const katuName = katuInfo?.name || "Kepala Bagian Tata Usaha";
-        doc.setFont("helvetica", "bold");
-        doc.setTextColor(0);
-        doc.text(katuName, sigX, nameY);
-
-        const nameWidth = doc.getTextWidth(katuName);
-        doc.setDrawColor(60);
-        doc.setLineWidth(0.3);
-        doc.line(sigX, nameY + 1.2, sigX + Math.max(nameWidth, 55), nameY + 1.2);
-
-        if (katuInfo?.nip) {
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(8.5);
-            doc.setTextColor(60);
-            doc.text(`NIP. ${katuInfo.nip}`, sigX, nameY + 5.5);
-        }
-
-        doc.save(`dev-report-${orgName}-${month}-${selectedRepo}.pdf`);
     };
 
     return (
@@ -456,24 +453,46 @@ export default function AdminDevReportSuper() {
                         <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
                         <span>Refresh</span>
                     </button>
-                    <button
-                        type="button"
-                        onClick={handleExportCsv}
-                        disabled={!commits.length}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer"
-                    >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>CSV</span>
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleExportPdf}
-                        disabled={!commits.length}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer"
-                    >
-                        <FileDown className="w-3.5 h-3.5" />
-                        <span>Ekspor PDF</span>
-                    </button>
+
+                    <div className="relative" ref={pdfMenuRef}>
+                        <button
+                            type="button"
+                            onClick={() => setPdfMenuOpen((prev) => !prev)}
+                            disabled={!commits.length || exportingPdf}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer"
+                        >
+                            <FileDown className="w-3.5 h-3.5" />
+                            <span>{exportingPdf ? "Membuat PDF..." : "Ekspor PDF"}</span>
+                            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${pdfMenuOpen ? "rotate-180" : ""}`} />
+                        </button>
+
+                        {pdfMenuOpen && (
+                            <div className="absolute right-0 mt-1.5 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-30">
+                                <button
+                                    type="button"
+                                    onClick={() => handleExportPdf("normal")}
+                                    className="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer"
+                                >
+                                    <FileText className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <div className="text-xs font-semibold text-slate-800">PDF</div>
+                                        <div className="text-[10px] text-slate-500">TTD dari data profil KATU</div>
+                                    </div>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => handleExportPdf("srikandi")}
+                                    className="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer"
+                                >
+                                    <QrCode className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <div className="text-xs font-semibold text-slate-800">PDF Srikandi</div>
+                                        <div className="text-[10px] text-slate-500">Format barcode TTE Srikandi</div>
+                                    </div>
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
