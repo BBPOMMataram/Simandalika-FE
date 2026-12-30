@@ -11,15 +11,13 @@ import {
   AlertTriangle,
   FileUp,
   ArrowLeft,
-  ArrowLeftRight,
-  Home,
   User,
   X,
 } from "lucide-react";
 import type { SimanrisAbility, SimanrisMe } from "../types";
 import { useSimanrisActor } from "../context/SimanrisActorContext";
 import { useTaskCount } from "./TaskReminder";
-import { WORKSPACE_LABELS, WORKSPACE_PATH } from "./WorkspacePicker";
+import { WORKSPACE_PATH } from "./WorkspacePicker";
 
 interface SidebarSimanrisProps {
   mobileOpen?: boolean;
@@ -100,8 +98,8 @@ export function resolveSimanrisPageMeta(
 
   if (path.startsWith(WORKSPACE_PATH)) {
     return {
-      title: "Pilih Ruang Kerja",
-      breadcrumb: ["SIMANRIS", "Ruang Kerja"],
+      title: "Pilih Aktor",
+      breadcrumb: ["SIMANRIS", "Pilih Aktor"],
       description: "Akun Anda memegang lebih dari satu peran. Pilih peran yang ingin dipakai sekarang.",
     };
   }
@@ -270,7 +268,7 @@ export default function SidebarSimanris({
   onCloseMobile,
 }: SidebarSimanrisProps) {
   const pathname = usePathname();
-  const { me, canSwitchWorkspace } = useSimanrisActor();
+  const { me } = useSimanrisActor();
   const menuItems = simanrisMenuFor(me);
   const taskCount = useTaskCount();
 
@@ -336,22 +334,6 @@ export default function SidebarSimanris({
 
       <div className="mx-3 my-6 h-px shrink-0 bg-linear-to-r from-transparent via-slate-300 to-transparent" />
 
-      {canSwitchWorkspace && me?.active_workspace && (
-        <Link
-          href={WORKSPACE_PATH}
-          onClick={onCloseMobile}
-          className="-mt-2 mb-5 flex shrink-0 items-center justify-between gap-2 rounded-2xl bg-[#eef5fc] px-4 py-2.5 transition-colors hover:bg-[#e0edfa]"
-        >
-          <span className="min-w-0">
-            <span className="block text-xs text-slate-500">Ruang kerja</span>
-            <span className="block truncate text-sm font-bold text-[#004281]">{WORKSPACE_LABELS[me.active_workspace]}</span>
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#005baa]">
-            <ArrowLeftRight className="h-3.5 w-3.5" /> Ganti
-          </span>
-        </Link>
-      )}
-
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-4">
         {sections.map((section) => (
           <div key={section.key} className={section.label ? "mt-6" : undefined}>
@@ -401,24 +383,14 @@ export default function SidebarSimanris({
         ))}
       </div>
 
-      <div className="relative mt-4 shrink-0 overflow-hidden rounded-2xl bg-[#005baa] p-4 text-white shadow-lg shadow-[#005baa]/25">
-        {/* Hiasan lingkaran tipis seperti kartu bantuan pada desain acuan. */}
-        <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border border-white/15" />
-        <span aria-hidden className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 rounded-full border border-white/10" />
-        <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#005baa] shadow-sm">
-          <Home className="h-4 w-4" />
-        </span>
-        <p className="relative mt-5 text-sm font-bold">Portal Percepat</p>
-        <p className="relative text-xs text-blue-100">Kembali ke halaman utama portal.</p>
-        <Link
-          href="/"
-          onClick={onCloseMobile}
-          className="relative mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-xs font-bold uppercase tracking-wide text-slate-800 transition-colors hover:bg-blue-50"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Kembali ke Portal
-        </Link>
-      </div>
+      <Link
+        href="/simanris"
+        onClick={onCloseMobile}
+        className="mt-3 flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#005baa] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#004281]"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Kembali ke Beranda
+      </Link>
     </div>
   );
 

@@ -9,7 +9,9 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { getUser } from "@/features/authSlice";
 import type { AppDispatch, RootState } from "@/redux/store";
 import { setSimanrisActorHeaders, simanrisApi } from "../lib/simanrisApi";
-import type { SimanrisPublicSummary } from "../types";
+import { greetingName } from "../layout/greetingName";
+import { WorkspaceMenu } from "../layout/WorkspaceMenu";
+import type { SimanrisPublicSummary, SimanrisWorkspace } from "../types";
 import "./simanris-landing.css";
 
 const THEME_KEY = "simanris-landing-theme";
@@ -234,15 +236,27 @@ export function SimanrisLandingView() {
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
   const [summary, setSummary] = useState<SimanrisPublicSummary | null>(null);
+  const [workspaces, setWorkspaces] = useState<SimanrisWorkspace[]>([]);
   const [failed, setFailed] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
-    if (!user) void dispatch(getUser());
-    else setSimanrisActorHeaders({ id: user.id ?? null, name: user.name ?? null, email: user.email ?? null });
+    if (!user) {
+      setWorkspaces([]);
+      void dispatch(getUser());
+      return;
+    }
+    setSimanrisActorHeaders({ id: user.id ?? null, name: user.name ?? null, email: user.email ?? null });
+    let alive = true;
+    // Gagal dimuat: tombol masuk tetap tautan biasa, dan pilihan peran muncul setelah masuk.
+    simanrisApi.getMe().then((me) => alive && setWorkspaces(me.workspaces ?? [])).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
   }, [dispatch, user]);
+  const multiRole = Boolean(user) && workspaces.length > 1;
 
   const load = () => {
     setFailed(false);
@@ -291,7 +305,14 @@ export function SimanrisLandingView() {
             <button type="button" className="sl-icon" onClick={toggleTheme} aria-label={theme === "dark" ? "Pakai tema terang" : "Pakai tema gelap"}>
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <Link href="/simanris/dashboard" className="sl-btn">{user ? <><span className="sl-wide">Buka&nbsp;</span>Dashboard</> : "Masuk"}</Link>
+            {user && <span className="sl-hai">Hai, {user.call_name?.trim() || greetingName(user.name ?? null)}</span>}
+            {multiRole ? (
+              <WorkspaceMenu workspaces={workspaces} buttonClassName="sl-btn cursor-pointer" panelClassName="-right-11 min-[861px]:right-0">
+                Masuk<span className="sl-wide">&nbsp;ke Sistem</span>
+              </WorkspaceMenu>
+            ) : (
+              <Link href="/simanris/dashboard" className="sl-btn">{user ? <><span className="sl-wide">Buka&nbsp;</span>Dashboard</> : "Masuk"}</Link>
+            )}
             <button type="button" className="sl-icon sl-menu" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label={menuOpen ? "Tutup menu" : "Buka menu"}>
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -320,7 +341,18 @@ export function SimanrisLandingView() {
               SIMANRIS mencatat risiko dari setiap fungsi di BBPOM di Mataram, membawanya sampai disetujui, lalu menguji pengendaliannya.
             </p>
             <div className="sl-cta">
-              <Link href="/simanris/dashboard" className="sl-btn big">Buka Dashboard</Link>
+              {multiRole ? (
+                <WorkspaceMenu
+                  workspaces={workspaces}
+                  className="max-[480px]:w-full"
+                  buttonClassName="sl-btn big cursor-pointer"
+                  panelClassName="inset-x-0 mx-auto min-[481px]:right-auto"
+                >
+                  Masuk ke Sistem
+                </WorkspaceMenu>
+              ) : (
+                <Link href="/simanris/dashboard" className="sl-btn big">Buka Dashboard</Link>
+              )}
               <Link href="/simanris/usulan-risiko" className="sl-btn big line">Usulkan risiko</Link>
             </div>
           </div>

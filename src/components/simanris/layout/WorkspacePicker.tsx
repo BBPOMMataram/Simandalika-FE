@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Building2, ClipboardCheck, Eye, User, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, Building2, ClipboardCheck, Eye, Loader2, User, Users } from "lucide-react";
 import { useSimanrisActor } from "../context/SimanrisActorContext";
 import type { SimanrisWorkspace } from "../types";
 
 export const WORKSPACE_PATH = "/simanris/ruang-kerja";
+
+/** Tautan yang langsung masuk ke satu ruang kerja, lalu membuka Dashboard. */
+export const workspaceHref = (workspace: SimanrisWorkspace) => `${WORKSPACE_PATH}?pilih=${workspace}`;
 
 export const WORKSPACE_LABELS: Record<SimanrisWorkspace, string> = {
   pic_balai: "PIC Balai",
@@ -16,12 +19,12 @@ export const WORKSPACE_LABELS: Record<SimanrisWorkspace, string> = {
   pegawai: "Pegawai",
 };
 
-const WORKSPACE_INFO: Record<SimanrisWorkspace, { icon: typeof User; desc: string }> = {
-  pic_balai: { icon: Building2, desc: "Kelola pengguna, data Excel, dan jadwal pengisian untuk semua fungsi." },
-  pimpinan: { icon: Eye, desc: "Lihat usulan risiko, Usulan Manris, dan pengujian semua fungsi." },
-  katim: { icon: Users, desc: "Setujui usulan risiko dan isi Usulan Manris fungsi Anda." },
-  pic_fungsi: { icon: ClipboardCheck, desc: "Proses usulan risiko dan isi hasil pengujian fungsi Anda." },
-  pegawai: { icon: User, desc: "Isi survei dan ajukan usulan risiko." },
+export const WORKSPACE_INFO: Record<SimanrisWorkspace, { icon: typeof User; badge: string; desc: string }> = {
+  pic_balai: { icon: Building2, badge: "Semua fungsi", desc: "Kelola pengguna, data Excel, dan jadwal pengisian untuk semua fungsi." },
+  pimpinan: { icon: Eye, badge: "Hanya lihat", desc: "Lihat usulan risiko, Usulan Manris, dan pengujian semua fungsi." },
+  katim: { icon: Users, badge: "Persetujuan", desc: "Setujui usulan risiko dan isi Usulan Manris fungsi Anda." },
+  pic_fungsi: { icon: ClipboardCheck, badge: "Per fungsi", desc: "Proses usulan risiko dan isi hasil pengujian fungsi Anda." },
+  pegawai: { icon: User, badge: "Pegawai", desc: "Isi survei dan ajukan usulan risiko." },
 };
 
 /** Pilihan ruang kerja untuk akun berperan ganda. Izin tetap diputuskan backend. */
@@ -31,6 +34,18 @@ export function WorkspacePicker() {
   const pathname = usePathname();
   const [choosing, setChoosing] = useState(false);
 
+  // Datang dari dropdown (?pilih=...): langsung masuk tanpa menampilkan kartu pilihan.
+  const requested = useSearchParams().get("pilih");
+  const direct = pathname === WORKSPACE_PATH ? (me?.workspaces ?? []).find((w) => w === requested) : undefined;
+  const directActive = direct !== undefined && me?.active_workspace === direct;
+
+  useEffect(() => {
+    if (!direct) return;
+    // Setelah izin peran baru termuat, komponen ini tampil lagi dan baru pindah ke Dashboard.
+    if (directActive) router.replace("/simanris/dashboard");
+    else void selectWorkspace(direct);
+  }, [direct, directActive, router, selectWorkspace]);
+
   const choose = async (workspace: SimanrisWorkspace) => {
     setChoosing(true);
     // Pindah peran selalu mulai dari Dashboard; pilihan pertama tetap di halaman yang dituju.
@@ -38,6 +53,15 @@ export function WorkspacePicker() {
     const next = await selectWorkspace(workspace);
     if (next && switching) router.push("/simanris/dashboard");
   };
+
+  if (direct) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-slate-500" role="status">
+        <Loader2 className="h-6 w-6 animate-spin text-[#005baa]" />
+        <p className="text-sm">Membuka ruang kerja {WORKSPACE_LABELS[direct]}...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">

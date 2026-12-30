@@ -8,11 +8,8 @@ import {
   AlertTriangle,
   Loader2,
   LogIn,
-  Menu,
   RefreshCw,
-  ShieldCheck,
 } from "lucide-react";
-import HeaderUserArea from "@/components/main/user-area/Header";
 import FooterUserArea from "@/components/main/user-area/Footer";
 import { getUser } from "@/features/authSlice";
 import type { AppDispatch, RootState } from "@/redux/store";
@@ -25,8 +22,10 @@ import { ConfirmProvider } from "../shared/ConfirmDialog";
 import { ToastProvider } from "../shared/Toast";
 import "./simanris-glass.css";
 import SidebarSimanris, { isSimanrisPathAllowed, pimpinanDescription, resolveSimanrisPageMeta } from "./SidebarSimanris";
-import { WORKSPACE_LABELS, WORKSPACE_PATH, WorkspacePicker } from "./WorkspacePicker";
-import { StatusGuideButton, StatusGuideModal, statusGuideFor } from "./StatusGuide";
+import { WORKSPACE_PATH, WorkspacePicker } from "./WorkspacePicker";
+import { SimanrisHeader } from "./SimanrisHeader";
+import { greetingName } from "./greetingName";
+import { StatusGuideModal, statusGuideFor } from "./StatusGuide";
 import { TaskProvider } from "./TaskReminder";
 
 // Font area setelah login: Inter (kesan formal dan bersih). Font dimuat di app/layout.tsx.
@@ -130,75 +129,16 @@ function SimanrisShellInner({
       />
 
       <div className="min-h-screen min-w-0 lg:ml-64 xl:ml-72 flex flex-col">
-        <header className="glass-header sticky top-0 z-20 px-3.5 sm:px-5 lg:px-6 pt-5 pb-3">
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                className="mt-0.5 inline-flex lg:hidden items-center justify-center rounded-xl bg-white p-2 text-slate-700 shadow-[0_3px_6px_rgba(15,23,42,0.06)] hover:text-[#005baa]"
-                aria-label="Buka navigasi SIMANRIS"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-              <div className="min-w-0">
-                <nav
-                  aria-label="Breadcrumb"
-                  className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-400"
-                >
-                  {pageMeta.breadcrumb.map((crumb, idx) => (
-                    <span
-                      key={crumb}
-                      className="inline-flex items-center gap-1.5"
-                    >
-                      {idx > 0 && <span className="text-slate-300">/</span>}
-                      <span
-                        className={
-                          idx === pageMeta.breadcrumb.length - 1
-                            ? "text-slate-700"
-                            : "text-slate-400"
-                        }
-                      >
-                        {crumb}
-                      </span>
-                    </span>
-                  ))}
-                </nav>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-800">
-                    {pageMeta.title}
-                  </h1>
-                  {guide && <StatusGuideButton onClick={() => setGuideOpen(true)} />}
-                </div>
-                <p className="mt-0.5 text-sm text-slate-500">{pimpinanDescription(me, pathname) ?? pageMeta.description}</p>
-              </div>
-            </div>
+        <SimanrisHeader
+          title={pageMeta.title}
+          description={pimpinanDescription(me, pathname) ?? pageMeta.description}
+          onOpenGuide={guide ? () => setGuideOpen(true) : undefined}
+          onOpenMenu={() => setMobileOpen(true)}
+          userName={user ? user.call_name?.trim() || greetingName(userDisplayName) : null}
+          me={status === "ready" ? me : null}
+        />
 
-            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
-              {status === "ready" && me && !needsWorkspace && (
-                <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs text-slate-700 shadow-[0_3px_6px_rgba(15,23,42,0.05)]">
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#005baa]" />
-                  <span className="font-bold text-[#005baa]">{roleLabel(me)}</span>
-                  {/* Pimpinan (Kabalai/Katu) tidak terikat fungsi: jangan tampilkan fungsi dari data pegawai. */}
-                  {me.simanris_function_name && !me.is_pimpinan && (
-                    <span className="text-slate-400">· {me.simanris_function_name}</span>
-                  )}
-                </div>
-              )}
-
-              {user && (
-                <div className="simanris-user-card min-w-0 max-w-md">
-                  <HeaderUserArea
-                    user={user}
-                    callName={user.call_name?.trim() || greetingName(userDisplayName)}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </header>
-
-        <main className="flex-1 min-w-0 px-3.5 sm:px-5 lg:px-6 pt-2 pb-6">
+        <main className="flex-1 min-w-0 px-3.5 sm:px-5 lg:px-6 pt-5 pb-6">
           {status === "ready" ? (
             choosing ? <WorkspacePicker /> : isSimanrisPathAllowed(me, pathname) ? children : <MenuNotAvailable />
           ) : (
@@ -220,23 +160,6 @@ function SimanrisShellInner({
       {guideOpen && guide && <StatusGuideModal items={guide} onClose={() => setGuideOpen(false)} />}
     </div>
   );
-}
-
-/** Nama untuk sapaan. Kata pendek di depan (Ni, I, M.) disertai kata berikutnya: "Ni Made", bukan "Ni". */
-function greetingName(fullName: string | null): string {
-  const words = fullName?.trim().split(/\s+/) ?? [];
-  if (!words[0]) return "Pengguna";
-  const end = words.findIndex((w) => w.replace(/\W/g, "").length > 3);
-  return words.slice(0, end === -1 ? words.length : end + 1).join(" ");
-}
-
-function roleLabel(me: NonNullable<ReturnType<typeof useSimanrisActor>["me"]>): string {
-  if (me.is_superadmin) return "Superadmin";
-  if (me.is_admin_mr) return WORKSPACE_LABELS.pic_balai;
-  if (me.is_pimpinan) return WORKSPACE_LABELS.pimpinan;
-  if (me.is_katim) return WORKSPACE_LABELS.katim;
-  if (me.is_tim_manris) return WORKSPACE_LABELS.pic_fungsi;
-  return WORKSPACE_LABELS.pegawai;
 }
 
 /** Halaman yang tidak termasuk menu aktor (mis. dibuka lewat URL langsung). */

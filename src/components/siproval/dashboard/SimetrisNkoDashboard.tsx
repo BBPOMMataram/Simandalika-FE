@@ -10,6 +10,7 @@ import {
   getSakipCategory,
   parseSakipNumber,
 } from "@/utils/sakipCategory";
+import KerangkaKerjaLogisIkskTable, { type NkoIkuYear } from "./KerangkaKerjaLogisIkskTable";
 
 const baseUrl =
   process.env.NEXT_PUBLIC_BACKEND_URL_SIPROVAL || "http://localhost:8000";
@@ -126,6 +127,12 @@ export default function SimetrisNkoDashboard({
   const [error, setError] = useState<string | null>(null);
   const [searchFilter, setSearchFilter] = useState<string>("");
   const [tableOpen, setTableOpen] = useState<boolean>(!collapsibleTable);
+  // Filter per IKSK: null = semua IKSK (tabel per bulan); nomor IKSK = tabel 12 bulan IKSK itu
+  const [ikskFilter, setIkskFilter] = useState<number | null>(null);
+  const [yearIkus, setYearIkus] = useState<NkoIkuYear[] | null>(null);
+  const [yearIkusYear, setYearIkusYear] = useState<number | null>(null);
+  const [yearLoading, setYearLoading] = useState<boolean>(false);
+  const [yearError, setYearError] = useState<string | null>(null);
 
   const fetchData = async (year: number, month: string) => {
     try {
@@ -168,6 +175,47 @@ export default function SimetrisNkoDashboard({
     fetchData(selectedYear, activeMonth);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedYear, activeMonth, cardsOnly]);
+
+  // Data 12 bulan semua IKSK (endpoint yang sama dengan Tabel Konversi NKO), dimuat saat filter IKSK dipakai
+  const fetchYearData = async (year: number) => {
+    try {
+      setYearLoading(true);
+      setYearError(null);
+      const res = await api.get(`${baseUrl}/api/nko?year=${year}`);
+      setYearIkus(Array.isArray(res.data?.data?.ikus) ? res.data.data.ikus : []);
+      setYearIkusYear(year);
+    } catch (err: any) {
+      console.error("Gagal mengambil data 12 bulan IKSK:", err);
+      setYearError(err?.response?.data?.message || "Gagal memuat data 12 bulan IKSK.");
+    } finally {
+      setYearLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (cardsOnly || ikskFilter === null || yearIkusYear === selectedYear) return;
+    fetchYearData(selectedYear);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ikskFilter, selectedYear, cardsOnly]);
+
+  const refreshAll = () => {
+    fetchData(selectedYear, activeMonth);
+    if (ikskFilter !== null) fetchYearData(selectedYear);
+  };
+
+  // Pilihan IKSK diambil dari baris Kerangka Kerja Logis yang sedang dimuat (tanpa daftar tertulis di kode)
+  const ikskOptions = useMemo(
+    () => (data?.kerangka_kerja_logis || []).map((r) => ({ no: r.no, indikator: r.indikator })),
+    [data],
+  );
+  const selectedIkskRow = useMemo(
+    () => (ikskFilter === null ? null : data?.kerangka_kerja_logis?.find((r) => r.no === ikskFilter) || null),
+    [data, ikskFilter],
+  );
+  const selectedIkuYear = useMemo(
+    () => (ikskFilter === null ? null : yearIkus?.find((i) => Number(i.iku_no) === ikskFilter) || null),
+    [yearIkus, ikskFilter],
+  );
 
   // Predikat & warna card NKO dihitung dari skor (tabel Predikat NKO, Pedoman SAKIP BPOM)
   const nkoPredikat = useMemo(() => {
@@ -257,8 +305,8 @@ export default function SimetrisNkoDashboard({
           )}
           <button
             type="button"
-            onClick={() => fetchData(selectedYear, activeMonth)}
-            disabled={loading}
+            onClick={refreshAll}
+            disabled={loading || yearLoading}
             className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs transition hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
           >
             <Icon
@@ -420,8 +468,39 @@ export default function SimetrisNkoDashboard({
                 </span>
               )}
 
+              {/* Filter IKSK: pilih satu IKSK untuk melihat 12 bulannya */}
+              {ikskOptions.length > 0 && (
+                <div className="flex items-center gap-2">
+                  <label htmlFor="kkl-iksk-filter" className="text-xs font-semibold text-slate-600 whitespace-nowrap">
+                    Filter IKSK:
+                  </label>
+                  <div className="relative min-w-[200px] max-w-[280px]">
+                    <select
+                      id="kkl-iksk-filter"
+                      value={ikskFilter ?? ""}
+                      onChange={(e) => {
+                        setIkskFilter(e.target.value === "" ? null : Number(e.target.value));
+                        if (e.target.value !== "") setTableOpen(true);
+                      }}
+                      className="w-full appearance-none truncate rounded-xl border border-slate-200 bg-slate-50/50 py-2 pl-3 pr-8 text-xs font-bold text-slate-700 focus:border-cyan-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
+                    >
+                      <option value="">Semua IKSK (per bulan)</option>
+                      {ikskOptions.map((o) => (
+                        <option key={o.no} value={o.no}>
+                          IKSK {o.no}. {o.indikator}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon
+                      icon="solar:alt-arrow-down-bold"
+                      className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"
+                    />
+                  </div>
+                </div>
+              )}
+
               {/* Search bar */}
-              {tableOpen && (
+              {tableOpen && ikskFilter === null && (
               <div className="relative min-w-[200px]">
                 <Icon
                   icon="solar:magnifer-linear"
@@ -441,8 +520,8 @@ export default function SimetrisNkoDashboard({
               {hideTopBar && (
                 <button
                   type="button"
-                  onClick={() => fetchData(selectedYear, activeMonth)}
-                  disabled={loading}
+                  onClick={refreshAll}
+                  disabled={loading || yearLoading}
                   title="Muat ulang data NKO, anggaran, dan Kerangka Kerja Logis"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
                 >
@@ -472,7 +551,50 @@ export default function SimetrisNkoDashboard({
           </div>
         </div>
 
-        {tableOpen && (
+        {tableOpen && ikskFilter !== null && (
+        <>
+        {/* Tampilan 12 bulan untuk satu IKSK */}
+        <div className="flex flex-col gap-2 border-b border-slate-100 bg-slate-50/50 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              IKSK {ikskFilter} &middot; 12 bulan {selectedYear}
+            </p>
+            <p className="text-sm font-bold text-slate-800 leading-snug">
+              {selectedIkskRow?.indikator || selectedIkuYear?.iku_name || "-"}
+              {(selectedIkskRow?.is_annual_target ?? selectedIkuYear?.is_annual_target) && (
+                <span className="ml-2 inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                  Target Tahunan
+                </span>
+              )}
+            </p>
+            <p className="text-xs text-slate-500">{selectedIkskRow?.sasaran || selectedIkuYear?.ss_name}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {renderRowAction && selectedIkskRow && renderRowAction(selectedIkskRow)}
+            <button
+              type="button"
+              onClick={() => setIkskFilter(null)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+            >
+              <Icon icon="solar:list-bold" className="text-sm text-cyan-600" />
+              Semua IKSK
+            </button>
+          </div>
+        </div>
+        <KerangkaKerjaLogisIkskTable
+          year={selectedYear}
+          monthNames={MONTH_OPTIONS}
+          iku={selectedIkuYear}
+          loading={yearLoading || (yearIkusYear !== selectedYear && !yearError)}
+          error={yearError}
+          activeMonth={activeMonth}
+          renderCapaian={(v) => getCapaianBadge(v)}
+          renderKategori={renderKategori}
+        />
+        </>
+        )}
+
+        {tableOpen && ikskFilter === null && (
         <>
         {/* Tabel Kerangka Kerja Logis ala SIMETRIS */}
         <div className="overflow-x-auto">

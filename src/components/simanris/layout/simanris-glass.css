@@ -1,6 +1,6 @@
 /*
  * Efek kaca halus untuk area SIMANRIS setelah login.
- * Blur hanya dipakai pada elemen yang menutupi isi lain (header, menu HP, pop-up, toast).
+ * Blur hanya dipakai pada elemen yang menutupi isi lain (menu HP, pop-up, toast).
  * Kartu cukup putih tembus tipis TANPA blur supaya halaman panjang tetap ringan.
  * Untuk mematikan efek: hapus import file ini di SimanrisShell.tsx.
  */
@@ -70,25 +70,8 @@
   background-color: rgb(255 255 255 / 0.55);
 }
 
-.simanris-glass .glass-header {
-  background-color: rgb(255 255 255 / 0.6);
-  box-shadow: 0 1px 0 rgb(0 66 129 / 0.05);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-}
-
-/*
- * Kartu nama di kanan atas. Komponennya dipakai bersama aplikasi lain, jadi bentuknya
- * diatur dari sini dan hanya berlaku di SIMANRIS.
- */
-.simanris-glass .simanris-user-card > header {
-  border: 0;
-  border-radius: 1.75rem;
-  padding: 0.5rem 0.625rem 0.5rem 1.25rem;
+.simanris-glass .simanris-header {
   background-color: #fff;
-  box-shadow:
-    0 0 0 1px rgb(0 66 129 / 0.08),
-    0 6px 20px rgb(0 66 129 / 0.1);
 }
 
 /* Menu di HP menutupi isi halaman, jadi lebih pekat. */
@@ -118,12 +101,10 @@
 @media (prefers-reduced-transparency: reduce) {
   .simanris-glass main .rounded-2xl.bg-white,
   .simanris-glass .glass-sidebar,
-  .simanris-glass .glass-header,
   .simanris-glass .glass-drawer,
   .glass-panel {
     background-color: #fff;
   }
-  .simanris-glass .glass-header,
   .simanris-glass .glass-drawer,
   .simanris-glass .fixed.inset-0[class*="bg-slate-900/"],
   .glass-overlay {

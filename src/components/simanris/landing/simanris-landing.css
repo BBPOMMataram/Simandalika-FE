@@ -75,6 +75,9 @@
 .sl-nav-act { display: flex; align-items: center; gap: 8px; }
 .sl-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); cursor: pointer; }
 .sl-icon:hover { color: var(--text); background: var(--surface-2); }
+.sl-hai { margin-right: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+/* Navbar yang mengecil tidak cukup lebar untuk sapaan. */
+.sl-nav[data-scrolled="true"] .sl-hai { display: none; }
 .sl-menu { display: none; }
 .sl-drawer { width: min(860px, 100% - 24px); margin: 8px auto 0; padding: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .sl-drawer a { display: block; padding: 11px 12px; border-radius: 10px; font-weight: 500; }
@@ -181,6 +184,9 @@
 .sl-foot a:hover { color: var(--text); }
 .sl-copy { padding: 22px 0 30px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 
+@media (max-width: 1080px) {
+  .sl-hai { display: none; }
+}
 @media (max-width: 860px) {
   .sl-links { display: none; }
   .sl-menu { display: grid; }
