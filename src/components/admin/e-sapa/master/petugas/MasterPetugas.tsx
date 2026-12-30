@@ -13,6 +13,8 @@ export default function MasterPetugas() {
     const [perPage, setPerPage] = useState("10");
     const [searchInput, setSearchInput] = useState("");
     const [activeSearch, setActiveSearch] = useState("");
+    const [sourceFilter, setSourceFilter] = useState<"" | "sso" | "manual">("");
+    const [isSyncing, setIsSyncing] = useState(false);
     const [paginationData, setPaginationData] = useState<any>(null);
     const [totalData, setTotalData] = useState(0);
 
@@ -35,7 +37,8 @@ export default function MasterPetugas() {
     const fetchData = useCallback(async (url?: string) => {
         setLoading(true);
         const baseURL = process.env.NEXT_PUBLIC_BACKEND_URL_ESAPA ;
-        let endpoint = url || `${baseURL}/api/petugas?page=${currentPage}&value_per_page=${perPage}&name=${activeSearch}`;
+        const sourceParam = sourceFilter ? `&source=${sourceFilter}` : "";
+        let endpoint = url || `${baseURL}/api/petugas?page=${currentPage}&value_per_page=${perPage}&name=${encodeURIComponent(activeSearch)}${sourceParam}`;
 
         try {
             const res = await api.get(endpoint);
@@ -59,7 +62,23 @@ export default function MasterPetugas() {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, perPage, activeSearch]);
+    }, [currentPage, perPage, activeSearch, sourceFilter]);
+
+    const handleSyncAuth = async () => {
+        setIsSyncing(true);
+        const baseURL = process.env.NEXT_PUBLIC_BACKEND_URL_ESAPA;
+        try {
+            const res = await api.post(`${baseURL}/api/petugas/sync-auth`);
+            toast.success(res.data?.msg || "Sinkronisasi user SI MANDALIKA berhasil");
+            setCurrentPage(1);
+            await fetchData();
+        } catch (err: any) {
+            console.error("Gagal sinkronisasi user SI MANDALIKA:", err);
+            toast.error(err.response?.data?.message || "Gagal menyinkronkan user dari SI MANDALIKA");
+        } finally {
+            setIsSyncing(false);
+        }
+    };
 
     useEffect(() => {
         fetchData();
@@ -74,6 +93,7 @@ export default function MasterPetugas() {
     const handleResetSearch = () => {
         setSearchInput("");
         setActiveSearch("");
+        setSourceFilter("");
         setCurrentPage(1);
     };
 
@@ -255,36 +275,42 @@ export default function MasterPetugas() {
                                         />
                                     </div>
                                     <div className="flex flex-col">
-                                        <label htmlFor="NIP" className="mb-2 text-sm font-semibold text-slate-700">NIP</label>
+                                        <label htmlFor="NIP" className="mb-2 text-sm font-semibold text-slate-700">
+                                            NIP <span className="text-xs font-normal text-slate-400">(Opsional)</span>
+                                        </label>
                                         <input 
                                             type="text" 
                                             id="NIP" 
+                                            placeholder="-"
                                             className="bg-slate-50 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-3 px-4 text-slate-700 w-full" 
                                             value={formData.NIP}
                                             onChange={(e) => setFormData({...formData, NIP: e.target.value})}
-                                            required 
                                         />
                                     </div>
                                     <div className="flex flex-col">
-                                        <label htmlFor="username" className="mb-2 text-sm font-semibold text-slate-700">Username Login</label>
+                                        <label htmlFor="username" className="mb-2 text-sm font-semibold text-slate-700">
+                                            Username Login <span className="text-xs font-normal text-slate-400">(Opsional)</span>
+                                        </label>
                                         <input 
                                             type="text" 
                                             id="username" 
+                                            placeholder="Kosongkan untuk petugas eksternal"
                                             className="bg-slate-50 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-3 px-4 text-slate-700 w-full" 
                                             value={formData.username}
                                             onChange={(e) => setFormData({...formData, username: e.target.value})}
-                                            required 
                                         />
                                     </div>
                                     <div className="flex flex-col">
-                                        <label htmlFor="Pangkat" className="mb-2 text-sm font-semibold text-slate-700">Pangkat / Golongan</label>
+                                        <label htmlFor="Pangkat" className="mb-2 text-sm font-semibold text-slate-700">
+                                            Pangkat / Golongan <span className="text-xs font-normal text-slate-400">(Opsional)</span>
+                                        </label>
                                         <input 
                                             type="text" 
                                             id="Pangkat" 
+                                            placeholder="-"
                                             className="bg-slate-50 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-3 px-4 text-slate-700 w-full" 
                                             value={formData.Pangkat}
                                             onChange={(e) => setFormData({...formData, Pangkat: e.target.value})}
-                                            required 
                                         />
                                     </div>
                                     <div className="flex flex-col">
@@ -299,13 +325,14 @@ export default function MasterPetugas() {
                                         />
                                     </div>
                                     <div className="flex flex-col">
-                                        <label htmlFor="level" className="mb-2 text-sm font-semibold text-slate-700">Level Akses</label>
+                                        <label htmlFor="level" className="mb-2 text-sm font-semibold text-slate-700">
+                                            Level Akses <span className="text-xs font-normal text-slate-400">(Opsional)</span>
+                                        </label>
                                         <select 
                                             id="level" 
                                             className="bg-slate-50 rounded-xl border border-slate-200 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none py-3 px-4 text-slate-700 w-full" 
                                             value={formData.level}
                                             onChange={(e) => setFormData({...formData, level: e.target.value})}
-                                            required 
                                         >
                                             <option value="Operator">Operator</option>
                                             <option value="Administrator">Administrator</option>
@@ -354,12 +381,24 @@ export default function MasterPetugas() {
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4 pb-4 border-b border-slate-200">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Master Petugas</h1>
-                        <p className="text-xs text-slate-500 mt-1">Daftar personil dan pegawai penugasan dinas E-SAPA</p>
+                        <p className="text-xs text-slate-500 mt-1">
+                            Daftar personil penugasan dinas E-SAPA — terhubung otomatis dengan user SI MANDALIKA (Auth-BPOM)
+                        </p>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <button
+                            type="button"
+                            onClick={handleSyncAuth}
+                            disabled={isSyncing}
+                            className="bg-white hover:bg-slate-50 text-teal-700 border border-teal-200 px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm font-medium transition-all shadow-2xs disabled:opacity-60 cursor-pointer"
+                            title="Tarik ulang seluruh user aktif dari Auth-BPOM (SI MANDALIKA)"
+                        >
+                            <span className={`material-symbols-outlined text-[18px] ${isSyncing ? "animate-spin" : ""}`}>sync</span>
+                            {isSyncing ? "Menyinkronkan..." : "Sinkronkan SI MANDALIKA"}
+                        </button>
                         <button 
                             onClick={handleOpenAdd}
-                            className="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 text-sm font-medium transition-all shadow-sm"
+                            className="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 text-sm font-medium transition-all shadow-sm cursor-pointer"
                         >
                             <span className="material-symbols-outlined text-[18px]">add</span>
                             Tambah Petugas
@@ -375,7 +414,7 @@ export default function MasterPetugas() {
                             <span className="material-symbols-outlined text-slate-400 text-[20px]">search</span>
                             <input 
                                 type="text" 
-                                placeholder="Cari berdasarkan nama petugas..."
+                                placeholder="Cari berdasarkan nama, NIP, jabatan, atau username..."
                                 className="bg-transparent border-none focus:outline-none focus:ring-0 text-sm w-full ml-3 text-slate-700 placeholder:text-slate-400"
                                 value={searchInput}
                                 onChange={(e) => setSearchInput(e.target.value)}
@@ -383,7 +422,22 @@ export default function MasterPetugas() {
                             <button type="submit" className="hidden">Submit</button>
                         </form>
 
-                        <div className="flex items-center gap-3 w-full xl:w-auto">
+                        <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+                            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+                                <span className="text-xs text-slate-500 font-medium">Sumber:</span>
+                                <select
+                                    className="bg-transparent border-none focus:outline-none text-xs font-semibold text-slate-700 cursor-pointer pr-1"
+                                    value={sourceFilter}
+                                    onChange={(e) => {
+                                        setSourceFilter(e.target.value as "" | "sso" | "manual");
+                                        setCurrentPage(1);
+                                    }}
+                                >
+                                    <option value="">Semua</option>
+                                    <option value="sso">SI MANDALIKA</option>
+                                    <option value="manual">Eksternal / Manual</option>
+                                </select>
+                            </div>
                             <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2">
                                 <span className="text-xs text-slate-500 font-medium">Baris:</span>
                                 <select 
@@ -449,8 +503,20 @@ export default function MasterPetugas() {
                                             <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
                                                 <td className="px-6 py-4 text-center font-medium text-slate-400 text-xs">{getStartingNumber() + index}</td>
                                                 <td className="px-6 py-4">
-                                                    <div className="font-bold text-slate-800 capitalize max-w-[250px] truncate" title={item.nm_petugas}>
+                                                    <div className="font-bold text-slate-800 max-w-[260px] truncate" title={item.nm_petugas}>
                                                         {item.nm_petugas}
+                                                    </div>
+                                                    <div className="mt-1">
+                                                        {item.auth_user_id ? (
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                                                                SI MANDALIKA
+                                                            </span>
+                                                        ) : (
+                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                                                                Eksternal / Manual
+                                                            </span>
+                                                        )}
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4 text-slate-600 font-mono text-xs">

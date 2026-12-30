@@ -1,6 +1,8 @@
 "use client";
 
 import api from "@/utils/api";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
@@ -11,7 +13,8 @@ import SearchableSelect from "@/components/e-sapa/common/SearchableSelect";
 
 dayjs.locale('id');
 
-export default function MasterSuratTugas() {
+export default function MasterSuratTugas({ formOnly = false }: { formOnly?: boolean }) {
+    const router = useRouter();
     const { user } = useSelector((state: RootState) => state.auth);
     const [suratTugas, setSuratTugas] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -28,7 +31,7 @@ export default function MasterSuratTugas() {
     const [optWilayah, setOptWilayah] = useState<any[]>([]);
     const [optPetugas, setOptPetugas] = useState<any[]>([]);
 
-    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isFormOpen, setIsFormOpen] = useState(formOnly);
     const [isShowOpen, setIsShowOpen] = useState(false);
     const [showData, setShowData] = useState<any>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -112,17 +115,22 @@ export default function MasterSuratTugas() {
     }, [currentPage, perPage, activeSearch]);
 
     useEffect(() => {
-        fetchData();
-        fetchOptions();
-    }, [fetchData]);
+        if (!formOnly) {
+            fetchData();
+        }
+    }, [fetchData, formOnly]);
 
     useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("action") === "create") {
-            handleOpenAdd();
-            window.history.replaceState({}, "", "/e-sapa/surat-tugas");
-        }
+        fetchOptions();
     }, []);
+
+    const handleCloseForm = () => {
+        if (formOnly) {
+            router.push("/e-sapa/surat-tugas");
+        } else {
+            setIsFormOpen(false);
+        }
+    };
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -321,8 +329,12 @@ export default function MasterSuratTugas() {
             const res = await request;
             toast.success(res.data?.msg || "Data berhasil disimpan");
             setFormErrors({});
-            setIsFormOpen(false);
-            fetchData();
+            if (formOnly) {
+                router.push("/e-sapa/surat-tugas");
+            } else {
+                setIsFormOpen(false);
+                fetchData();
+            }
         } catch (err: any) {
             if (err.response?.status === 422 && err.response?.data?.errors) {
                 const rawErrors = err.response.data.errors;
@@ -730,7 +742,7 @@ export default function MasterSuratTugas() {
                                 <div className="flex items-center gap-2.5">
                                     <button
                                         type="button"
-                                        onClick={() => setIsFormOpen(false)}
+                                        onClick={handleCloseForm}
                                         className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors text-xs cursor-pointer"
                                     >
                                         Batal &amp; Kembali
@@ -756,13 +768,13 @@ export default function MasterSuratTugas() {
             <div className="max-w-[1400px] mx-auto">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
                     <h1 className="text-lg sm:text-xl font-bold text-slate-800">Manajemen Surat Tugas</h1>
-                    <button
-                        onClick={handleOpenAdd}
+                    <Link
+                        href="/e-sapa/surat-tugas/form"
                         className="bg-[#0f172a] hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all shadow-xs cursor-pointer"
                     >
                         <span className="material-symbols-outlined text-[16px]">add</span>
                         Buat Surat Tugas Baru
-                    </button>
+                    </Link>
                 </div>
 
                 <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col">

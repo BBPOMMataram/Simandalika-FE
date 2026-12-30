@@ -15,11 +15,12 @@ export default function SidebarAdminSuper() {
             ? "bg-bpom-blue text-gray-100"
             : "hover:bg-gray-100 hover:text-black";
 
-    // Urut alfabetis (A-Z): Dashboard, Data Aplikasi, Data User, Forum, Kunjungan, Laporan Eror, Log Auth, Notifikasi (+ Pengaturan di bawah)
+    // Urut alfabetis (A-Z): Dashboard, Data Aplikasi, Data User, Dev Report, Forum, Kunjungan, Laporan Eror, Log Auth, Notifikasi (+ Pengaturan di bawah)
     const menuItems = [
         { href: "/admin/super", icon: "apps", label: "Dashboard", tip: "Dashboard Admin", superOnly: false },
         { href: "/admin/super/sites", icon: "web", label: "Data Aplikasi", tip: "Data Aplikasi (Sites)", superOnly: true },
         { href: "/admin/super/users", icon: "supervised_user_circle", label: "Data User", tip: "Data User", superOnly: false },
+        { href: "/admin/super/report", icon: "code", label: "Dev Report", tip: "Laporan Commit GitHub", superOnly: true },
         { href: "/admin/super/forum", icon: "forum", label: "Forum", tip: "Moderasi & Audit Forum", superOnly: true },
         { href: "/admin/super/activity", icon: "bar_chart", label: "Kunjungan", tip: "Statistik & Kunjungan Modul", superOnly: true },
         { href: "/admin/super/error-reports", icon: "report_gmailerrorred", label: "Laporan Eror", tip: "Laporan Eror", superOnly: true },

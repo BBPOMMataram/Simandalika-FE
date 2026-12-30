@@ -1,6 +1,8 @@
 "use client";
 
 import api from "@/utils/api";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
@@ -9,7 +11,8 @@ import SearchableSelect from "@/components/e-sapa/common/SearchableSelect";
 
 dayjs.locale('id');
 
-export default function PerjadinComponent() {
+export default function PerjadinComponent({ formOnly = false }: { formOnly?: boolean }) {
+    const router = useRouter();
     const [perjadinData, setPerjadinData] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     
@@ -19,7 +22,7 @@ export default function PerjadinComponent() {
     const [activeSearch, setActiveSearch] = useState("");
     const [paginationData, setPaginationData] = useState<any>(null);
 
-    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isFormOpen, setIsFormOpen] = useState(formOnly);
     const [isSubmitting, setIsSubmitting] = useState(false);
     
     // State for delete confirmation modal
@@ -57,9 +60,13 @@ export default function PerjadinComponent() {
     }, [currentPage, perPage, activeSearch]);
 
     useEffect(() => {
-        fetchData();
+        if (!formOnly) {
+            fetchData();
+        }
+    }, [fetchData, formOnly]);
+
+    useEffect(() => {
         const baseURL = process.env.NEXT_PUBLIC_BACKEND_URL_ESAPA ;
-        
         const fetchOptSuratTugas = async () => {
             try {
                 const res = await api.get(`${baseURL}/api/st?limit=1000`);
@@ -69,7 +76,15 @@ export default function PerjadinComponent() {
             }
         };
         fetchOptSuratTugas();
-    }, [fetchData]);
+    }, []);
+
+    const handleCloseForm = () => {
+        if (formOnly) {
+            router.push("/e-sapa/perjadin");
+        } else {
+            setIsFormOpen(false);
+        }
+    };
 
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -252,8 +267,12 @@ export default function PerjadinComponent() {
 
             const res = await request;
             toast.success(res.data?.msg || "Data berhasil disimpan");
-            setIsFormOpen(false);
-            fetchData();
+            if (formOnly) {
+                router.push("/e-sapa/perjadin");
+            } else {
+                setIsFormOpen(false);
+                fetchData();
+            }
         } catch (err: any) {
             toast.error(err.response?.data?.message || "Gagal menyimpan data");
         } finally {
@@ -281,9 +300,14 @@ export default function PerjadinComponent() {
         return (
             <div className="p-4 sm:p-5 w-full max-w-full overflow-hidden">
                 <div className="max-w-[1400px] mx-auto">
-                    <h1 className="text-lg sm:text-xl font-bold text-slate-800 mb-3">
-                        {editId ? 'Ubah' : 'Tambah'} Rincian Perjalanan Dinas
-                    </h1>
+                    <div className="mb-3">
+                        <div className="text-[11px] text-slate-500">
+                            Perjalanan Dinas <span className="mx-1">&gt;</span> <span className="text-teal-700 font-medium">Form</span>
+                        </div>
+                        <h1 className="text-lg sm:text-xl font-bold text-slate-800">
+                            {editId ? 'Ubah' : 'Tambah'} Rincian Perjalanan Dinas
+                        </h1>
+                    </div>
 
                     <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
                         <div className="p-4 sm:p-5">
@@ -444,7 +468,7 @@ export default function PerjadinComponent() {
                                 <div className="flex items-center gap-2.5 mt-4 pt-3.5 border-t border-slate-100">
                                     <button
                                         type="button"
-                                        onClick={() => setIsFormOpen(false)}
+                                        onClick={handleCloseForm}
                                         className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors text-xs cursor-pointer"
                                     >
                                         Batal &amp; Kembali
@@ -470,13 +494,13 @@ export default function PerjadinComponent() {
             <div className="max-w-[1400px] mx-auto">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
                     <h1 className="text-lg sm:text-xl font-bold text-slate-800">Manajemen Perjalanan Dinas</h1>
-                    <button
-                        onClick={handleOpenAdd}
+                    <Link
+                        href="/e-sapa/perjadin/form"
                         className="bg-[#0f172a] hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-all shadow-xs cursor-pointer"
                     >
                         <span className="material-symbols-outlined text-[16px]">add</span>
                         Tambah Perjadin
-                    </button>
+                    </Link>
                 </div>
 
                 <div className="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden flex flex-col">

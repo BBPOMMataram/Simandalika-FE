@@ -126,7 +126,7 @@ export default function DashboardESapa() {
             </div>
 
             <Link
-              href="/e-sapa/surat-tugas?action=create"
+              href="/e-sapa/surat-tugas/form"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-[0.98] whitespace-nowrap"
             >
               <Icon icon="solar:add-circle-bold" width={15} />
@@ -482,7 +482,7 @@ export default function DashboardESapa() {
 
               <div className="flex flex-col gap-2">
                 <Link
-                  href="/e-sapa/surat-tugas?action=create"
+                  href="/e-sapa/surat-tugas/form"
                   className="group p-2.5 bg-white rounded-xl border border-slate-200/90 hover:border-teal-500 hover:shadow-xs transition-all flex items-center gap-3 cursor-pointer"
                 >
                   <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:bg-teal-700 group-hover:text-white transition-all">
@@ -496,7 +496,7 @@ export default function DashboardESapa() {
                 </Link>
 
                 <Link
-                  href="/e-sapa/perjadin"
+                  href="/e-sapa/perjadin/form"
                   className="group p-2.5 bg-white rounded-xl border border-slate-200/90 hover:border-indigo-500 hover:shadow-xs transition-all flex items-center gap-3 cursor-pointer"
                 >
                   <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0 group-hover:bg-indigo-700 group-hover:text-white transition-all">
