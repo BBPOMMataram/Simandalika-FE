@@ -46,11 +46,11 @@ export default function MainSismora() {
     }
 
     return (
-        <main className="flex h-screen bg-gray-100 w-full">
+        <main className="flex min-h-dvh md:h-screen w-full overflow-x-hidden bg-gray-100">
             <SidebarSismora />
-            <div className="flex-1 flex flex-col w-[calc(100%-4rem)] lg:w-[calc(100%-13rem)]">
+            <div className="flex-1 min-w-0 flex flex-col">
                 <HeaderUserArea user={user} callName={callName} />
-                <div className="flex-1 p-3 sm:p-5 md:p-8 overflow-y-auto">
+                <div className="flex-1 min-w-0 px-3.5 py-4 pb-24 sm:px-5 sm:py-5 md:p-8 md:pb-8 overflow-y-auto overflow-x-hidden">
                     {pathname === '/sismora' && <DashboardSismora />}
                     {pathname.startsWith('/sismora/mutasi') && <Mutasi />}
                     {pathname.startsWith('/sismora/ruangan') && <Ruangan />}
