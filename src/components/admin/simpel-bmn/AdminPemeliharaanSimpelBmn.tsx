@@ -7,6 +7,7 @@ import PaginationBar from "@/components/common/PaginationBar";
 import { Eye, Search, X } from "lucide-react";
 
 const SIMPEL_URL = process.env.NEXT_PUBLIC_BACKEND_URL_SIMPEL_BMN;
+const AUTH_URL = process.env.NEXT_PUBLIC_BACKEND_URL_AUTH;
 
 const MONTHS = [
     { id: 1, name: "Januari" },
@@ -34,6 +35,8 @@ export default function AdminPemeliharaanSimpelBmn() {
     const [total, setTotal] = useState(0);
 
     const [status, setStatus] = useState(initialStatus);
+    const [petugas, setPetugas] = useState("");
+    const [petugasOptions, setPetugasOptions] = useState<{ value: string; label: string }[]>([]);
     const [month, setMonth] = useState("");
     const [year, setYear] = useState(String(new Date().getFullYear()));
     const [ticketInput, setTicketInput] = useState("");
@@ -41,6 +44,34 @@ export default function AdminPemeliharaanSimpelBmn() {
 
     const [detail, setDetail] = useState<any | null>(null);
     const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        Promise.allSettled([
+            api.get(`${SIMPEL_URL}/api/admin/petugas-options`),
+            api.get(`${AUTH_URL}/api/get-petugas-bmn`),
+        ]).then(([localRes, authRes]) => {
+            if (!active) return;
+            const byName = new Map<string, { value: string; label: string }>();
+            if (localRes.status === "fulfilled") {
+                const list = Array.isArray(localRes.value.data?.data) ? localRes.value.data.data : [];
+                list.forEach((u: any) => {
+                    const name = String(u?.name || "").trim();
+                    if (name) byName.set(name.toLowerCase(), { value: name, label: name });
+                });
+            }
+            if (authRes.status === "fulfilled") {
+                const list = Array.isArray(authRes.value.data) ? authRes.value.data : authRes.value.data?.data || [];
+                list.forEach((emp: any) => {
+                    const name = String(emp?.user?.name || "").trim();
+                    const bidang = String(emp?.petugas_bmn?.name || "").trim();
+                    if (name) byName.set(name.toLowerCase(), { value: name, label: bidang ? `${name} (${bidang})` : name });
+                });
+            }
+            setPetugasOptions(Array.from(byName.values()).sort((a, b) => a.label.localeCompare(b.label, "id")));
+        });
+        return () => { active = false; };
+    }, []);
 
     const notify = (ok: boolean, text: string) => {
         setFlash({ ok, text });
@@ -55,6 +86,7 @@ export default function AdminPemeliharaanSimpelBmn() {
                     page,
                     per_page: perPage,
                     status,
+                    ...(petugas ? { petugas } : {}),
                     ...(ticket ? { ticket } : {}),
                     ...(month ? { month, year } : {}),
                 },
@@ -66,7 +98,7 @@ export default function AdminPemeliharaanSimpelBmn() {
         } finally {
             setLoading(false);
         }
-    }, [page, perPage, status, ticket, month, year]);
+    }, [page, perPage, status, petugas, ticket, month, year]);
 
     useEffect(() => {
         fetchList();
@@ -115,6 +147,23 @@ export default function AdminPemeliharaanSimpelBmn() {
                         <option value="all">Semua Status</option>
                         <option value="open">Open (Proses)</option>
                         <option value="closed">Closed (Selesai)</option>
+                    </select>
+
+                    <select
+                        value={petugas}
+                        onChange={(e) => {
+                            setPetugas(e.target.value);
+                            setPage(1);
+                        }}
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700"
+                    >
+                        <option value="">Semua Petugas</option>
+                        <option value="unassigned">Belum Ditentukan</option>
+                        {petugasOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                            </option>
+                        ))}
                     </select>
 
                     <select

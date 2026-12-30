@@ -1,29 +1,64 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import api from "@/utils/api";
 import PaginationBar from "@/components/common/PaginationBar";
-import { FileDown, FileSpreadsheet, Search } from "lucide-react";
+import { ChevronDown, FileDown, FileSpreadsheet, FileText, QrCode, RotateCcw, Search } from "lucide-react";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
 const SIMPEL_URL = process.env.NEXT_PUBLIC_BACKEND_URL_SIMPEL_BMN;
+const AUTH_URL = process.env.NEXT_PUBLIC_BACKEND_URL_AUTH;
 
-const MONTHS = [
-    { id: 1, name: "Januari" },
-    { id: 2, name: "Februari" },
-    { id: 3, name: "Maret" },
-    { id: 4, name: "April" },
-    { id: 5, name: "Mei" },
-    { id: 6, name: "Juni" },
-    { id: 7, name: "Juli" },
-    { id: 8, name: "Agustus" },
-    { id: 9, name: "September" },
-    { id: 10, name: "Oktober" },
-    { id: 11, name: "November" },
-    { id: 12, name: "Desember" },
-];
+interface KatuInfo {
+    name: string;
+    nip: string | null;
+    signatureUrl: string | null;
+}
+
+interface PetugasOption {
+    value: string;
+    label: string;
+}
+
+function formatKatuName(rawName?: string, gelarDepan?: string | null, gelarBelakang?: string | null): string {
+    if (!rawName) return "Kepala Bagian Tata Usaha";
+    const gd = (gelarDepan || "").trim();
+    const cleanGd = gd === "-" || gd.toLowerCase() === "null" ? "" : gd;
+    const gb = (gelarBelakang || "").trim();
+    const cleanGb = gb === "-" || gb.toLowerCase() === "null" ? "" : gb;
+    return `${cleanGd ? cleanGd + " " : ""}${rawName}${cleanGb ? ", " + cleanGb : ""}`;
+}
+
+function buildSignatureUrl(sigPath?: string | null): string | null {
+    if (!sigPath) return null;
+    const trimmed = String(sigPath).trim();
+    if (!trimmed || trimmed === "-" || trimmed.toLowerCase() === "null") return null;
+    if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:image/")) {
+        return trimmed;
+    }
+    const base = (AUTH_URL || "").replace(/\/$/, "");
+    const cleanPath = trimmed.startsWith("/") ? trimmed.slice(1) : trimmed;
+    return base ? `${base}/storage/${cleanPath}` : null;
+}
+
+async function loadImageDataUrl(url: string): Promise<string | null> {
+    if (url.startsWith("data:image/")) return url;
+    try {
+        const resp = await fetch(url, { mode: "cors" });
+        if (!resp.ok) return null;
+        const blob = await resp.blob();
+        return await new Promise<string | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+        });
+    } catch {
+        return null;
+    }
+}
 
 function getStatusTl(item: any): string {
     if (item.is_fixed === 1 || item.is_fixed === true) return "Selesai diperbaiki";
@@ -43,12 +78,98 @@ export default function AdminLaporanSimpelBmn() {
     const [perPage, setPerPage] = useState(10);
     const [total, setTotal] = useState(0);
 
-    const [mode, setMode] = useState<"tiket" | "status" | "month">("tiket");
     const [ticketInput, setTicketInput] = useState("");
     const [ticket, setTicket] = useState("");
     const [status, setStatus] = useState("");
-    const [month, setMonth] = useState("");
-    const [year, setYear] = useState(String(new Date().getFullYear()));
+    const [petugas, setPetugas] = useState("");
+    const [monthYear, setMonthYear] = useState(""); // format YYYY-MM
+
+    const [petugasOptions, setPetugasOptions] = useState<PetugasOption[]>([]);
+    const [katuInfo, setKatuInfo] = useState<KatuInfo | null>(null);
+    const [pdfMenuOpen, setPdfMenuOpen] = useState(false);
+    const pdfMenuRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        let active = true;
+
+        // Ambil data KATU untuk tanda tangan PDF
+        api.get(`${AUTH_URL}/api/get-katu`)
+            .then((res) => {
+                if (!active || !res.data) return;
+                const emp = res.data;
+                const u = emp.user || {};
+                const nipRaw = (emp.nip || "").trim();
+                setKatuInfo({
+                    name: formatKatuName(u.name, emp.gelar_depan, emp.gelar_belakang),
+                    nip: nipRaw && nipRaw !== "-" ? nipRaw : null,
+                    signatureUrl: buildSignatureUrl(u.signature_path),
+                });
+            })
+            .catch(() => {});
+
+        // Gabungkan daftar petugas dari SIMPEL-BMN & Auth-BPOM (deduplikasi berdasarkan nama)
+        Promise.allSettled([
+            api.get(`${SIMPEL_URL}/api/admin/petugas-options`),
+            api.get(`${AUTH_URL}/api/get-petugas-bmn`),
+        ]).then(([localRes, authRes]) => {
+            if (!active) return;
+            const byName = new Map<string, PetugasOption>();
+
+            if (localRes.status === "fulfilled") {
+                const list = Array.isArray(localRes.value.data?.data) ? localRes.value.data.data : [];
+                list.forEach((u: any) => {
+                    const name = String(u?.name || "").trim();
+                    if (!name) return;
+                    byName.set(name.toLowerCase(), { value: name, label: name });
+                });
+            }
+
+            if (authRes.status === "fulfilled") {
+                const list = Array.isArray(authRes.value.data) ? authRes.value.data : authRes.value.data?.data || [];
+                list.forEach((emp: any) => {
+                    const name = String(emp?.user?.name || "").trim();
+                    const bidang = String(emp?.petugas_bmn?.name || "").trim();
+                    if (!name) return;
+                    const key = name.toLowerCase();
+                    byName.set(key, {
+                        value: name,
+                        label: bidang ? `${name} (${bidang})` : name,
+                    });
+                });
+            }
+
+            setPetugasOptions(
+                Array.from(byName.values()).sort((a, b) => a.label.localeCompare(b.label, "id"))
+            );
+        });
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (pdfMenuRef.current && !pdfMenuRef.current.contains(e.target as Node)) {
+                setPdfMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    const buildFilterParams = useCallback(() => {
+        const params: Record<string, string | number> = {};
+        if (ticket) params.ticket = ticket;
+        if (status) params.status = status;
+        if (petugas) params.petugas = petugas;
+        if (monthYear && /^\d{4}-\d{2}$/.test(monthYear)) {
+            const [y, m] = monthYear.split("-");
+            params.year = Number(y);
+            params.month = Number(m);
+        }
+        return params;
+    }, [ticket, status, petugas, monthYear]);
 
     const fetchLaporan = useCallback(async () => {
         setLoading(true);
@@ -57,9 +178,7 @@ export default function AdminLaporanSimpelBmn() {
                 params: {
                     page,
                     per_page: perPage,
-                    ...(mode === "tiket" && ticket ? { ticket } : {}),
-                    ...(mode === "status" && status ? { status } : {}),
-                    ...(mode === "month" && month ? { month, year } : {}),
+                    ...buildFilterParams(),
                 },
             });
             setItems(Array.isArray(res.data?.data) ? res.data.data : []);
@@ -69,7 +188,7 @@ export default function AdminLaporanSimpelBmn() {
         } finally {
             setLoading(false);
         }
-    }, [page, perPage, mode, ticket, status, month, year]);
+    }, [page, perPage, buildFilterParams]);
 
     useEffect(() => {
         fetchLaporan();
@@ -79,13 +198,22 @@ export default function AdminLaporanSimpelBmn() {
         const res = await api.get(`${SIMPEL_URL}/api/admin/laporan`, {
             params: {
                 export: 1,
-                ...(mode === "tiket" && ticket ? { ticket } : {}),
-                ...(mode === "status" && status ? { status } : {}),
-                ...(mode === "month" && month ? { month, year } : {}),
+                ...buildFilterParams(),
             },
         });
         return Array.isArray(res.data?.data) ? res.data.data : [];
     };
+
+    const handleResetFilters = () => {
+        setTicketInput("");
+        setTicket("");
+        setStatus("");
+        setPetugas("");
+        setMonthYear("");
+        setPage(1);
+    };
+
+    const hasActiveFilter = Boolean(ticket || status || petugas || monthYear);
 
     const handleExportExcel = async () => {
         setExporting(true);
@@ -117,7 +245,8 @@ export default function AdminLaporanSimpelBmn() {
         }
     };
 
-    const handleExportPdf = async () => {
+    const handleExportPdf = async (pdfMode: "normal" | "srikandi") => {
+        setPdfMenuOpen(false);
         setExporting(true);
         try {
             const rows = await fetchAllForExport();
@@ -127,7 +256,16 @@ export default function AdminLaporanSimpelBmn() {
             doc.text("LAPORAN PEMELIHARAAN BMN — SIMPEL-BMN", 14, 15);
             doc.setFont("helvetica", "normal");
             doc.setFontSize(9);
-            doc.text(`BBPOM di Mataram • Total: ${rows.length} item`, 14, 21);
+            const filterSummary = [
+                "BBPOM di Mataram",
+                monthYear ? `Periode: ${monthYear}` : null,
+                petugas ? `Petugas: ${petugas === "unassigned" ? "Belum ditentukan" : petugas}` : null,
+                status ? `Status: ${status.toUpperCase()}` : null,
+                `Total: ${rows.length} item`,
+            ]
+                .filter(Boolean)
+                .join("  •  ");
+            doc.text(filterSummary, 14, 21);
 
             autoTable(doc, {
                 startY: 25,
@@ -163,7 +301,72 @@ export default function AdminLaporanSimpelBmn() {
                 headStyles: { fillColor: [13, 148, 136], textColor: 255 },
             });
 
-            doc.save(`laporan-simpel-bmn-${new Date().toISOString().slice(0, 10)}.pdf`);
+            // Blok Tanda Tangan KATU di bawah bagian kanan
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const lastY = (doc as any).lastAutoTable?.finalY ?? 40;
+            const sigBlockHeight = 52;
+            let sigY = lastY + 12;
+
+            if (sigY + sigBlockHeight > pageHeight - 10) {
+                doc.addPage();
+                sigY = 22;
+            }
+
+            const sigX = pageWidth - 88;
+            const todayText = new Date().toLocaleDateString("id-ID", {
+                timeZone: "Asia/Makassar",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+            });
+
+            doc.setFontSize(9.5);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(30);
+            doc.text(`Mataram, ${todayText}`, sigX, sigY);
+            doc.text("Mengetahui,", sigX, sigY + 5.5);
+            doc.text("Kepala Bagian Tata Usaha", sigX, sigY + 10.5);
+
+            if (pdfMode === "srikandi") {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(9.5);
+                doc.setTextColor(0);
+                doc.text("${ttd_pengirim}", sigX + 8, sigY + 24);
+            } else if (katuInfo?.signatureUrl) {
+                const sigDataUrl = await loadImageDataUrl(katuInfo.signatureUrl);
+                if (sigDataUrl) {
+                    try {
+                        const fmt =
+                            sigDataUrl.includes("image/jpeg") || sigDataUrl.includes("image/jpg") ? "JPEG" : "PNG";
+                        doc.addImage(sigDataUrl, fmt, sigX, sigY + 13, 36, 17);
+                    } catch {
+                        // biarkan ruang tanda tangan kosong jika gagal render gambar
+                    }
+                }
+            }
+
+            const nameY = pdfMode === "srikandi" ? sigY + 37 : sigY + 34;
+            const katuName = katuInfo?.name || "Kepala Bagian Tata Usaha";
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.setTextColor(0);
+            doc.text(katuName, sigX, nameY);
+
+            const nameWidth = doc.getTextWidth(katuName);
+            doc.setDrawColor(60);
+            doc.setLineWidth(0.3);
+            doc.line(sigX, nameY + 1.2, sigX + Math.max(nameWidth, 55), nameY + 1.2);
+
+            if (katuInfo?.nip) {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.setTextColor(60);
+                doc.text(`NIP. ${katuInfo.nip}`, sigX, nameY + 5.5);
+            }
+
+            const suffix = pdfMode === "srikandi" ? "-srikandi" : "";
+            doc.save(`laporan-simpel-bmn-${new Date().toISOString().slice(0, 10)}${suffix}.pdf`);
         } finally {
             setExporting(false);
         }
@@ -190,110 +393,148 @@ export default function AdminLaporanSimpelBmn() {
                         <FileSpreadsheet className="h-3.5 w-3.5" />
                         Download xlsx
                     </button>
-                    <button
-                        type="button"
-                        disabled={exporting || total === 0}
-                        onClick={handleExportPdf}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#005baa] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#00448a] transition disabled:opacity-50 cursor-pointer"
-                    >
-                        <FileDown className="h-3.5 w-3.5" />
-                        Export PDF
-                    </button>
+
+                    <div className="relative" ref={pdfMenuRef}>
+                        <button
+                            type="button"
+                            disabled={exporting || total === 0}
+                            onClick={() => setPdfMenuOpen((prev) => !prev)}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#005baa] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#00448a] transition disabled:opacity-50 cursor-pointer"
+                        >
+                            <FileDown className="h-3.5 w-3.5" />
+                            <span>{exporting ? "Memproses..." : "Ekspor PDF"}</span>
+                            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${pdfMenuOpen ? "rotate-180" : ""}`} />
+                        </button>
+
+                        {pdfMenuOpen && (
+                            <div className="absolute right-0 mt-1.5 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-30">
+                                <button
+                                    type="button"
+                                    onClick={() => handleExportPdf("normal")}
+                                    className="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer"
+                                >
+                                    <FileText className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <div className="text-xs font-semibold text-slate-800">PDF</div>
+                                        <div className="text-[10px] text-slate-500">TTD dari data profil KATU</div>
+                                    </div>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => handleExportPdf("srikandi")}
+                                    className="w-full px-3.5 py-2 text-left hover:bg-slate-50 transition-colors flex items-start gap-2.5 cursor-pointer"
+                                >
+                                    <QrCode className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                                    <div>
+                                        <div className="text-xs font-semibold text-slate-800">PDF Srikandi</div>
+                                        <div className="text-[10px] text-slate-500">Format barcode TTE Srikandi</div>
+                                    </div>
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
             <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
-                {/* Filter Toolbar mengikuti laporan/index.blade.php */}
+                {/* Filter Toolbar terbuka langsung (Status, Petugas, Bulan, Pencarian) */}
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
                         setPage(1);
                         setTicket(ticketInput.trim());
                     }}
-                    className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-2"
+                    className="p-4 border-b border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end"
                 >
-                    <select
-                        value={mode}
-                        onChange={(e) => {
-                            setMode(e.target.value as any);
-                            setPage(1);
-                        }}
-                        className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700"
-                    >
-                        <option value="tiket">Filter: Tiket</option>
-                        <option value="status">Filter: Status</option>
-                        <option value="month">Filter: Bulan</option>
-                    </select>
-
-                    {mode === "tiket" && (
-                        <>
-                            <div className="relative flex-1 min-w-[200px]">
-                                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                                <input
-                                    type="text"
-                                    value={ticketInput}
-                                    onChange={(e) => setTicketInput(e.target.value)}
-                                    placeholder="Cari berdasarkan kode tiket..."
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-3 py-2 text-xs text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none"
-                                />
-                            </div>
-                            <button
-                                type="submit"
-                                className="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 cursor-pointer"
-                            >
-                                Cari
-                            </button>
-                        </>
-                    )}
-
-                    {mode === "status" && (
+                    <div className="lg:col-span-2">
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Status
+                        </label>
                         <select
                             value={status}
                             onChange={(e) => {
                                 setStatus(e.target.value);
                                 setPage(1);
                             }}
-                            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none cursor-pointer"
                         >
-                            <option value="">== Semua ==</option>
+                            <option value="">Semua Status</option>
                             <option value="open">Open (Proses)</option>
                             <option value="closed">Closed (Selesai)</option>
                         </select>
-                    )}
+                    </div>
 
-                    {mode === "month" && (
-                        <>
-                            <select
-                                value={month}
-                                onChange={(e) => {
-                                    setMonth(e.target.value);
-                                    setPage(1);
-                                }}
-                                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700"
+                    <div className="lg:col-span-3">
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Petugas
+                        </label>
+                        <select
+                            value={petugas}
+                            onChange={(e) => {
+                                setPetugas(e.target.value);
+                                setPage(1);
+                            }}
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none cursor-pointer"
+                        >
+                            <option value="">Semua Petugas</option>
+                            <option value="unassigned">Belum Ditentukan</option>
+                            {petugasOptions.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="lg:col-span-2">
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Bulan
+                        </label>
+                        <input
+                            type="month"
+                            value={monthYear}
+                            onChange={(e) => {
+                                setMonthYear(e.target.value);
+                                setPage(1);
+                            }}
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:border-teal-500 focus:outline-none"
+                        />
+                    </div>
+
+                    <div className="lg:col-span-3">
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                            Cari Tiket / Barang / Pelapor
+                        </label>
+                        <div className="relative">
+                            <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <input
+                                type="text"
+                                value={ticketInput}
+                                onChange={(e) => setTicketInput(e.target.value)}
+                                placeholder="Kode tiket, nama barang, atau pelapor..."
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-3 py-2 text-xs text-slate-800 focus:bg-white focus:border-teal-500 focus:outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="lg:col-span-2 flex items-center gap-1.5">
+                        <button
+                            type="submit"
+                            className="flex-1 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-teal-700 transition cursor-pointer"
+                        >
+                            Cari
+                        </button>
+                        {hasActiveFilter && (
+                            <button
+                                type="button"
+                                onClick={handleResetFilters}
+                                title="Reset Filter"
+                                className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-100 hover:bg-slate-200 p-2 text-slate-600 transition cursor-pointer"
                             >
-                                <option value="">== Semua Bulan ==</option>
-                                {MONTHS.map((m) => (
-                                    <option key={m.id} value={m.id}>
-                                        {m.name}
-                                    </option>
-                                ))}
-                            </select>
-                            <select
-                                value={year}
-                                onChange={(e) => {
-                                    setYear(e.target.value);
-                                    setPage(1);
-                                }}
-                                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700"
-                            >
-                                {[2024, 2025, 2026, 2027].map((y) => (
-                                    <option key={y} value={y}>
-                                        {y}
-                                    </option>
-                                ))}
-                            </select>
-                        </>
-                    )}
+                                <RotateCcw className="h-3.5 w-3.5" />
+                            </button>
+                        )}
+                    </div>
                 </form>
 
                 <div className="overflow-x-auto">
