@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, Loader2, Lock, RefreshCw, Rocket, Sparkles } from "lucide-react";
+import { CalendarClock, Download, Loader2, Lock, RefreshCw, Rocket, Sparkles, Trash2 } from "lucide-react";
 import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
 import { useConfirm } from "../shared/ConfirmDialog";
 import { NoticeBar } from "../management/common";
@@ -15,6 +15,9 @@ function toDateWita(iso: string | null | undefined): string {
   if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Makassar", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
+
+/** Sama dengan MIN_GROUP_SIZE di server. */
+const MIN_RESPONDENTS = 3;
 
 const STATUS_LABEL: Record<SurveyStatus, string> = {
   draft: "Draf",
@@ -109,6 +112,43 @@ export function SurveyManagePanel({
     }
   };
 
+  const downloadExcel = async (c: SurveyCampaignSummary) => {
+    setBusyId(c.id);
+    setNotice(null);
+    try {
+      await simanrisApi.downloadSurveyExcel(c.id, c.year);
+    } catch (err) {
+      setNotice({ type: "error", text: extractApiErrorMessage(err, "Gagal mengunduh Excel hasil survei.") });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const removeCampaign = async (c: SurveyCampaignSummary) => {
+    setNotice(null);
+    let message = "Kampanye dihapus.";
+    try {
+      const ok = await confirmAction({
+        action: "delete",
+        title: "Hapus kampanye survei?",
+        target: c.title,
+        message:
+          c.response_count > 0
+            ? `"${c.title}" beserta ${c.response_count} jawaban pegawai akan dihapus permanen. Unduh Excel dulu bila datanya masih dibutuhkan.`
+            : `"${c.title}" belum berisi jawaban, jadi aman dihapus.`,
+        reason: c.response_count > 0 ? { label: "Alasan menghapus (min. 10 karakter)", required: true } : undefined,
+        onConfirm: async (reason) => {
+          message = (await simanrisApi.deleteSurvey(c.id, reason)).message;
+        },
+      });
+      if (!ok) return;
+      setNotice({ type: "success", text: message });
+      onChanged();
+    } catch (err) {
+      setNotice({ type: "error", text: extractApiErrorMessage(err, "Gagal menghapus kampanye.") });
+    }
+  };
+
   const inputCls =
     "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#005baa] focus:outline-none focus:ring-2 focus:ring-[#005baa]/20";
 
@@ -172,7 +212,7 @@ export function SurveyManagePanel({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
+      <section className="overflow-x-auto rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
         <table className="min-w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
             <tr>
@@ -209,7 +249,7 @@ export function SurveyManagePanel({
                 </td>
                 <td className="px-4 py-2.5 text-slate-700">{c.response_count}</td>
                 <td className="px-4 py-2.5 text-right">
-                  <div className="inline-flex gap-1.5">
+                  <div className="inline-flex gap-1.5 whitespace-nowrap">
                     <button
                       type="button"
                       disabled={busyId !== null}
@@ -239,6 +279,24 @@ export function SurveyManagePanel({
                         <Lock className="h-3 w-3" /> Tutup
                       </button>
                     )}
+                    <button
+                      type="button"
+                      disabled={busyId !== null || c.response_count < MIN_RESPONDENTS}
+                      title={c.response_count < MIN_RESPONDENTS ? `Tersedia setelah ${MIN_RESPONDENTS} responden, untuk menjaga kerahasiaan` : undefined}
+                      onClick={() => void downloadExcel(c)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      <Download className="h-3 w-3" /> Unduh Excel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId !== null || (c.status === "open" && c.response_count > 0)}
+                      title={c.status === "open" && c.response_count > 0 ? "Tutup survei dulu sebelum menghapus" : undefined}
+                      onClick={() => void removeCampaign(c)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3 w-3" /> Hapus
+                    </button>
                   </div>
                 </td>
               </tr>

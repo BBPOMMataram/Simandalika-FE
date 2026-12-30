@@ -1,35 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
-  CheckCircle2,
   Download,
-  ExternalLink,
-  Eye,
-  FileText,
   Info,
-  Link2,
   Loader2,
   Paperclip,
-  Pencil,
   Plus,
-  Search,
-  Trash2,
 } from "lucide-react";
 import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
 import { useSimanrisActor } from "../context/SimanrisActorContext";
+import { ManrisFunctionDetail } from "./ManrisFunctionDetail";
+import { ManrisTable, ReferenceRisksModal, type ManrisRow } from "./ManrisRecapPanel";
 import { SubmissionWindowBanner } from "./SubmissionWindowBanner";
-import { SubmissionPeriodView } from "../management/SubmissionPeriodView";
+import { PeriodButtons } from "./OpenPeriodModal";
 import { useConfirm } from "../shared/ConfirmDialog";
 import { useToast } from "../shared/Toast";
 import { useUnsavedChanges } from "../shared/useUnsavedChanges";
 import {
   MANRIS_VERIFICATION_LABELS,
   type ManrisChangeType,
-  type ManrisProposalFilters,
   type ManrisProposalItem,
-  type ManrisProposalListData,
+  type ManrisRecapData,
   type ManrisVerificationStatus,
   type PeriodItem,
   type RiskFunctionItem,
@@ -37,10 +30,8 @@ import {
 import {
   FieldError,
   Modal,
-  Pagination,
   ReadOnlyBanner,
   extractFieldErrors,
-  formatDateWita,
   inputClass,
   primaryButton,
   secondaryButton,
@@ -49,38 +40,8 @@ import {
 const MAX_FILE_MB = 10;
 const ACCEPTED_FILES = ".pdf,.docx,.jpg,.jpeg,.png";
 
-const VERIFICATION_STYLES: Record<ManrisVerificationStatus, string> = {
-  pending: "bg-slate-100 text-slate-700",
-  verified: "bg-green-100 text-green-800",
-  revision: "bg-amber-100 text-amber-800",
-};
-
-function VerificationPill({ status }: { status: ManrisVerificationStatus }) {
-  return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${VERIFICATION_STYLES[status] ?? ""}`}>
-      {MANRIS_VERIFICATION_LABELS[status] ?? status}
-    </span>
-  );
-}
-
-/** Tautan eksternal aman: hanya http/https, dibuka di tab baru tanpa akses ke halaman ini. */
-function SafeLink({ href, children }: { href: string | null; children: React.ReactNode }) {
-  if (!href || !/^https?:\/\//i.test(href)) return <span className="text-slate-400">-</span>;
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-[#005baa] hover:underline">
-      {children}
-      <ExternalLink className="h-3 w-3" />
-    </a>
-  );
-}
-
-function changeSummaryText(item: Pick<ManrisProposalItem, "change_type" | "new_risk_count" | "modified_risk_count" | "change_type_label">) {
-  if (item.change_type === "same_as_last_year") return "Sama seperti tahun lalu";
-  const parts: string[] = [];
-  if (item.new_risk_count > 0) parts.push(`${item.new_risk_count} baru`);
-  if (item.modified_risk_count > 0) parts.push(`${item.modified_risk_count} berubah`);
-  return parts.join(" · ") || item.change_type_label;
-}
+/** none = fungsi yang belum mengisi. */
+type StatusFilter = ManrisVerificationStatus | "none" | "";
 
 /**
  * Menu Usulan Manris (/simanris/usulan-manris) — laporan inisiasi manajemen risiko per fungsi.
@@ -88,9 +49,9 @@ function changeSummaryText(item: Pick<ManrisProposalItem, "change_type" | "new_r
  * - Pimpinan: lihat & ekspor saja.
  * - Ubah/hapus: penginput, Katim fungsi itu, PIC fungsi, Admin MR. Ubah status: PIC Balai.
  * Satu laporan per fungsi per periode; aturan ditegakkan ulang di backend.
- * history = true: riwayat laporan lama di halaman Rekap Manris (hanya baca, tanpa jadwal pengisian).
+ * Satu tabel per periode, satu baris per fungsi: acuan periode sebelumnya, isian Katim, dan hasil rapat.
  */
-export function ManrisProposalView({ history = false }: { history?: boolean }) {
+export function ManrisProposalView() {
   const { me, can } = useSimanrisActor();
   // Dinaikkan setiap PIC mengubah jadwal agar banner jadwal ikut diperbarui.
   const [scheduleVersion, setScheduleVersion] = useState(0);
@@ -105,17 +66,18 @@ export function ManrisProposalView({ history = false }: { history?: boolean }) {
     () => (fillScope ? functions.filter((f) => fillScope.includes(f.id)) : functions),
     [functions, fillScope],
   );
-  const [filters, setFilters] = useState<ManrisProposalFilters>({ page: 1, per_page: 20 });
-  const [searchInput, setSearchInput] = useState("");
-  const [data, setData] = useState<ManrisProposalListData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [periodId, setPeriodId] = useState<number | null>(null);
+  const [status, setStatus] = useState<StatusFilter>("");
+  const [recap, setRecap] = useState<ManrisRecapData | null>(null);
+  const [reports, setReports] = useState<ManrisProposalItem[]>([]);
+  const [version, setVersion] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
   const confirmAction = useConfirm();
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<"recap" | "reports" | null>(null);
 
-  const [formTarget, setFormTarget] = useState<{ item: ManrisProposalItem | null; functionId?: number } | null>(null);
-  const [detailTarget, setDetailTarget] = useState<ManrisProposalItem | null>(null);
+  const [formTarget, setFormTarget] = useState<{ item: ManrisProposalItem | null } | null>(null);
+  const [detailId, setDetailId] = useState<number | null>(null);
   const [verifyTarget, setVerifyTarget] = useState<ManrisProposalItem | null>(null);
 
   useEffect(() => {
@@ -124,45 +86,46 @@ export function ManrisProposalView({ history = false }: { history?: boolean }) {
       .then((opts) => {
         setPeriods(opts.periods);
         setFunctions(opts.functions);
-        setFilters((f) => ({ ...f, period_id: f.period_id ?? opts.periods[0]?.id ?? "" }));
+        setPeriodId((p) => p ?? opts.periods[0]?.id ?? null);
       })
       .catch((err) => setError(extractApiErrorMessage(err, "Gagal memuat data periode dan fungsi.")));
   }, []);
 
-  const load = useCallback(async () => {
-    if (filters.period_id === undefined) return;
-    setLoading(true);
+  useEffect(() => {
+    if (periodId === null) return;
+    let alive = true;
+    setError(null);
+    Promise.all([simanrisApi.getManrisRecap(periodId), simanrisApi.listManrisProposals({ period_id: periodId, per_page: 100 })])
+      .then(([r, list]) => {
+        if (!alive) return;
+        setRecap(r);
+        setReports(list.items);
+      })
+      .catch((err) => alive && setError(extractApiErrorMessage(err, "Gagal memuat Usulan Manris.")));
+    return () => {
+      alive = false;
+    };
+  }, [periodId, version]);
+
+  const current = recap?.period.id === periodId ? recap : null;
+  const rows = useMemo<ManrisRow[]>(
+    () => (current?.functions ?? []).map((fn) => ({ fn, report: reports.find((r) => r.function_id === fn.function_id) ?? null })),
+    [current, reports],
+  );
+  const shown = status === "" ? rows : rows.filter((r) => (r.report?.verification_status ?? "none") === status);
+  const detailRow = rows.find((r) => r.fn.function_id === detailId) ?? null;
+
+  const handleExport = async (kind: "recap" | "reports") => {
+    if (periodId === null) return;
+    setExporting(kind);
     setError(null);
     try {
-      setData(await simanrisApi.listManrisProposals(filters));
+      if (kind === "recap") await simanrisApi.downloadManrisRecapExcel(periodId);
+      else await simanrisApi.downloadManrisProposalsExcel({ period_id: periodId });
     } catch (err) {
-      setError(extractApiErrorMessage(err, "Gagal memuat daftar Usulan Manris."));
+      setError(extractApiErrorMessage(err, "Gagal mengunduh Excel."));
     } finally {
-      setLoading(false);
-    }
-  }, [filters]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setFilters((f) => (f.search === (searchInput.trim() || undefined) ? f : { ...f, search: searchInput.trim() || undefined, page: 1 }));
-    }, 400);
-    return () => clearTimeout(t);
-  }, [searchInput]);
-
-  const setFilter = (patch: Partial<ManrisProposalFilters>) => setFilters((f) => ({ ...f, ...patch, page: 1 }));
-
-  const handleExport = async () => {
-    setExporting(true);
-    try {
-      await simanrisApi.downloadManrisProposalsExcel(filters);
-    } catch (err) {
-      setError(extractApiErrorMessage(err, "Gagal mengekspor Usulan Manris."));
-    } finally {
-      setExporting(false);
+      setExporting(null);
     }
   };
 
@@ -170,8 +133,20 @@ export function ManrisProposalView({ history = false }: { history?: boolean }) {
     toast.success(message);
     setFormTarget(null);
     setVerifyTarget(null);
-    setDetailTarget(null);
-    void load();
+    setDetailId(null);
+    setVersion((v) => v + 1);
+  };
+
+  const handlePeriodSaved = async (message: string, period?: PeriodItem) => {
+    toast.success(message);
+    setScheduleVersion((v) => v + 1);
+    if (!period) return;
+    try {
+      setPeriods((await simanrisApi.getMasterOptions()).periods);
+    } catch {
+      setPeriods((prev) => [period, ...prev]);
+    }
+    setPeriodId(period.id);
   };
 
   const handleDelete = async (item: ManrisProposalItem) => {
@@ -181,44 +156,70 @@ export function ManrisProposalView({ history = false }: { history?: boolean }) {
         action: "delete",
         entity: "Usulan Manris",
         message: (
-        <>
-          Laporan <strong>{item.function_name}</strong> periode {item.period_name} akan dihapus. Setelah itu fungsi ini dapat melapor ulang.
-        </>
+          <>
+            Laporan <strong>{item.function_name}</strong> periode {item.period_name} akan dihapus. Setelah itu fungsi ini dapat melapor ulang.
+          </>
         ),
         onConfirm: () => simanrisApi.deleteManrisProposal(item.id),
       });
       if (ok) afterChange("Usulan Manris dihapus.");
     } catch (err) {
+      setDetailId(null);
       setError(extractApiErrorMessage(err, "Gagal menghapus Usulan Manris."));
     }
   };
 
   const readOnlyReason = useMemo(() => {
     if (canCreate) return null;
-    if (me?.is_katim && !me.is_pimpinan) return "Fungsi Anda belum terdeteksi sehingga belum dapat mengisi Usulan Manris. Hubungi PIC Balai.";
+    if (me?.is_katim && !me.is_pimpinan && !me.simanris_function_id) return "Fungsi Anda belum terdeteksi sehingga belum dapat mengisi Usulan Manris. Hubungi PIC Balai.";
     if (me?.is_pimpinan) return "Pimpinan memiliki akses lihat dan ekspor pada Usulan Manris.";
     return "Akun Anda hanya memiliki akses lihat pada Usulan Manris.";
   }, [canCreate, me]);
 
   return (
     <div className="space-y-5">
-      {!history && (
-        <>
-          <SubmissionWindowBanner key={scheduleVersion} type="manris_proposal" />
-          {can("submission_period.manage") && (
-            <SubmissionPeriodView submissionType="manris_proposal" onChanged={() => setScheduleVersion((v) => v + 1)} />
-          )}
-        </>
-      )}
+      <SubmissionWindowBanner key={scheduleVersion} type="manris_proposal" />
+      {readOnlyReason && <ReadOnlyBanner>{readOnlyReason}</ReadOnlyBanner>}
+      {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</div>}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600">
-          {fillScope && fillFunctions.length > 0 && <>Anda mengisi untuk fungsi {fillFunctions.map((f) => f.name).join(", ")}.</>}
-        </p>
         <div className="flex flex-wrap gap-2">
+          <select value={periodId ?? ""} onChange={(e) => setPeriodId(Number(e.target.value))} className={`${inputClass} !w-52`} aria-label="Periode">
+            {periods.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.period_name}
+              </option>
+            ))}
+          </select>
+          {rows.length > 1 && (
+            <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className={`${inputClass} !w-48`} aria-label="Status">
+              <option value="">Semua status</option>
+              <option value="none">Belum diisi</option>
+              {(Object.keys(MANRIS_VERIFICATION_LABELS) as ManrisVerificationStatus[]).map((s) => (
+                <option key={s} value={s}>
+                  {MANRIS_VERIFICATION_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {can("period.manage") && (
+            <PeriodButtons
+              periods={periods}
+              periodId={periodId}
+              onSaved={(message, created) => void handlePeriodSaved(message, created)}
+              onScheduleChanged={() => setScheduleVersion((v) => v + 1)}
+            />
+          )}
+          <button type="button" onClick={() => void handleExport("recap")} disabled={exporting !== null || !current} className={secondaryButton}>
+            {exporting === "recap" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            Unduh Rekap
+          </button>
           {canExport && (
-            <button type="button" onClick={() => void handleExport()} disabled={exporting} className={secondaryButton}>
-              {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              Unduh Excel
+            <button type="button" onClick={() => void handleExport("reports")} disabled={exporting !== null || !current} className={secondaryButton}>
+              {exporting === "reports" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              Unduh Usulan
             </button>
           )}
           {canCreate && (
@@ -230,162 +231,35 @@ export function ManrisProposalView({ history = false }: { history?: boolean }) {
         </div>
       </div>
 
-      {readOnlyReason && !history && <ReadOnlyBanner>{readOnlyReason}</ReadOnlyBanner>}
-      {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      {!current && !error && <Loader2 className="mx-auto my-12 h-5 w-5 animate-spin text-[#005baa]" />}
+      {current && (
+        <ManrisTable
+          recap={current}
+          rows={shown}
+          onDetail={setDetailId}
+          onVerify={setVerifyTarget}
+          onEdit={(item) => setFormTarget({ item })}
+        />
+      )}
 
-      <section className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <select
-            value={filters.period_id ?? ""}
-            onChange={(e) => setFilter({ period_id: e.target.value ? Number(e.target.value) : "" })}
-            className={inputClass}
-            aria-label="Periode"
-          >
-            <option value="">Semua periode</option>
-            {periods.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.period_name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={filters.function_id ?? ""}
-            onChange={(e) => setFilter({ function_id: e.target.value ? Number(e.target.value) : "" })}
-            className={inputClass}
-            aria-label="Fungsi"
-          >
-            <option value="">Semua fungsi</option>
-            {functions.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-          <select
-            value={filters.verification_status ?? ""}
-            onChange={(e) => setFilter({ verification_status: (e.target.value || "") as ManrisVerificationStatus | "" })}
-            className={inputClass}
-            aria-label="Status"
-          >
-            <option value="">Semua status</option>
-            {(Object.keys(MANRIS_VERIFICATION_LABELS) as ManrisVerificationStatus[]).map((s) => (
-              <option key={s} value={s}>
-                {MANRIS_VERIFICATION_LABELS[s]}
-              </option>
-            ))}
-          </select>
-          <label className="relative block">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-            <input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari ringkasan / notulensi / penginput"
-              className={`${inputClass} pl-9`}
-            />
-          </label>
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
-          <table className="min-w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-4 py-2.5">Periode</th>
-                <th className="px-4 py-2.5">Fungsi</th>
-                <th className="px-4 py-2.5 text-center">Jumlah Risiko</th>
-                <th className="px-4 py-2.5">Perubahan</th>
-                <th className="px-4 py-2.5">Data Dukung</th>
-                <th className="px-4 py-2.5">Notulensi</th>
-                <th className="px-4 py-2.5">Status</th>
-                <th className="px-4 py-2.5">Penginput</th>
-                <th className="px-4 py-2.5 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading && !data ? (
-                <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-slate-500">
-                    <Loader2 className="mx-auto h-5 w-5 animate-spin text-[#005baa]" />
-                  </td>
-                </tr>
-              ) : data && data.items.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-slate-500">
-                    Belum ada Usulan Manris untuk filter ini.
-                  </td>
-                </tr>
-              ) : (
-                data?.items.map((item) => (
-                  <tr key={item.id} className="align-top hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-700">{item.period_name}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">{item.function_name}</td>
-                    <td className="px-4 py-3 text-center font-semibold text-slate-900">{item.total_risks}</td>
-                    <td className="px-4 py-3 text-slate-700">{changeSummaryText(item)}</td>
-                    <td className="px-4 py-3">
-                      <SafeLink href={item.supporting_drive_link}>Buka</SafeLink>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex gap-1.5 text-slate-500">
-                        {item.notulensi_text && <span title="Ada teks notulensi"><FileText className="h-4 w-4" /></span>}
-                        {item.notulensi_link && <span title="Ada link notulensi"><Link2 className="h-4 w-4" /></span>}
-                        {item.notulensi_file && <span title="Ada berkas notulensi"><Paperclip className="h-4 w-4" /></span>}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <VerificationPill status={item.verification_status} />
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
-                      {item.submitted_by_name}
-                      <span className="block text-slate-400">{formatDateWita(item.updated_at)}</span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-1.5">
-                        <button type="button" onClick={() => setDetailTarget(item)} className={secondaryButton} aria-label="Detail">
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        {item.can_verify && (
-                          <button type="button" onClick={() => setVerifyTarget(item)} className={secondaryButton} aria-label="Ubah status">
-                            <CheckCircle2 className="h-4 w-4" />
-                          </button>
-                        )}
-                        {item.can_edit && (
-                          <button type="button" onClick={() => setFormTarget({ item })} className={secondaryButton} aria-label="Ubah">
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                        )}
-                        {item.can_delete && (
-                          <button type="button" onClick={() => void handleDelete(item)} className={`${secondaryButton} text-red-600`} aria-label="Hapus">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-        {data && <Pagination pagination={data.pagination} onPage={(page) => setFilters((f) => ({ ...f, page }))} />}
-      </section>
-
+      {detailRow && current && !formTarget && (
+        <ManrisFunctionDetail
+          recap={current}
+          row={detailRow}
+          onClose={() => setDetailId(null)}
+          onEdit={(item) => setFormTarget({ item })}
+          onDelete={(item) => void handleDelete(item)}
+        />
+      )}
       {formTarget && (
         <ManrisFormModal
           target={formTarget.item}
           periods={periods}
           functions={formTarget.item ? functions : fillFunctions}
-          defaultPeriodId={typeof filters.period_id === "number" ? filters.period_id : periods[0]?.id}
-          defaultFunctionId={formTarget.functionId ?? me?.simanris_function_id ?? undefined}
+          defaultPeriodId={periodId ?? periods[0]?.id}
+          defaultFunctionId={me?.simanris_function_id ?? undefined}
           onClose={() => setFormTarget(null)}
           onSaved={afterChange}
-        />
-      )}
-      {detailTarget && (
-        <DetailModal
-          item={detailTarget}
-          onClose={() => setDetailTarget(null)}
-          onEdit={detailTarget.can_edit ? () => setFormTarget({ item: detailTarget }) : undefined}
         />
       )}
       {verifyTarget && <VerifyModal item={verifyTarget} onClose={() => setVerifyTarget(null)} onSaved={() => afterChange("Status diperbarui.")} />}
@@ -435,10 +309,41 @@ function ManrisFormModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
+  // Acuan periode sebelumnya untuk periode yang dipilih.
+  const [recap, setRecap] = useState<ManrisRecapData | null>(null);
+  const [showReference, setShowReference] = useState(false);
+  // Selama jumlahnya belum diketik sendiri, jumlah mengikuti acuan ditambah risiko baru.
+  const [totalTyped, setTotalTyped] = useState(Boolean(target));
+
+  useEffect(() => {
+    if (periodId === "") return;
+    let alive = true;
+    setRecap(null);
+    simanrisApi
+      .getManrisRecap(periodId)
+      .then((d) => alive && setRecap(d))
+      .catch(() => undefined); // Acuan hanya membantu; server tetap memeriksa isian.
+    return () => {
+      alive = false;
+    };
+  }, [periodId]);
+
+  const referenceFn = recap?.functions.find((f) => f.function_id === functionId) ?? null;
+  const referenceTotal = referenceFn?.reference_total ?? null;
+  const referenceName = recap?.reference_period?.period_name ?? "periode sebelumnya";
+
   const total = Number(totalRisks || 0);
   const nNew = changeType === "new_only" || changeType === "both" ? Number(newCount || 0) : 0;
   const nMod = changeType === "modified_only" || changeType === "both" ? Number(modifiedCount || 0) : 0;
   const exceeds = hasChanges === true && changeType !== "" && nNew + nMod > total;
+  const suggested = referenceTotal === null || hasChanges === null ? null : referenceTotal + (hasChanges ? nNew : 0);
+  const lockedTotal = hasChanges === false && referenceTotal !== null;
+  const difference = suggested === null || totalRisks === "" ? 0 : total - suggested;
+
+  useEffect(() => {
+    if (suggested !== null && (lockedTotal || !totalTyped)) setTotalRisks(String(suggested));
+  }, [suggested, lockedTotal, totalTyped]);
+
   const driveLooksExternal = driveLink.trim() !== "" && !/^https:\/\/(drive|docs)\.google\.com\//i.test(driveLink.trim());
   const hasExistingFile = Boolean(target?.notulensi_file) && !removeFile;
   const hasNotulensi = notulensiText.trim() !== "" || notulensiLink.trim() !== "" || file !== null || hasExistingFile;
@@ -519,6 +424,10 @@ function ManrisFormModal({
   const radioCard = (active: boolean) =>
     `flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${active ? "border-[#005baa] bg-blue-50 font-semibold text-[#004281]" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`;
 
+  if (showReference && referenceFn) {
+    return <ReferenceRisksModal highMin={recap?.high_level_min ?? 16} periodName={referenceName} fn={referenceFn} onClose={() => setShowReference(false)} />;
+  }
+
   return (
     <Modal
       wide
@@ -540,7 +449,7 @@ function ManrisFormModal({
       <div className="space-y-5" onChange={() => setDirty(true)}>
         {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-semibold text-slate-700">
             Periode
             <select value={periodId} onChange={(e) => setPeriodId(e.target.value ? Number(e.target.value) : "")} className={`mt-1 ${inputClass}`}>
@@ -565,19 +474,31 @@ function ManrisFormModal({
             </select>
             <FieldError message={errors.function_id} />
           </label>
-          <label className="block text-xs font-semibold text-slate-700">
-            Jumlah risiko
-            <input type="number" min={0} max={1000} value={totalRisks} onChange={(e) => setTotalRisks(e.target.value)} className={`mt-1 ${inputClass}`} />
-            <FieldError message={errors.total_risks} />
-          </label>
         </div>
 
+        {recap && functionId !== "" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#eef5fc] px-4 py-3 text-sm text-slate-700">
+            {referenceTotal === null ? (
+              <span>Belum ada data periode sebelumnya untuk fungsi ini.</span>
+            ) : (
+              <span>
+                Acuan {referenceName}: <strong className="tabular-nums text-[#004281]">{referenceTotal} risiko</strong>
+              </span>
+            )}
+            {referenceFn && referenceFn.reference_risks.length > 0 && (
+              <button type="button" onClick={() => setShowReference(true)} className="text-xs font-semibold text-[#005baa] hover:underline">
+                Lihat daftar
+              </button>
+            )}
+          </div>
+        )}
+
         <fieldset>
-          <legend className="text-xs font-semibold text-slate-700">Ada risiko berubah dibanding tahun lalu?</legend>
+          <legend className="text-xs font-semibold text-slate-700">Ada risiko baru atau berubah dibanding {referenceName}?</legend>
           <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
             <label className={radioCard(hasChanges === false)}>
               <input type="radio" name="has_changes" checked={hasChanges === false} onChange={() => setHasChanges(false)} className="accent-[#005baa]" />
-              Tidak, sama seperti tahun lalu
+              Tidak, masih sama
             </label>
             <label className={radioCard(hasChanges === true)}>
               <input type="radio" name="has_changes" checked={hasChanges === true} onChange={() => setHasChanges(true)} className="accent-[#005baa]" />
@@ -636,6 +557,31 @@ function ManrisFormModal({
           </div>
         )}
 
+        <label className="block text-xs font-semibold text-slate-700 sm:max-w-xs">
+          Jumlah risiko sekarang
+          <input
+            type="number"
+            min={0}
+            max={1000}
+            value={totalRisks}
+            readOnly={lockedTotal}
+            onChange={(e) => {
+              setTotalTyped(true);
+              setTotalRisks(e.target.value);
+            }}
+            className={`mt-1 ${inputClass} ${lockedTotal ? "bg-slate-100" : ""}`}
+          />
+          <FieldError message={errors.total_risks} />
+        </label>
+        {lockedTotal && <p className="-mt-3 text-xs text-slate-600">Sama dengan {referenceName}, karena tidak ada perubahan.</p>}
+        {!lockedTotal && difference !== 0 && (
+          <p className="-mt-3 text-xs text-amber-800">
+            Acuan {referenceTotal}
+            {nNew > 0 && ` ditambah ${nNew} baru`} seharusnya {suggested}.{" "}
+            {difference < 0 ? "Kalau ada risiko yang dihapus, tulis di ringkasan perubahan." : "Periksa lagi jumlah risiko barunya."}
+          </p>
+        )}
+
         <label className="block text-xs font-semibold text-slate-700">
           Link data dukung (Google Drive) <span className="text-red-500">*</span>
           <input
@@ -691,83 +637,6 @@ function ManrisFormModal({
           Nama Anda tercatat sebagai penginput laporan ini.
         </p>
       </div>
-    </Modal>
-  );
-}
-
-function DetailModal({ item, onClose, onEdit }: { item: ManrisProposalItem; onClose: () => void; onEdit?: () => void }) {
-  const [downloading, setDownloading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const download = async () => {
-    if (!item.notulensi_file) return;
-    setDownloading(true);
-    setError(null);
-    try {
-      await simanrisApi.downloadManrisNotulensi(item.id, item.notulensi_file.original_name ?? "notulensi");
-    } catch (err) {
-      setError(extractApiErrorMessage(err, "Gagal mengunduh berkas notulensi."));
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  const row = (label: string, value: React.ReactNode) => (
-    <div className="grid gap-1 py-2 sm:grid-cols-[180px_1fr]">
-      <dt className="text-xs font-semibold text-slate-500">{label}</dt>
-      <dd className="text-sm text-slate-900">{value}</dd>
-    </div>
-  );
-
-  return (
-    <Modal
-      wide
-      title={`Usulan Manris — ${item.function_name}`}
-      subtitle={item.period_name ?? undefined}
-      onClose={onClose}
-      footer={
-        <>
-          {onEdit && (
-            <button type="button" onClick={onEdit} className={secondaryButton}>
-              <Pencil className="h-4 w-4" /> Ubah
-            </button>
-          )}
-          <button type="button" onClick={onClose} className={primaryButton}>
-            Tutup
-          </button>
-        </>
-      }
-    >
-      {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
-      <dl className="divide-y divide-slate-100">
-        {row("Jumlah risiko", <span className="font-semibold">{item.total_risks}</span>)}
-        {row("Perubahan", changeSummaryText(item))}
-        {item.change_summary && row("Ringkasan perubahan", <span className="whitespace-pre-line">{item.change_summary}</span>)}
-        {row("Link data dukung", <SafeLink href={item.supporting_drive_link}>Buka folder data dukung</SafeLink>)}
-        {row("Notulensi (teks)", item.notulensi_text ? <span className="whitespace-pre-line">{item.notulensi_text}</span> : "-")}
-        {row("Link notulensi", <SafeLink href={item.notulensi_link}>Buka link notulensi</SafeLink>)}
-        {row(
-          "Berkas notulensi",
-          item.notulensi_file ? (
-            <button type="button" onClick={() => void download()} disabled={downloading} className="inline-flex items-center gap-1.5 font-medium text-[#005baa] hover:underline">
-              {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-              {item.notulensi_file.original_name}
-            </button>
-          ) : (
-            "-"
-          )
-        )}
-        {row(
-          "Status",
-          <span className="flex flex-wrap items-center gap-2">
-            <VerificationPill status={item.verification_status} />
-            {item.verified_by_name && <span className="text-xs text-slate-500">oleh {item.verified_by_name} · {formatDateWita(item.verified_at)}</span>}
-          </span>
-        )}
-        {item.verification_notes && row("Catatan", <span className="whitespace-pre-line">{item.verification_notes}</span>)}
-        {row("Penginput", `${item.submitted_by_name}${item.submitted_by_function_name ? ` · ${item.submitted_by_function_name}` : ""}`)}
-        {row("Terakhir diubah", `${formatDateWita(item.updated_at, true)}${item.updated_by_name ? ` oleh ${item.updated_by_name}` : ""}`)}
-      </dl>
     </Modal>
   );
 }

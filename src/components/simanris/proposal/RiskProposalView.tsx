@@ -1,13 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CalendarPlus, Download, Info, Loader2, Plus, Search, ShieldAlert, Trash2 } from "lucide-react";
+import { Download, Info, Loader2, Plus, Search, ShieldAlert, Trash2 } from "lucide-react";
 import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
 import { notifyTasksChanged } from "../layout/TaskReminder";
 import { useSimanrisActor } from "../context/SimanrisActorContext";
 import { SubmissionWindowBanner } from "./SubmissionWindowBanner";
-import { OpenPeriodModal } from "./OpenPeriodModal";
-import { SubmissionPeriodView } from "../management/SubmissionPeriodView";
+import { PeriodButtons } from "./OpenPeriodModal";
 import { useConfirm, type ConfirmOptions } from "../shared/ConfirmDialog";
 import { DecisionModal, ForwardModal, RiskProposalCard } from "./RiskProposalStages";
 import { useToast } from "../shared/Toast";
@@ -55,13 +54,13 @@ export function RiskProposalView() {
   const [exporting, setExporting] = useState(false);
 
   const [formTarget, setFormTarget] = useState<RiskProposalItem | "new" | null>(null);
-  const [openingPeriod, setOpeningPeriod] = useState(false);
   const [stage, setStage] = useState<{ type: "forward" | "decide"; item: RiskProposalItem } | null>(null);
 
   /** Muat ulang daftar periode setelah periode baru dibuka, lalu langsung tampilkan periode itu. */
-  const handlePeriodCreated = async (period: PeriodItem) => {
-    setOpeningPeriod(false);
-    toast.success(`Periode ${period.period_name} sudah dibuka.`);
+  const handlePeriodSaved = async (message: string, period?: PeriodItem) => {
+    toast.success(message);
+    setScheduleVersion((v) => v + 1);
+    if (!period) return;
     try {
       setPeriods((await simanrisApi.getMasterOptions()).periods);
     } catch {
@@ -220,9 +219,6 @@ export function RiskProposalView() {
   return (
     <div className="space-y-5">
       <SubmissionWindowBanner key={scheduleVersion} type="risk_proposal" />
-      {can("submission_period.manage") && (
-        <SubmissionPeriodView key={`jadwal-${periods.length}`} submissionType="risk_proposal" onChanged={() => setScheduleVersion((v) => v + 1)} />
-      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600">
           {summary && (
@@ -233,10 +229,12 @@ export function RiskProposalView() {
         </p>
         <div className="flex flex-wrap gap-2">
           {can("period.manage") && (
-            <button type="button" onClick={() => setOpeningPeriod(true)} disabled={periods.length === 0} className={secondaryButton}>
-              <CalendarPlus className="h-4 w-4" />
-              Buka Periode Baru
-            </button>
+            <PeriodButtons
+              periods={periods}
+              periodId={typeof filters.period_id === "number" ? filters.period_id : null}
+              onSaved={(message, created) => void handlePeriodSaved(message, created)}
+              onScheduleChanged={() => setScheduleVersion((v) => v + 1)}
+            />
           )}
           {canExport && (
             <button type="button" onClick={() => void handleExport()} disabled={exporting} className={secondaryButton}>
@@ -396,7 +394,6 @@ export function RiskProposalView() {
           onSaved={(msg) => afterChange(msg)}
         />
       )}
-      {openingPeriod && <OpenPeriodModal periods={periods} onClose={() => setOpeningPeriod(false)} onCreated={(p) => void handlePeriodCreated(p)} />}
       {stage?.type === "forward" && <ForwardModal target={stage.item} onClose={() => setStage(null)} onSaved={afterChange} />}
       {stage?.type === "decide" && <DecisionModal target={stage.item} onClose={() => setStage(null)} onSaved={afterChange} />}
     </div>

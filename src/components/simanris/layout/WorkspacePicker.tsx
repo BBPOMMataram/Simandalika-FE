@@ -18,8 +18,8 @@ export const WORKSPACE_LABELS: Record<SimanrisWorkspace, string> = {
 
 const WORKSPACE_INFO: Record<SimanrisWorkspace, { icon: typeof User; desc: string }> = {
   pic_balai: { icon: Building2, desc: "Kelola pengguna, data Excel, dan jadwal pengisian untuk semua fungsi." },
-  pimpinan: { icon: Eye, desc: "Lihat usulan risiko, rekap Manris, dan pengujian semua fungsi." },
-  katim: { icon: Users, desc: "Setujui usulan risiko dan lihat rekap Manris fungsi Anda." },
+  pimpinan: { icon: Eye, desc: "Lihat usulan risiko, Usulan Manris, dan pengujian semua fungsi." },
+  katim: { icon: Users, desc: "Setujui usulan risiko dan isi Usulan Manris fungsi Anda." },
   pic_fungsi: { icon: ClipboardCheck, desc: "Proses usulan risiko dan isi hasil pengujian fungsi Anda." },
   pegawai: { icon: User, desc: "Isi survei dan ajukan usulan risiko." },
 };

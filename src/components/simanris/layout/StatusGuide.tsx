@@ -4,7 +4,7 @@ import { CircleHelp } from "lucide-react";
 import { Modal, primaryButton } from "../proposal/shared";
 import { RISK_PROPOSAL_STATUS_STYLES } from "../proposal/RiskProposalStages";
 import { TESTING_STATUS_STYLES } from "../testing/testing-status-badge";
-import { RISK_PROPOSAL_STATUS_LABELS, TESTING_STATUS_LABELS } from "../types";
+import { MANRIS_VERIFICATION_LABELS, MANRIS_VERIFICATION_STYLES, RISK_PROPOSAL_STATUS_LABELS, TESTING_STATUS_LABELS } from "../types";
 
 type GuideItem = { label: string; style: string; text: string };
 
@@ -17,6 +17,12 @@ const proposal = (status: keyof typeof RISK_PROPOSAL_STATUS_LABELS, text: string
 const testing = (status: keyof typeof TESTING_STATUS_LABELS, text: string): GuideItem => ({
   label: TESTING_STATUS_LABELS[status],
   style: TESTING_STATUS_STYLES[status],
+  text,
+});
+
+const manris = (status: keyof typeof MANRIS_VERIFICATION_LABELS, text: string): GuideItem => ({
+  label: MANRIS_VERIFICATION_LABELS[status],
+  style: MANRIS_VERIFICATION_STYLES[status],
   text,
 });
 
@@ -45,7 +51,11 @@ const TESTING_GUIDE: GuideItem[] = [
 
 const GUIDES: Record<string, GuideItem[]> = {
   "/simanris/usulan-risiko": PROPOSAL_GUIDE,
-  "/simanris/usulan-manris": [APPROVED, MANAGED],
+  "/simanris/usulan-manris": [
+    manris("pending", "Usulan Manris sudah diisi Katim dan menunggu diperiksa PIC Balai."),
+    manris("verified", "Usulan Manris sudah diperiksa dan disetujui PIC Balai."),
+    manris("revision", "PIC Balai meminta isiannya diperbaiki, lihat catatannya."),
+  ],
   "/simanris/entry-pengujian": TESTING_GUIDE,
   "/simanris/daftar-entry-pengujian": TESTING_GUIDE,
 };

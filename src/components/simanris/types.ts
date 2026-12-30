@@ -1350,13 +1350,44 @@ export interface RiskProposalDecisionPayload {
 export interface ManrisRecapData {
   period: { id: number; period_name: string };
   high_level_min: number;
-  functions: {
-    function_id: number;
-    function_name: string;
-    approved: { id: number; risk_description: string; inherent_level: number; residual_level: number; minutes_link: string | null }[];
-    managed_count: number;
-    minutes_links: string[];
-  }[];
+  /** Periode acuan. register = Excel resmi, report = Usulan Manris periode itu. */
+  reference_period: { id: number; period_name: string; source: "register" | "report" } | null;
+  functions: ManrisRecapFunction[];
+}
+
+/** Hasil rapat satu usulan risiko: tingkat Balai atau dikelola fungsi. */
+export interface ManrisRecapDecision {
+  id: number;
+  risk_description: string;
+  cause: string;
+  potential_impact: string | null;
+  inherent_level: number;
+  residual_level: number;
+  treatment: string | null;
+  target_date: string | null;
+  expectation: string | null;
+  minutes_link: string | null;
+}
+
+export interface ManrisRecapFunction {
+  function_id: number;
+  function_name: string;
+  /** null = belum diketahui. */
+  reference_total: number | null;
+  reference_risks: { id: number; risk_code: string | null; risk_event: string; inherent_level: number | null; residual_level: number | null }[];
+  report: {
+    id: number;
+    total_risks: number;
+    new_risk_count: number;
+    modified_risk_count: number;
+    change_type: ManrisChangeType;
+    change_type_label: string;
+    verification_status: ManrisVerificationStatus;
+  } | null;
+  approved: ManrisRecapDecision[];
+  managed: ManrisRecapDecision[];
+  managed_count: number;
+  minutes_links: string[];
 }
 
 export interface RiskProposalSummary {
@@ -1415,6 +1446,12 @@ export const MANRIS_VERIFICATION_LABELS: Record<ManrisVerificationStatus, string
   pending: "Menunggu Tinjauan",
   verified: "Disetujui",
   revision: "Perlu Perbaikan",
+};
+
+export const MANRIS_VERIFICATION_STYLES: Record<ManrisVerificationStatus, string> = {
+  pending: "bg-slate-100 text-slate-700",
+  verified: "bg-green-100 text-green-800",
+  revision: "bg-amber-100 text-amber-800",
 };
 
 export interface ManrisProposalItem {
@@ -1512,6 +1549,8 @@ export interface ManrisProposalPayload {
 // ===================================================================== Modul PIC Balai
 
 export type SubmissionType = "survey" | "risk_proposal" | "manris_proposal";
+/** Jenis yang jadwalnya diatur bersama periode. Deadline survei diatur di kampanye survei. */
+export type ScheduleType = Exclude<SubmissionType, "survey">;
 export type SubmissionState = "upcoming" | "open" | "ended" | "closed";
 
 export const SUBMISSION_STATE_STYLES: Record<SubmissionState, string> = {

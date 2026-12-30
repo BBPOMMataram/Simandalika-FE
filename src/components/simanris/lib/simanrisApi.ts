@@ -62,6 +62,7 @@ import type {
   KatimAssignmentHistoryItem,
   KatimAssignmentListData,
   ManagedUserListData,
+  ScheduleType,
   SubmissionPeriodItem,
   SubmissionPeriodListData,
   SubmissionPeriodPayload,
@@ -414,6 +415,12 @@ export const simanrisApi = {
     return res.data.data;
   },
 
+  /** Hapus permanen; alasan wajib bila kampanye sudah berisi jawaban. */
+  async deleteSurvey(id: number, reason?: string): Promise<{ message: string }> {
+    const res = await api.delete<{ status: string; message: string }>(simanrisUrl(`/surveys/${id}`), { data: { reason: reason || null } });
+    return { message: res.data.message };
+  },
+
   async downloadSurveyExcel(id: number, year: number): Promise<void> {
     const res = await api.get(simanrisUrl(`/surveys/${id}/export-excel`), { responseType: "blob" });
     const url = URL.createObjectURL(res.data as Blob);
@@ -478,6 +485,8 @@ export const simanrisApi = {
     semester: 1 | 2;
     period_name?: string;
     high_risk_min_level?: number;
+    /** Jadwal pengisian sekaligus, "YYYY-MM-DDTHH:mm" dalam WITA. */
+    schedules?: Partial<Record<ScheduleType, { starts_at: string; ends_at: string }>>;
   }): Promise<PeriodItem> {
     const res = await api.post<SimanrisApiResponse<PeriodItem>>(
       simanrisUrl("/periods"),

@@ -73,10 +73,10 @@ export function resolveSimanrisPageMeta(
 
   if (path.startsWith("/simanris/usulan-manris")) {
     return {
-      title: "Rekap Manris",
-      breadcrumb: ["SIMANRIS", "Rekap Manris"],
+      title: "Usulan Manris",
+      breadcrumb: ["SIMANRIS", "Usulan Manris"],
       description:
-        "Hasil usulan risiko per fungsi, dihitung otomatis setelah rapat.",
+        "Laporan jumlah risiko tiap fungsi, dibandingkan dengan periode sebelumnya.",
     };
   }
 
@@ -195,7 +195,7 @@ type MenuKey = "dashboard" | "survei" | "usulan-manris" | "usulan-risiko" | "ent
 const MENU_ITEMS: Record<MenuKey, SimanrisMenuItem> = {
   dashboard: { href: "/simanris/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true, ability: "dashboard.view" },
   survei: { href: "/simanris/survei", label: "Survei MR", icon: FileText, exact: false, ability: "survey.fill" },
-  "usulan-manris": { href: "/simanris/usulan-manris", label: "Rekap Manris", icon: FileUp, exact: false, ability: "manris.view" },
+  "usulan-manris": { href: "/simanris/usulan-manris", label: "Usulan Manris", icon: FileUp, exact: false, ability: "manris.view" },
   "usulan-risiko": { href: "/simanris/usulan-risiko", label: "Usulan Risiko", icon: AlertTriangle, exact: false, ability: "proposal.view" },
   "entry-pengujian": { href: "/simanris/entry-pengujian", label: "Entry Data Pengujian", icon: ClipboardCheck, exact: false, ability: "testing.entry" },
   "tinjau-pengujian": { href: "/simanris/daftar-entry-pengujian", label: "Tinjau Pengujian", icon: ClipboardCheck, exact: false, ability: "testing.monitor" },
