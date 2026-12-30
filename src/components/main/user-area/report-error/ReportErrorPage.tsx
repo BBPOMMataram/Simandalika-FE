@@ -33,6 +33,7 @@ interface ErrorReportItem {
     user_id: string;
     site_id: number | null;
     module_name: string;
+    reported_date?: string | null;
     description: string;
     screenshot_path: string | null;
     screenshot_url: string | null;
@@ -84,6 +85,26 @@ const STATUS_META: Record<
     },
 };
 
+function getTodayDateInput(): string {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+}
+
+function formatReportDate(reportedDate?: string | null, fallbackIso?: string): string {
+    if (reportedDate && /^\d{4}-\d{2}-\d{2}/.test(reportedDate)) {
+        const [y, m, d] = reportedDate.slice(0, 10).split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        });
+    }
+    return fallbackIso ? formatDateTime(fallbackIso) : "-";
+}
+
 function formatDateTime(iso: string): string {
     try {
         return new Date(iso).toLocaleString("id-ID", {
@@ -116,6 +137,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
     const [editingItem, setEditingItem] = useState<ErrorReportItem | null>(null);
     const [selectedSiteKey, setSelectedSiteKey] = useState<string>("");
     const [customModuleName, setCustomModuleName] = useState("");
+    const [reportedDate, setReportedDate] = useState<string>(() => getTodayDateInput());
     const [description, setDescription] = useState("");
     const [existingScreenshots, setExistingScreenshots] = useState<string[]>([]);
     const [newScreenshotFiles, setNewScreenshotFiles] = useState<File[]>([]);
@@ -335,6 +357,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
         setEditingItem(null);
         setSelectedSiteKey("");
         setCustomModuleName("");
+        setReportedDate(getTodayDateInput());
         setDescription("");
         setExistingScreenshots([]);
         setNewScreenshotFiles([]);
@@ -359,6 +382,13 @@ export default function ReportErrorPage({ user }: { user: User }) {
             setSelectedSiteKey("other");
             setCustomModuleName(item.module_name || "");
         }
+        setReportedDate(
+            item.reported_date && /^\d{4}-\d{2}-\d{2}/.test(item.reported_date)
+                ? item.reported_date.slice(0, 10)
+                : item.created_at
+                ? new Date(item.created_at).toLocaleDateString("en-CA")
+                : getTodayDateInput()
+        );
         setDescription(item.description || "");
         setExistingScreenshots(getReportScreenshots(item));
         setModalOpen(true);
@@ -455,6 +485,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
         const fd = new FormData();
         if (siteId) fd.append("site_id", siteId);
         fd.append("module_name", moduleName);
+        fd.append("reported_date", reportedDate || getTodayDateInput());
         fd.append("description", cleanDesc);
 
         if (editingItem) {
@@ -742,7 +773,14 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
-                                                {formatDateTime(item.created_at)}
+                                                <div className="font-medium text-slate-700">
+                                                    {formatReportDate(item.reported_date, item.created_at)}
+                                                </div>
+                                                {item.reported_date && (
+                                                    <div className="text-[10px] text-slate-400 mt-0.5">
+                                                        Input: {formatDateTime(item.created_at)}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3.5 text-center">
                                                 {canEdit ? (
@@ -867,6 +905,20 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                     />
                                 </div>
                             )}
+
+                            {/* Tanggal Laporan / Kejadian */}
+                            <div>
+                                <label className="block font-semibold text-slate-700 mb-1.5">
+                                    Tanggal Laporan <span className="text-rose-500">*</span>
+                                </label>
+                                <input
+                                    type="date"
+                                    value={reportedDate}
+                                    onChange={(e) => setReportedDate(e.target.value)}
+                                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 text-xs text-slate-800 focus:border-[#005baa] focus:bg-white focus:outline-none transition"
+                                    required
+                                />
+                            </div>
 
                             {/* Kendala */}
                             <div>

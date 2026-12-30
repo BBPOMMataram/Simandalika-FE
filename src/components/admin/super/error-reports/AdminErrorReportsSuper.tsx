@@ -26,6 +26,7 @@ interface ErrorReportItem {
     user_id: string;
     site_id: number | null;
     module_name: string;
+    reported_date?: string | null;
     description: string;
     screenshot_path: string | null;
     screenshot_url: string | null;
@@ -76,6 +77,18 @@ function getReportScreenshots(item: ErrorReportItem): string[] {
         return item.screenshot_urls;
     }
     return item.screenshot_url ? [item.screenshot_url] : [];
+}
+
+function formatReportDate(reportedDate?: string | null, fallbackIso?: string): string {
+    if (reportedDate && /^\d{4}-\d{2}-\d{2}/.test(reportedDate)) {
+        const [y, m, d] = reportedDate.slice(0, 10).split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+        });
+    }
+    return fallbackIso ? formatDateTime(fallbackIso) : "-";
 }
 
 function formatDateTime(iso: string): string {
@@ -340,7 +353,7 @@ export default function AdminErrorReportsSuper() {
                     item.description || "-",
                     item.admin_note?.trim() || "-",
                     stLabel,
-                    formatDateTime(item.created_at),
+                    formatReportDate(item.reported_date, item.created_at),
                 ];
             });
 
@@ -670,7 +683,14 @@ export default function AdminErrorReportsSuper() {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
-                                                {formatDateTime(item.created_at)}
+                                                <div className="font-medium text-slate-700">
+                                                    {formatReportDate(item.reported_date, item.created_at)}
+                                                </div>
+                                                {item.reported_date && (
+                                                    <div className="text-[10px] text-slate-400 mt-0.5">
+                                                        Input: {formatDateTime(item.created_at)}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3.5 text-center">
                                                 {item.status === "resolved" ? (
