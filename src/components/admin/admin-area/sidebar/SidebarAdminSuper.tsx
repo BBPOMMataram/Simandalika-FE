@@ -15,7 +15,7 @@ export default function SidebarAdminSuper() {
             ? "bg-bpom-blue text-gray-100"
             : "hover:bg-gray-100 hover:text-black";
 
-    // Urut alfabetis (A-Z): Dashboard, Data Aplikasi, Data User, Dev Report, Forum, Kunjungan, Laporan Eror, Log Auth, Notifikasi (+ Pengaturan di bawah)
+    // Urut alfabetis (A-Z): Dashboard, Data Aplikasi, Data User, Dev Report, Forum, Kunjungan, Laporan Eror, Log Auth, Notifikasi, Profil (+ Pengaturan di bawah)
     const menuItems = [
         { href: "/admin/super", icon: "apps", label: "Dashboard", tip: "Dashboard Admin", superOnly: false },
         { href: "/admin/super/sites", icon: "web", label: "Data Aplikasi", tip: "Data Aplikasi (Sites)", superOnly: true },
@@ -26,6 +26,7 @@ export default function SidebarAdminSuper() {
         { href: "/admin/super/error-reports", icon: "report_gmailerrorred", label: "Laporan Eror", tip: "Laporan Eror", superOnly: true },
         { href: "/admin/super/auth-logs", icon: "history", label: "Log Auth", tip: "Log Auth", superOnly: true },
         { href: "/admin/super/notifikasi", icon: "notifications", label: "Notifikasi", tip: "Notifikasi Telegram", superOnly: false },
+        { href: "/admin/super/profile", icon: "account_circle", label: "Profil", tip: "Profil", superOnly: false },
     ]
         .filter((item) => !item.superOnly || isSuperadmin)
         .sort((a, b) => a.label.localeCompare(b.label, "id"));

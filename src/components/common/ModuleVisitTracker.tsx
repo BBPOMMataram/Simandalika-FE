@@ -14,6 +14,7 @@ const IGNORED_SEGMENTS = new Set([
     "dashboard",
     "our-apps",
     "forum",
+    "error-reports",
     "report-error",
     "notification",
     "profile",

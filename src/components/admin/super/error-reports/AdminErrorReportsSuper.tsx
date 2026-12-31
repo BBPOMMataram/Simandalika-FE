@@ -34,9 +34,17 @@ interface ErrorReportItem {
     screenshot_urls?: string[];
     status: "open" | "in_progress" | "resolved";
     admin_note: string | null;
+    responded_by?: string | null;
+    responded_at?: string | null;
     created_at: string;
     updated_at: string;
     user?: {
+        id: string;
+        name: string;
+        call_name?: string | null;
+        email?: string | null;
+    } | null;
+    responder?: {
         id: string;
         name: string;
         call_name?: string | null;
@@ -197,6 +205,9 @@ export default function AdminErrorReportsSuper() {
                     item.user?.name,
                     item.user?.call_name,
                     item.user?.email,
+                    item.responder?.name,
+                    item.responder?.call_name,
+                    item.responder?.email,
                 ]
                     .filter(Boolean)
                     .join(" ")
@@ -345,6 +356,7 @@ export default function AdminErrorReportsSuper() {
             const body = filteredReports.map((item, idx) => {
                 const reporterName = item.user?.call_name || item.user?.name || "-";
                 const reporterEmail = item.user?.email ? `\n${item.user.email}` : "";
+                const responderName = item.responder?.name || item.responder?.call_name || "-";
                 const stLabel = STATUS_META[item.status]?.label || item.status;
                 return [
                     String(idx + 1),
@@ -352,6 +364,7 @@ export default function AdminErrorReportsSuper() {
                     `${reporterName}${reporterEmail}`,
                     item.description || "-",
                     item.admin_note?.trim() || "-",
+                    responderName,
                     stLabel,
                     formatReportDate(item.reported_date, item.created_at),
                 ];
@@ -364,7 +377,8 @@ export default function AdminErrorReportsSuper() {
                     "Aplikasi / Modul",
                     "Pelapor",
                     "Uraian Kendala",
-                    "Respon Super Admin",
+                    "Respon",
+                    "Tindak Lanjut",
                     "Status",
                     "Tanggal",
                 ]],
@@ -388,15 +402,16 @@ export default function AdminErrorReportsSuper() {
                 },
                 columnStyles: {
                     0: { cellWidth: 10, halign: "center" },
-                    1: { cellWidth: 32, fontStyle: "bold" },
-                    2: { cellWidth: 42 },
-                    3: { cellWidth: 76 },
-                    4: { cellWidth: 54 },
-                    5: { cellWidth: 23, fontStyle: "bold", halign: "center" },
-                    6: { cellWidth: 32 },
+                    1: { cellWidth: 28, fontStyle: "bold" },
+                    2: { cellWidth: 38 },
+                    3: { cellWidth: 66 },
+                    4: { cellWidth: 46 },
+                    5: { cellWidth: 32 },
+                    6: { cellWidth: 21, fontStyle: "bold", halign: "center" },
+                    7: { cellWidth: 28 },
                 },
                 didParseCell: (hookData) => {
-                    if (hookData.section === "body" && hookData.column.index === 5) {
+                    if (hookData.section === "body" && hookData.column.index === 6) {
                         const raw = String(hookData.cell.raw || "");
                         if (raw === "Selesai") {
                             hookData.cell.styles.textColor = [4, 120, 87];
@@ -578,6 +593,7 @@ export default function AdminErrorReportsSuper() {
                                 <th className="px-4 py-3">Kendala &amp; Respon</th>
                                 <th className="px-4 py-3 text-center">Screenshot</th>
                                 <th className="px-4 py-3 text-center">Status</th>
+                                <th className="px-4 py-3 whitespace-nowrap">Tindak Lanjut</th>
                                 <th className="px-4 py-3 whitespace-nowrap">Tanggal</th>
                                 <th className="px-4 py-3 text-center">Aksi</th>
                             </tr>
@@ -585,13 +601,13 @@ export default function AdminErrorReportsSuper() {
                         <tbody className="divide-y divide-slate-100 text-slate-700">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={8} className="py-12 text-center text-slate-400">
+                                    <td colSpan={9} className="py-12 text-center text-slate-400">
                                         Memuat data laporan eror...
                                     </td>
                                 </tr>
                             ) : filteredReports.length === 0 ? (
                                 <tr>
-                                    <td colSpan={8} className="py-12 text-center text-slate-400">
+                                    <td colSpan={9} className="py-12 text-center text-slate-400">
                                         Tidak ada laporan eror yang sesuai filter.
                                     </td>
                                 </tr>
@@ -629,7 +645,7 @@ export default function AdminErrorReportsSuper() {
                                                 </p>
                                                 {item.admin_note && (
                                                     <div className="mt-2 rounded-lg bg-blue-50/60 border border-blue-100 px-2.5 py-1.5 text-[11px] text-slate-700">
-                                                        <strong className="text-[#005baa]">Respon Super Admin:</strong>{" "}
+                                                        <strong className="text-[#005baa]">Respon:</strong>{" "}
                                                         {item.admin_note}
                                                     </div>
                                                 )}
@@ -681,6 +697,22 @@ export default function AdminErrorReportsSuper() {
                                                     <StatusIcon className="h-3 w-3" />
                                                     {meta.label}
                                                 </span>
+                                            </td>
+                                            <td className="px-4 py-3.5 whitespace-nowrap">
+                                                {item.responder ? (
+                                                    <div>
+                                                        <div className="font-semibold text-slate-800">
+                                                            {item.responder.name || item.responder.call_name || "-"}
+                                                        </div>
+                                                        {item.responded_at && (
+                                                            <div className="text-[10px] text-slate-400 mt-0.5">
+                                                                {formatDateTime(item.responded_at)}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-slate-300">-</span>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
                                                 <div className="font-medium text-slate-700">

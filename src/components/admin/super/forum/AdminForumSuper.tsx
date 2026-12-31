@@ -154,6 +154,47 @@ export default function AdminForumSuper() {
     const [historyModalPost, setHistoryModalPost] = useState<AuditPostItem | null>(null);
     const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
+    // Modal daftar penyuka (likes) & pembagi (reposts/shares)
+    const [engagementModal, setEngagementModal] = useState<{
+        type: "likes" | "reposts";
+        postId: number;
+        loading: boolean;
+        items: { id: number; user_id: string; timestamp?: string | null; user?: AuditUser | null }[];
+        error?: string | null;
+    } | null>(null);
+
+    const openEngagementModal = async (postId: number, type: "likes" | "reposts") => {
+        setEngagementModal({ type, postId, loading: true, items: [], error: null });
+        try {
+            const endpoint =
+                type === "likes"
+                    ? `${authUrl}/api/forum/posts/${postId}/likes`
+                    : `${authUrl}/api/forum/posts/${postId}/reposts`;
+            const res = await api.get(endpoint);
+            const raw = Array.isArray(res.data?.data) ? res.data.data : [];
+            setEngagementModal({
+                type,
+                postId,
+                loading: false,
+                items: raw.map((row: any) => ({
+                    id: Number(row.id),
+                    user_id: String(row.user_id || ""),
+                    timestamp: row.liked_at || row.reposted_at || row.created_at || null,
+                    user: row.user || null,
+                })),
+                error: null,
+            });
+        } catch (err: any) {
+            setEngagementModal({
+                type,
+                postId,
+                loading: false,
+                items: [],
+                error: err?.response?.data?.message || "Gagal memuat daftar pengguna.",
+            });
+        }
+    };
+
     useEffect(() => {
         const timer = setTimeout(() => {
             setDebouncedSearch(searchInput.trim());
@@ -453,14 +494,24 @@ export default function AdminForumSuper() {
                                 {/* Footer Meta & Tombol Riwayat Edit + Komentar */}
                                 <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                                     <div className="flex items-center gap-4">
-                                        <span className="inline-flex items-center gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEngagementModal(post.id, "likes")}
+                                            className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-rose-600 hover:underline transition cursor-pointer"
+                                            title="Lihat daftar yang menyukai"
+                                        >
                                             <Heart className="h-3.5 w-3.5 text-rose-500" />
-                                            {Number(post.likes_count || 0)}
-                                        </span>
-                                        <span className="inline-flex items-center gap-1">
+                                            <span>{Number(post.likes_count || 0)} Suka</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => openEngagementModal(post.id, "reposts")}
+                                            className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-emerald-700 hover:underline transition cursor-pointer"
+                                            title="Lihat daftar yang membagikan / repost"
+                                        >
                                             <Repeat2 className="h-3.5 w-3.5 text-emerald-600" />
-                                            {Number(post.reposts_count || 0)}
-                                        </span>
+                                            <span>{Number(post.reposts_count || 0)} Share</span>
+                                        </button>
                                         <button
                                             type="button"
                                             onClick={() =>
@@ -568,6 +619,95 @@ export default function AdminForumSuper() {
                         perPageOptions={[10, 15, 25, 50]}
                         itemLabel="postingan"
                     />
+                </div>
+            )}
+
+            {/* Modal Daftar Penyuka (Like) / Pembagi (Share/Repost) */}
+            {engagementModal && (
+                <div
+                    onClick={() => setEngagementModal(null)}
+                    className="fixed inset-0 z-[75] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[2px]"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full max-w-md max-h-[82vh] flex flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
+                    >
+                        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 bg-slate-50/70">
+                            <div className="flex items-center gap-2">
+                                {engagementModal.type === "likes" ? (
+                                    <Heart className="h-4 w-4 text-rose-500" />
+                                ) : (
+                                    <Repeat2 className="h-4 w-4 text-emerald-600" />
+                                )}
+                                <h3 className="text-sm font-extrabold text-slate-900">
+                                    {engagementModal.type === "likes"
+                                        ? "Daftar yang Menyukai"
+                                        : "Daftar yang Membagikan (Share)"}
+                                </h3>
+                                {!engagementModal.loading && (
+                                    <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                                        {engagementModal.items.length}
+                                    </span>
+                                )}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setEngagementModal(null)}
+                                className="rounded-lg p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 cursor-pointer"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+
+                        <div className="p-4 overflow-y-auto divide-y divide-slate-100">
+                            {engagementModal.loading ? (
+                                <div className="py-10 text-center text-xs text-slate-400">
+                                    <span className="loading loading-spinner loading-sm text-[#005baa] mr-2"></span>
+                                    Memuat daftar pengguna...
+                                </div>
+                            ) : engagementModal.error ? (
+                                <p className="py-8 text-center text-xs text-rose-600 font-medium">
+                                    {engagementModal.error}
+                                </p>
+                            ) : engagementModal.items.length === 0 ? (
+                                <p className="py-10 text-center text-xs text-slate-400 italic">
+                                    {engagementModal.type === "likes"
+                                        ? "Belum ada yang menyukai postingan ini."
+                                        : "Belum ada yang membagikan postingan ini."}
+                                </p>
+                            ) : (
+                                engagementModal.items.map((item) => (
+                                    <div key={item.id} className="py-2.5 flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                                            <img
+                                                src={getUserPhotoUrl(item.user?.photo_path)}
+                                                alt={formatName(item.user)}
+                                                className="h-9 w-9 rounded-full object-cover border border-slate-200 shrink-0"
+                                                onError={(ev) => {
+                                                    ev.currentTarget.src = "/assets/images/noimage.webp";
+                                                }}
+                                            />
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-bold text-slate-900 truncate">
+                                                    {formatName(item.user)}
+                                                </p>
+                                                <p className="text-[11px] text-slate-500 truncate">
+                                                    {getFungsi(item.user)}
+                                                    {item.user?.email ? ` • ${item.user.email}` : ""}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        {item.timestamp && (
+                                            <span className="text-[10px] text-slate-400 whitespace-nowrap shrink-0">
+                                                {formatDateTime(item.timestamp)}
+                                            </span>
+                                        )}
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
                 </div>
             )}
 

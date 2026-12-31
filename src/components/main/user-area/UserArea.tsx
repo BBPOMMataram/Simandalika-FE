@@ -69,7 +69,7 @@ export default function UserArea() {
                         <ForumFeed user={user} />
                     }
                     {
-                        pathname === '/report-error' && user &&
+                        (pathname === '/error-reports' || pathname === '/report-error') && user &&
                         <ReportErrorPage user={user} />
                     }
                     <FooterUserArea />

@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import AdminSuper from "../super/AdminSuper";
 import AdminNotifikasiSuper from "../super/notifikasi/AdminNotifikasiSuper";
+import UserProfile from "@/components/main/user-area/profile/Profile";
 import UserSettings from "@/components/main/user-area/settings/Settings";
 import AdminUserAdminSuper from "../super/users/AdminUserAdminSuper";
 import AdminSitesSuper from "../super/sites/AdminSitesSuper";
@@ -100,6 +101,10 @@ export default function AdminAreaAdminSuper() {
                     {
                         pathname === '/admin/super/notifikasi' && user &&
                         <AdminNotifikasiSuper />
+                    }
+                    {
+                        pathname === '/admin/super/profile' && user &&
+                        <UserProfile user={user} updateCallName={setCallName} callName={callName} />
                     }
                     {
                         pathname === '/admin/super/settings' && user &&

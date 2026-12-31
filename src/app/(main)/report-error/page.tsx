@@ -1,5 +1,5 @@
-import UserArea from "@/components/main/user-area/UserArea";
+import { redirect } from "next/navigation";
 
-export default function ReportErrorRoutePage() {
-    return <UserArea />;
+export default function ReportErrorRedirectPage() {
+    redirect("/error-reports");
 }

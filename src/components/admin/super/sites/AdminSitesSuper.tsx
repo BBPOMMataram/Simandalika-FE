@@ -1,5 +1,6 @@
 "use client"
 import api from "@/utils/api"
+import ToggleSwitch from "@/components/common/ToggleSwitch"
 import { AppData } from "@/types/app-data"
 import { getSiteLinkKind, resolveSiteLink, resolveSiteLogo } from "@/utils/siteHelpers"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -655,7 +656,10 @@ export default function AdminSitesSuper() {
 
                                     <div className="mt-4">
                                         <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-400">Status Aplikasi</h4>
-                                        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5">
+                                        <div
+                                            onClick={() => setForm((f) => ({ ...f, is_active: !f.is_active }))}
+                                            className="flex cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5"
+                                        >
                                             <div>
                                                 <span className="block text-sm font-semibold text-gray-800">
                                                     {form.is_active ? "Aktif" : "Nonaktif"}
@@ -666,13 +670,12 @@ export default function AdminSitesSuper() {
                                                         : "Disembunyikan dari Landing Page & Dashboard pegawai."}
                                                 </span>
                                             </div>
-                                            <input
-                                                type="checkbox"
-                                                className="toggle toggle-success toggle-sm"
+                                            <ToggleSwitch
                                                 checked={form.is_active}
-                                                onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
+                                                onChange={(val) => setForm((f) => ({ ...f, is_active: val }))}
+                                                ariaLabel="Status Aplikasi"
                                             />
-                                        </label>
+                                        </div>
                                     </div>
                                 </div>
                             </section>

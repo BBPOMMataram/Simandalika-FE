@@ -50,7 +50,7 @@ export default function Sidebar() {
     const mobileNavItems = [
         { href: "/dashboard", icon: "dashboard", label: "Beranda" },
         { href: "/forum", icon: "forum", label: "Forum" },
-        { href: "/report-error", icon: "report_gmailerrorred", label: "Lapor" },
+        { href: "/error-reports", icon: "report_gmailerrorred", label: "Lapor" },
         { href: "/notification", icon: "notifications", label: "Notif", badge: unreadCount },
         { href: "/profile", icon: "account_circle", label: "Profil" },
     ];
@@ -81,7 +81,7 @@ export default function Sidebar() {
                     </span>
                     <span className="hidden lg:block whitespace-nowrap">Forum</span>
                 </Link>
-                <Link href={'/report-error'} className={`flex gap-2 lg:w-full tooltip tooltip-right p-2 rounded-lg ${isActive('/report-error')}`} data-tip="Lapor Eror">
+                <Link href={'/error-reports'} className={`flex gap-2 lg:w-full tooltip tooltip-right p-2 rounded-lg ${isActive('/error-reports')}`} data-tip="Lapor Eror">
                     <span className="material-symbols-outlined">
                         report_gmailerrorred
                     </span>

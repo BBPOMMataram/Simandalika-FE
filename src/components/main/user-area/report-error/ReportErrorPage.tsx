@@ -43,9 +43,17 @@ interface ErrorReportItem {
     screenshot_urls?: string[];
     status: "open" | "in_progress" | "resolved";
     admin_note: string | null;
+    responded_by?: string | null;
+    responded_at?: string | null;
     created_at: string;
     updated_at: string;
     user?: {
+        id: string;
+        name: string;
+        call_name?: string | null;
+        email?: string | null;
+    } | null;
+    responder?: {
         id: string;
         name: string;
         call_name?: string | null;
@@ -368,6 +376,8 @@ export default function ReportErrorPage({ user }: { user: User }) {
                     item.admin_note,
                     item.user?.name,
                     item.user?.call_name,
+                    item.responder?.name,
+                    item.responder?.call_name,
                 ]
                     .filter(Boolean)
                     .join(" ")
@@ -399,6 +409,8 @@ export default function ReportErrorPage({ user }: { user: User }) {
                     item.user?.name,
                     item.user?.call_name,
                     item.user?.email,
+                    item.responder?.name,
+                    item.responder?.call_name,
                 ]
                     .filter(Boolean)
                     .join(" ")
@@ -846,6 +858,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                         <th className="px-4 py-3">Kendala</th>
                                         <th className="px-4 py-3 text-center">Screenshot</th>
                                         <th className="px-4 py-3 text-center">Status</th>
+                                        <th className="px-4 py-3 whitespace-nowrap">Tindak Lanjut</th>
                                         <th className="px-4 py-3 whitespace-nowrap">Tanggal</th>
                                         <th className="px-4 py-3 text-center">Aksi</th>
                                     </tr>
@@ -853,7 +866,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                 <tbody className="divide-y divide-slate-100 text-slate-700">
                                     {filteredPicReports.length === 0 ? (
                                         <tr>
-                                            <td colSpan={8} className="py-10 text-center text-slate-400">
+                                            <td colSpan={9} className="py-10 text-center text-slate-400">
                                                 Tidak ada laporan yang cocok dengan filter.
                                             </td>
                                         </tr>
@@ -887,7 +900,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                                         </p>
                                                         {item.admin_note && (
                                                             <div className="mt-2 rounded-lg bg-blue-50/60 border border-blue-100 px-2.5 py-1.5 text-[11px] text-slate-700">
-                                                                <strong className="text-[#005baa]">Respon PIC / Admin:</strong>{" "}
+                                                                <strong className="text-[#005baa]">Respon:</strong>{" "}
                                                                 {item.admin_note}
                                                             </div>
                                                         )}
@@ -931,6 +944,22 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                                             <StatusIcon className="h-3 w-3" />
                                                             {meta.label}
                                                         </span>
+                                                    </td>
+                                                    <td className="px-4 py-3.5 whitespace-nowrap">
+                                                        {item.responder ? (
+                                                            <div>
+                                                                <div className="font-semibold text-slate-800">
+                                                                    {item.responder.name || item.responder.call_name || "-"}
+                                                                </div>
+                                                                {item.responded_at && (
+                                                                    <div className="text-[10px] text-slate-400 mt-0.5">
+                                                                        {formatDateTime(item.responded_at)}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        ) : (
+                                                            <span className="text-slate-300">-</span>
+                                                        )}
                                                     </td>
                                                     <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
                                                         <div className="font-medium text-slate-700">
@@ -1023,6 +1052,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                 <th className="px-4 py-3">Kendala</th>
                                 <th className="px-4 py-3 text-center">Screenshot</th>
                                 <th className="px-4 py-3 text-center">Status</th>
+                                <th className="px-4 py-3 whitespace-nowrap">Tindak Lanjut</th>
                                 <th className="px-4 py-3 whitespace-nowrap">Tanggal</th>
                                 <th className="px-4 py-3 text-center">Aksi</th>
                             </tr>
@@ -1031,7 +1061,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                             {loading ? (
                                 <tr>
                                     <td
-                                        colSpan={7}
+                                        colSpan={8}
                                         className="py-12 text-center text-slate-400"
                                     >
                                         Memuat data laporan eror...
@@ -1040,7 +1070,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                             ) : filteredReports.length === 0 ? (
                                 <tr>
                                     <td
-                                        colSpan={7}
+                                        colSpan={8}
                                         className="py-12 text-center text-slate-400"
                                     >
                                         <div className="flex flex-col items-center gap-2">
@@ -1089,7 +1119,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                                 </p>
                                                 {item.admin_note && (
                                                     <div className="mt-2 rounded-lg bg-blue-50/60 border border-blue-100 px-2.5 py-1.5 text-[11px] text-slate-700">
-                                                        <strong className="text-[#005baa]">Respon Administrator:</strong>{" "}
+                                                        <strong className="text-[#005baa]">Respon:</strong>{" "}
                                                         {item.admin_note}
                                                     </div>
                                                 )}
@@ -1141,6 +1171,22 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                                     <StatusIcon className="h-3 w-3" />
                                                     {meta.label}
                                                 </span>
+                                            </td>
+                                            <td className="px-4 py-3.5 whitespace-nowrap">
+                                                {item.responder ? (
+                                                    <div>
+                                                        <div className="font-semibold text-slate-800">
+                                                            {item.responder.name || item.responder.call_name || "-"}
+                                                        </div>
+                                                        {item.responded_at && (
+                                                            <div className="text-[10px] text-slate-400 mt-0.5">
+                                                                {formatDateTime(item.responded_at)}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-slate-300">-</span>
+                                                )}
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
                                                 <div className="font-medium text-slate-700">

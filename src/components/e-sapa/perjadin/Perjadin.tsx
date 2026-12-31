@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import dayjs from "dayjs";
 import 'dayjs/locale/id';
 import SearchableSelect from "@/components/e-sapa/common/SearchableSelect";
+import ToggleSwitch from "@/components/common/ToggleSwitch";
 
 dayjs.locale('id');
 
@@ -339,14 +340,11 @@ export default function PerjadinComponent({ formOnly = false }: { formOnly?: boo
                                                 <h3 className="font-bold text-teal-800 text-xs">Mode Penugasan Luar Daerah</h3>
                                                 <p className="text-[10px] text-teal-600">Aktifkan jika menggunakan &gt; 1 moda transportasi.</p>
                                             </div>
-                                            <label className="cursor-pointer">
-                                                <input
-                                                    type="checkbox"
-                                                    className="toggle toggle-success toggle-sm"
-                                                    checked={isLuarDaerah}
-                                                    onChange={(e) => setIsLuarDaerah(e.target.checked)}
-                                                />
-                                            </label>
+                                            <ToggleSwitch
+                                                checked={isLuarDaerah}
+                                                onChange={(val) => setIsLuarDaerah(val)}
+                                                ariaLabel="Mode Penugasan Luar Daerah"
+                                            />
                                         </div>
                                     </div>
                                 )}

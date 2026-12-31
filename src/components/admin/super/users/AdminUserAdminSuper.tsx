@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { Eye, KeyRound, Pencil, PenTool, Plus, RotateCcw, Search, Trash2, Upload, X } from "lucide-react"
 import SignatureCanvas from "react-signature-canvas"
 import { getUserPhotoUrl } from "@/utils/userPhoto"
+import ToggleSwitch from "@/components/common/ToggleSwitch"
 
 const AUTH_URL = process.env.NEXT_PUBLIC_BACKEND_URL_AUTH
 
@@ -166,6 +167,7 @@ export default function AdminUserAdminSuper() {
     const signatureCanvasRef = useRef<any>(null)
     const [resetTarget, setResetTarget] = useState<UserRow | null>(null)
     const [resetting, setResetting] = useState(false)
+    const [togglingStatusId, setTogglingStatusId] = useState<string | null>(null)
     const [saving, setSaving] = useState(false)
     const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -265,6 +267,45 @@ export default function AdminUserAdminSuper() {
         })
     }
 
+    const handleToggleStatus = async (u: UserRow) => {
+        if (togglingStatusId === u.id || u.id === myIdRef.current) return
+        const nextActive = !Boolean(u.is_active)
+        setTogglingStatusId(u.id)
+
+        // Optimistic update langsung di tabel tanpa konfirmasi
+        setUsers((prev: any) =>
+            prev
+                ? {
+                      ...prev,
+                      data: (prev.data || []).map((row: UserRow) =>
+                          row.id === u.id ? { ...row, is_active: nextActive } : row
+                      ),
+                  }
+                : prev
+        )
+
+        try {
+            await api.patch(`${AUTH_URL}/api/super/users/${u.id}`, { is_active: nextActive })
+            notify(true, `Status "${u.name}" diubah menjadi ${nextActive ? "Aktif" : "Nonaktif"}.`)
+        } catch (e: any) {
+            // Revert bila gagal
+            setUsers((prev: any) =>
+                prev
+                    ? {
+                          ...prev,
+                          data: (prev.data || []).map((row: UserRow) =>
+                              row.id === u.id ? { ...row, is_active: !nextActive } : row
+                          ),
+                      }
+                    : prev
+            )
+            const msg = e?.response?.data?.message || "Gagal mengubah status akun."
+            notify(false, String(msg))
+        } finally {
+            setTogglingStatusId(null)
+        }
+    }
+
     const handleConfirmResetPassword = async () => {
         if (!resetTarget || resetting) return
         setResetting(true)
@@ -302,7 +343,6 @@ export default function AdminUserAdminSuper() {
             fd.append("phone", form.phone.trim())
             fd.append("address", form.address.trim())
             if (form.role_id) fd.append("role_id", String(Number(form.role_id)))
-            fd.append("is_active", form.is_active ? "1" : "0")
             fd.append("sync_sites", "1")
             form.site_ids.forEach((sid) => fd.append("site_ids[]", String(sid)))
 
@@ -704,15 +744,28 @@ export default function AdminUserAdminSuper() {
                                                 )}
                                             </td>
                                             <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                                                <span
-                                                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
-                                                        u.is_active
-                                                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                                            : "border-rose-200 bg-rose-50 text-rose-700"
-                                                    }`}
-                                                >
-                                                    {u.is_active ? "Aktif" : "Nonaktif"}
-                                                </span>
+                                                <div className="inline-flex items-center justify-center gap-2">
+                                                    <ToggleSwitch
+                                                        checked={Boolean(u.is_active)}
+                                                        disabled={togglingStatusId === u.id || u.id === myIdRef.current}
+                                                        onChange={() => handleToggleStatus(u)}
+                                                        ariaLabel={`Ubah status ${u.name}`}
+                                                        title={
+                                                            u.id === myIdRef.current
+                                                                ? "Tidak dapat menonaktifkan akun sendiri"
+                                                                : u.is_active
+                                                                ? "Klik untuk nonaktifkan akun"
+                                                                : "Klik untuk aktifkan akun"
+                                                        }
+                                                    />
+                                                    <span
+                                                        className={`text-[11px] font-bold min-w-[48px] text-left ${
+                                                            u.is_active ? "text-emerald-700" : "text-rose-600"
+                                                        }`}
+                                                    >
+                                                        {u.is_active ? "Aktif" : "Nonaktif"}
+                                                    </span>
+                                                </div>
                                             </td>
                                             <td className="px-4 py-3.5 text-center">
                                                 <div className="inline-flex items-center justify-center gap-1.5">
@@ -1261,27 +1314,6 @@ export default function AdminUserAdminSuper() {
                                 )}
                             </div>
 
-                            {/* Status Aktif */}
-                            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3">
-                                <div>
-                                    <p className="text-xs font-bold text-slate-800">Status Akun</p>
-                                    <p className="text-[11px] text-slate-500">
-                                        Akun nonaktif tidak dapat login ke portal SI MANDALIKA.
-                                    </p>
-                                </div>
-                                <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
-                                    <input
-                                        type="checkbox"
-                                        className="toggle toggle-success toggle-sm"
-                                        checked={form.is_active}
-                                        onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))}
-                                    />
-                                    <span className={`text-xs font-bold ${form.is_active ? "text-emerald-700" : "text-rose-600"}`}>
-                                        {form.is_active ? "Aktif" : "Nonaktif"}
-                                    </span>
-                                </label>
-                            </div>
-
                             {/* Akses Aplikasi */}
                             <div>
                                 <div className="flex items-center justify-between mb-2">
@@ -1559,12 +1591,18 @@ export default function AdminUserAdminSuper() {
                             </div>
 
                             <div className="form-control col-span-full">
-                                <label className="label cursor-pointer justify-start gap-4">
+                                <div className="flex items-center gap-3 py-1">
                                     <span className="label-text font-medium">Status Aktif</span>
-                                    <input type="checkbox" className="toggle toggle-success" checked={createForm.is_active}
-                                        onChange={e => setCreateForm(f => ({ ...f, is_active: e.target.checked }))} />
-                                    <span className="label-text-alt">{createForm.is_active ? "Aktif" : "Nonaktif"}</span>
-                                </label>
+                                    <ToggleSwitch
+                                        size="md"
+                                        checked={createForm.is_active}
+                                        onChange={(val) => setCreateForm(f => ({ ...f, is_active: val }))}
+                                        ariaLabel="Status Aktif"
+                                    />
+                                    <span className={`text-xs font-bold ${createForm.is_active ? "text-emerald-700" : "text-rose-600"}`}>
+                                        {createForm.is_active ? "Aktif" : "Nonaktif"}
+                                    </span>
+                                </div>
                             </div>
                             <div className="col-span-full">
                                 <label className="label"><span className="label-text font-medium">Akses Aplikasi</span></label>
