@@ -31,10 +31,15 @@ export function RiskProposalCard({ item, actions }: { item: RiskProposalItem; ac
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${RISK_PROPOSAL_STATUS_STYLES[item.status]}`}>{item.status_label}</span>
           <span className="text-xs font-semibold text-slate-600">{item.function_name}</span>
+          {item.proposal_type_label && (
+            <span className="rounded-full bg-[#eef5fc] px-2.5 py-0.5 text-xs font-semibold text-[#004281]">{item.proposal_type_label}</span>
+          )}
           {item.is_mine && <span className="text-xs text-slate-500">Usulan saya</span>}
         </div>
         <div className="flex flex-wrap gap-2">{actions}</div>
       </div>
+
+      <OldRisk item={item} />
 
       <dl className="mt-3 grid gap-3 md:grid-cols-3">
         <Field label="Risiko" strong>{item.draft_risk_description ?? item.risk_description}</Field>
@@ -79,6 +84,28 @@ export function RiskProposalCard({ item, actions }: { item: RiskProposalItem; ac
         <DocLink href={item.minutes_link}>Notulensi</DocLink>
       </div>
     </article>
+  );
+}
+
+/** Risiko lama yang di-update, supaya bisa dibandingkan dengan uraian terbarunya. */
+function OldRisk({ item }: { item: RiskProposalItem }) {
+  if (!item.reference_risk_event) return null;
+  if (item.proposal_type === "same") {
+    return (
+      <p className="mt-3 text-xs text-slate-600">
+        Diambil dari risiko lama{item.reference_period_name ? `, ${item.reference_period_name}` : ""}
+        {item.reference_risk_code ? ` (${item.reference_risk_code})` : ""}, tanpa perubahan.
+      </p>
+    );
+  }
+  return (
+    <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
+      <p className="font-semibold text-slate-500">
+        Risiko lama{item.reference_period_name ? `, ${item.reference_period_name}` : ""}
+        {item.reference_risk_code ? ` (${item.reference_risk_code})` : ""}
+      </p>
+      <p className="mt-0.5 whitespace-pre-line text-sm">{item.reference_risk_event}</p>
+    </div>
   );
 }
 
@@ -216,6 +243,7 @@ export function ForwardModal({ target, onClose, onSaved }: StageProps) {
           </p>
         )}
         {form.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{form.error}</p>}
+        <OldRisk item={target} />
         <label className={labelClass}>
           Uraian risiko
           <textarea rows={3} maxLength={5000} value={risk} onChange={(e) => setRisk(e.target.value)} className={fieldClass} />

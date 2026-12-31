@@ -46,7 +46,7 @@ type StatusFilter = ManrisVerificationStatus | "none" | "";
 /**
  * Menu Usulan Manris (/simanris/usulan-manris) — laporan inisiasi manajemen risiko per fungsi.
  * - Katim terikat pada fungsinya: hanya dapat mengisi/mengubah Usulan Manris untuk fungsi itu. Admin MR: semua fungsi.
- * - Pimpinan: lihat & ekspor saja.
+ * - Pimpinan: lihat & ekspor saja. PIC Fungsi: lihat saja, hanya fungsinya.
  * - Ubah/hapus: penginput, Katim fungsi itu, PIC fungsi, Admin MR. Ubah status: PIC Balai.
  * Satu laporan per fungsi per periode; aturan ditegakkan ulang di backend.
  * Satu tabel per periode, satu baris per fungsi: acuan periode sebelumnya, isian Katim, dan hasil rapat.
@@ -173,6 +173,7 @@ export function ManrisProposalView() {
     if (canCreate) return null;
     if (me?.is_katim && !me.is_pimpinan && !me.simanris_function_id) return "Fungsi Anda belum terdeteksi sehingga belum dapat mengisi Usulan Manris. Hubungi PIC Balai.";
     if (me?.is_pimpinan) return "Pimpinan memiliki akses lihat dan ekspor pada Usulan Manris.";
+    if (me?.is_tim_manris) return "PIC Fungsi dapat melihat Usulan Manris fungsinya. Pengisiannya oleh Katim.";
     return "Akun Anda hanya memiliki akses lihat pada Usulan Manris.";
   }, [canCreate, me]);
 

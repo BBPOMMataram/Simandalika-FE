@@ -206,7 +206,8 @@ const ROLE_MENUS: Record<SimanrisActorRole, MenuKey[]> = {
   // Deadline diatur di menu masing-masing (Survei MR, Usulan Manris, Usulan Risiko).
   pic_balai: ["dashboard", "survei", "kelola-user", "usulan-manris", "usulan-risiko", "tinjau-pengujian", "upload-excel"],
   katim: ["dashboard", "survei", "usulan-manris", "usulan-risiko"],
-  pic_fungsi: ["dashboard", "survei", "entry-pengujian", "usulan-risiko"],
+  // Usulan Manris: PIC Fungsi hanya melihat milik fungsinya.
+  pic_fungsi: ["dashboard", "survei", "usulan-manris", "usulan-risiko", "entry-pengujian"],
   pegawai: ["dashboard", "survei", "usulan-risiko"],
   // Hanya melihat: tombol aksi tidak muncul dan ditolak server.
   pimpinan: ["dashboard", "survei", "usulan-manris", "usulan-risiko", "tinjau-pengujian"],

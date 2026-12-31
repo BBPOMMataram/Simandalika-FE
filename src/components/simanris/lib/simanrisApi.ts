@@ -42,6 +42,7 @@ import type {
   RiskProposalFilters,
   RiskProposalItem,
   RiskProposalListData,
+  ReferenceRiskData,
   RiskProposalPayload,
   RiskProposalDecisionPayload,
   ManrisRecapData,
@@ -261,6 +262,14 @@ export const simanrisApi = {
   async listRiskProposals(filters: RiskProposalFilters = {}): Promise<RiskProposalListData> {
     const res = await api.get<SimanrisApiResponse<RiskProposalListData>>(simanrisUrl("/risk-proposals"), {
       params: cleanParams({ ...filters, mine_only: filters.mine_only ? 1 : undefined }),
+    });
+    return res.data.data;
+  },
+
+  /** Daftar risiko lama satu fungsi, untuk usulan jenis update. */
+  async getReferenceRisks(periodId: number, functionId: number): Promise<ReferenceRiskData> {
+    const res = await api.get<SimanrisApiResponse<ReferenceRiskData>>(simanrisUrl("/risk-proposals/reference-risks"), {
+      params: { period_id: periodId, function_id: functionId },
     });
     return res.data.data;
   },

@@ -1289,6 +1289,14 @@ export interface RiskProposalItem {
   function_id: number;
   function_code: string | null;
   function_name: string | null;
+  /** null = usulan sebelum ada pilihan jenis. */
+  proposal_type: RiskProposalType | null;
+  proposal_type_label: string | null;
+  /** Salinan risiko lama yang dipilih. */
+  reference_risk_id: number | null;
+  reference_risk_code: string | null;
+  reference_risk_event: string | null;
+  reference_period_name: string | null;
   risk_description: string;
   cause_or_reason: string;
   potential_impact: string | null;
@@ -1426,7 +1434,28 @@ export interface RiskProposalFilters {
   per_page?: number;
 }
 
+/** Risiko lama yang bisa dipilih pada usulan jenis update dan sama. */
+export interface ReferenceRiskItem {
+  id: number;
+  risk_code: string | null;
+  risk_event: string;
+  risk_cause: string | null;
+  potential_impact: string | null;
+  inherent_level: number | null;
+  residual_level: number | null;
+}
+
+export interface ReferenceRiskData {
+  period_name: string | null;
+  risks: ReferenceRiskItem[];
+}
+
+/** same = risiko lama diusulkan lagi tanpa perubahan data. */
+export type RiskProposalType = "new" | "update" | "same";
+
 export interface RiskProposalPayload {
+  proposal_type: RiskProposalType;
+  reference_risk_id: number | null;
   period_id: number;
   function_id: number;
   risk_description: string;

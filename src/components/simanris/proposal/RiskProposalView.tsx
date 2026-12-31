@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, Info, Loader2, Plus, Search, ShieldAlert, Trash2 } from "lucide-react";
 import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
 import { notifyTasksChanged } from "../layout/TaskReminder";
@@ -14,11 +14,14 @@ import { useUnsavedChanges } from "../shared/useUnsavedChanges";
 import {
   RISK_PROPOSAL_STATUS_LABELS,
   type PeriodItem,
+  type ReferenceRiskData,
+  type ReferenceRiskItem,
   type RiskFunctionItem,
   type RiskProposalFilters,
   type RiskProposalItem,
   type RiskProposalListData,
   type RiskProposalStatus,
+  type RiskProposalType,
 } from "../types";
 import {
   FieldError,
@@ -400,6 +403,17 @@ export function RiskProposalView() {
   );
 }
 
+const riskOptionLabel = (r: Pick<ReferenceRiskItem, "risk_code" | "risk_event">) => {
+  const text = `${r.risk_code ? `${r.risk_code} · ` : ""}${r.risk_event.replace(/\s+/g, " ")}`;
+  return text.length > 110 ? `${text.slice(0, 110)}…` : text;
+};
+
+const TYPE_OPTIONS: [RiskProposalType, string][] = [
+  ["new", "Risiko baru"],
+  ["update", "Update risiko lama"],
+  ["same", "Sama, tidak berubah"],
+];
+
 function RiskProposalFormModal({
   target,
   periods,
@@ -419,6 +433,9 @@ function RiskProposalFormModal({
 }) {
   const [periodId, setPeriodId] = useState<number | "">(target?.period_id ?? defaultPeriodId ?? "");
   const [functionId, setFunctionId] = useState<number | "">(target?.function_id ?? defaultFunctionId ?? "");
+  const [type, setType] = useState<RiskProposalType>(target?.proposal_type ?? "new");
+  const [referenceId, setReferenceId] = useState<number | "">(target?.reference_risk_id ?? "");
+  const [reference, setReference] = useState<{ key: string; data: ReferenceRiskData | null; failed: boolean } | null>(null);
   const [risk, setRisk] = useState(target?.risk_description ?? "");
   const [cause, setCause] = useState(target?.cause_or_reason ?? "");
   const [impact, setImpact] = useState(target?.potential_impact ?? "");
@@ -433,9 +450,58 @@ function RiskProposalFormModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
+  // Daftar risiko lama mengikuti periode dan fungsi yang dipilih.
+  const usesOld = type !== "new";
+  const referenceKey = usesOld && periodId !== "" && functionId !== "" ? `${periodId}-${functionId}` : null;
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!referenceKey || periodId === "" || functionId === "") return;
+    let alive = true;
+    setReference(null);
+    simanrisApi
+      .getReferenceRisks(periodId, functionId)
+      .then((data) => alive && setReference({ key: referenceKey, data, failed: false }))
+      .catch(() => alive && setReference({ key: referenceKey, data: null, failed: true }));
+    return () => {
+      alive = false;
+    };
+  }, [referenceKey, periodId, functionId, attempt]);
+
+  const loaded = reference?.key === referenceKey ? reference : null;
+  const risks = useMemo<ReferenceRiskItem[]>(() => {
+    const list = loaded?.data?.risks ?? [];
+    // Pilihan yang sudah tersimpan tetap tampil walau daftarnya sudah berganti.
+    if (!loaded?.data || !target?.reference_risk_id || !target.reference_risk_event || list.some((r) => r.id === target.reference_risk_id)) return list;
+    if (target.period_id !== periodId || target.function_id !== functionId) return list;
+    return [
+      { id: target.reference_risk_id, risk_code: target.reference_risk_code, risk_event: target.reference_risk_event, risk_cause: target.proposal_type === "same" ? target.cause_or_reason : null, potential_impact: target.proposal_type === "same" ? target.potential_impact : null, inherent_level: null, residual_level: null },
+      ...list,
+    ];
+  }, [loaded, target, periodId, functionId]);
+  const picked = usesOld ? risks.find((r) => r.id === referenceId) ?? null : null;
+
+  // Jenis "sama": penyebab hanya ditanyakan bila di data lama kosong.
+  const needsCause = type !== "same" || Boolean(picked && !picked.risk_cause?.trim());
+
+  /** Isi form dari risiko lama. Tulisan yang sudah diketik sendiri tidak ditimpa. */
+  const pickReference = (next: ReferenceRiskItem | null) => {
+    const swap = (value: string, before: string | null | undefined, after: string | null | undefined) =>
+      value.trim() === "" || value === (before ?? "").slice(0, 5000) ? (after ?? "").slice(0, 5000) : value;
+    setRisk((v) => swap(v, picked?.risk_event, next?.risk_event));
+    setCause((v) => swap(v, picked?.risk_cause, next?.risk_cause));
+    setImpact((v) => swap(v, picked?.potential_impact, next?.potential_impact));
+    setReferenceId(next?.id ?? "");
+    setErrors((e) => ({ ...e, reference_risk_id: "" }));
+  };
+
   const submit = async () => {
-    if (periodId === "" || functionId === "") {
-      setErrors({ ...(periodId === "" ? { period_id: "Periode wajib dipilih." } : {}), ...(functionId === "" ? { function_id: "Fungsi wajib dipilih." } : {}) });
+    const local: Record<string, string> = {};
+    if (periodId === "") local.period_id = "Periode wajib dipilih.";
+    if (functionId === "") local.function_id = "Fungsi wajib dipilih.";
+    if (usesOld && !picked) local.reference_risk_id = "Pilih risiko lamanya dulu.";
+    if (type === "same" && needsCause && !cause.trim() && picked) local.cause_or_reason = "Penyebab di data lama kosong. Isi dulu penyebabnya.";
+    if (Object.keys(local).length > 0 || periodId === "" || functionId === "") {
+      setErrors(local);
       return;
     }
     const ok = await confirmAction({
@@ -444,6 +510,7 @@ function RiskProposalFormModal({
       details: [
         { label: "Fungsi", value: functions.find((fn) => fn.id === functionId)?.name ?? "-" },
         { label: "Periode", value: periods.find((p) => p.id === periodId)?.period_name ?? "-" },
+        { label: "Jenis", value: TYPE_OPTIONS.find(([v]) => v === type)?.[1] ?? "-" },
       ],
       message: target ? undefined : "Usulan dikirim ke PIC Fungsi tujuan. Nama Anda tercatat sebagai pengusul.",
     });
@@ -451,7 +518,7 @@ function RiskProposalFormModal({
     setSaving(true);
     setErrors({});
     setError(null);
-    const payload = { period_id: periodId, function_id: functionId, risk_description: risk, cause_or_reason: cause, potential_impact: impact || null, related_issue: issue || null };
+    const payload = { period_id: periodId, function_id: functionId, proposal_type: type, reference_risk_id: picked?.id ?? null, risk_description: risk, cause_or_reason: needsCause ? cause : "", potential_impact: impact || null, related_issue: issue || null };
     try {
       if (target) {
         await simanrisApi.updateRiskProposal(target.id, payload);
@@ -468,6 +535,9 @@ function RiskProposalFormModal({
     }
   };
 
+  const radioCard = (active: boolean) =>
+    `flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${active ? "border-[#005baa] bg-blue-50 font-semibold text-[#004281]" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`;
+
   return (
     <Modal
       title={target ? "Ubah Usulan Risiko" : "Ajukan Usulan Risiko"}
@@ -478,7 +548,7 @@ function RiskProposalFormModal({
           <button type="button" onClick={() => void requestClose()} className={secondaryButton}>
             Batal
           </button>
-          <button type="button" onClick={() => void submit()} disabled={saving || !risk.trim() || !cause.trim()} className={primaryButton}>
+          <button type="button" onClick={() => void submit()} disabled={saving || (type !== "same" && (!risk.trim() || !cause.trim()))} className={primaryButton}>
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {target ? "Simpan Perubahan" : "Kirim Usulan"}
           </button>
@@ -490,7 +560,12 @@ function RiskProposalFormModal({
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-xs font-semibold text-slate-700">
             Periode
-            <select value={periodId} onChange={(e) => setPeriodId(e.target.value ? Number(e.target.value) : "")} className={`mt-1 ${inputClass}`}>
+            <select value={periodId} onChange={(e) => {
+                pickReference(null);
+                setPeriodId(e.target.value ? Number(e.target.value) : "");
+              }}
+              className={`mt-1 ${inputClass}`}
+            >
               <option value="">Pilih periode</option>
               {periods.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -502,7 +577,12 @@ function RiskProposalFormModal({
           </label>
           <label className="block text-xs font-semibold text-slate-700">
             Fungsi tujuan usulan
-            <select value={functionId} onChange={(e) => setFunctionId(e.target.value ? Number(e.target.value) : "")} className={`mt-1 ${inputClass}`}>
+            <select value={functionId} onChange={(e) => {
+                pickReference(null);
+                setFunctionId(e.target.value ? Number(e.target.value) : "");
+              }}
+              className={`mt-1 ${inputClass}`}
+            >
               <option value="">Pilih fungsi</option>
               {functions.map((f) => (
                 <option key={f.id} value={f.id}>
@@ -513,21 +593,103 @@ function RiskProposalFormModal({
             <FieldError message={errors.function_id} />
           </label>
         </div>
-        <label className="block text-xs font-semibold text-slate-700">
-          Risikonya apa? <span className="text-red-500">*</span>
-          <textarea rows={3} maxLength={5000} value={risk} onChange={(e) => setRisk(e.target.value)} placeholder="Contoh: Sampel rusak saat pengiriman ke laboratorium" className={`mt-1 ${inputClass}`} />
-          <FieldError message={errors.risk_description} />
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Penyebab / alasan mengapa ini menjadi risiko <span className="text-red-500">*</span>
-          <textarea rows={3} maxLength={5000} value={cause} onChange={(e) => setCause(e.target.value)} placeholder="Contoh: Kotak pendingin tidak tersedia di semua kendaraan" className={`mt-1 ${inputClass}`} />
-          <FieldError message={errors.cause_or_reason} />
-        </label>
-        <label className="block text-xs font-semibold text-slate-700">
-          Dampak (opsional)
-          <textarea rows={2} maxLength={5000} value={impact} onChange={(e) => setImpact(e.target.value)} placeholder="Contoh: Hasil uji tidak valid dan harus sampling ulang" className={`mt-1 ${inputClass}`} />
-          <FieldError message={errors.potential_impact} />
-        </label>
+        <fieldset>
+          <legend className="text-xs font-semibold text-slate-700">Risiko ini baru, berubah, atau sama seperti dulu?</legend>
+          <div className="mt-1.5 grid gap-2 sm:grid-cols-3">
+            {TYPE_OPTIONS.map(([value, label]) => (
+              <label key={value} className={radioCard(type === value)}>
+                <input
+                  type="radio"
+                  name="proposal_type"
+                  checked={type === value}
+                  onChange={() => {
+                    if (value === "new") pickReference(null);
+                    setType(value);
+                  }}
+                  className="accent-[#005baa]"
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          <FieldError message={errors.proposal_type} />
+        </fieldset>
+        {usesOld && (
+          <div className="space-y-2 rounded-xl border border-blue-100 bg-blue-50/50 p-3">
+            {!referenceKey ? (
+              <p className="text-xs text-slate-600">Pilih periode dan fungsi dulu supaya daftar risikonya muncul.</p>
+            ) : !loaded ? (
+              <p className="flex items-center gap-2 text-xs text-slate-600">
+                <Loader2 className="h-4 w-4 animate-spin text-[#005baa]" /> Memuat risiko lama...
+              </p>
+            ) : loaded.failed ? (
+              <p className="text-xs text-red-700" role="alert">
+                Daftar risiko lama gagal dimuat.{" "}
+                <button type="button" onClick={() => setAttempt((n) => n + 1)} className="font-semibold underline">
+                  Coba lagi
+                </button>
+              </p>
+            ) : risks.length === 0 ? (
+              <p className="text-xs text-slate-600">Belum ada risiko lama untuk fungsi ini. Pilih &ldquo;Risiko baru&rdquo;.</p>
+            ) : (
+              <label className="block text-xs font-semibold text-slate-700">
+                Risiko lama yang mana? <span className="text-red-500">*</span>
+                <select
+                  value={referenceId}
+                  onChange={(e) => pickReference(risks.find((r) => r.id === Number(e.target.value)) ?? null)}
+                  className={`mt-1 ${inputClass}`}
+                >
+                  <option value="">Pilih risiko lama</option>
+                  {risks.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {riskOptionLabel(r)}
+                    </option>
+                  ))}
+                </select>
+                {loaded.data?.period_name && <span className="mt-1 block font-normal text-slate-500">Dari data {loaded.data.period_name}, {risks.length} risiko.</span>}
+              </label>
+            )}
+            {picked && (
+              <div className="rounded-lg bg-white px-3 py-2 text-xs text-slate-700">
+                <p className="whitespace-pre-line">{picked.risk_event}</p>
+                {type === "same" && picked.risk_cause?.trim() && <p className="mt-1 whitespace-pre-line">Penyebab: {picked.risk_cause}</p>}
+                {type === "same" && picked.potential_impact?.trim() && <p className="mt-1 whitespace-pre-line">Dampak: {picked.potential_impact}</p>}
+                {(picked.inherent_level !== null || picked.residual_level !== null) && (
+                  <p className="mt-1 tabular-nums text-slate-500">
+                    Inheren {picked.inherent_level ?? "-"}, residual {picked.residual_level ?? "-"}
+                  </p>
+                )}
+              </div>
+            )}
+            <FieldError message={errors.reference_risk_id} />
+          </div>
+        )}
+        {picked && (
+          <p className="text-xs text-slate-600">
+            {type === "same" ? "Data risiko lama dipakai apa adanya, jadi tidak perlu diisi ulang." : "Isian di bawah diambil dari risiko lama. Ubah bagian yang berubah saja."}
+          </p>
+        )}
+        {type !== "same" && (
+          <label className="block text-xs font-semibold text-slate-700">
+            {type === "update" ? "Nama risiko setelah di-update" : "Apa nama risikonya?"} <span className="text-red-500">*</span>
+            <textarea rows={3} maxLength={5000} value={risk} onChange={(e) => setRisk(e.target.value)} placeholder="Contoh: Sampel rusak saat pengiriman ke laboratorium" className={`mt-1 ${inputClass}`} />
+            <FieldError message={errors.risk_description} />
+          </label>
+        )}
+        {needsCause && (
+          <label className="block text-xs font-semibold text-slate-700">
+            Penyebab / alasan mengapa ini menjadi risiko <span className="text-red-500">*</span>
+            <textarea rows={3} maxLength={5000} value={cause} onChange={(e) => setCause(e.target.value)} placeholder="Contoh: Kotak pendingin tidak tersedia di semua kendaraan" className={`mt-1 ${inputClass}`} />
+            <FieldError message={errors.cause_or_reason} />
+          </label>
+        )}
+        {type !== "same" && (
+          <label className="block text-xs font-semibold text-slate-700">
+            Dampak (opsional)
+            <textarea rows={2} maxLength={5000} value={impact} onChange={(e) => setImpact(e.target.value)} placeholder="Contoh: Hasil uji tidak valid dan harus sampling ulang" className={`mt-1 ${inputClass}`} />
+            <FieldError message={errors.potential_impact} />
+          </label>
+        )}
         <label className="block text-xs font-semibold text-slate-700">
           Isu internal/eksternal terkait (opsional)
           <textarea rows={2} maxLength={2000} value={issue} onChange={(e) => setIssue(e.target.value)} className={`mt-1 ${inputClass}`} />
