@@ -1337,6 +1337,9 @@ export interface RiskProposalItem {
   can_reject: boolean;
   can_approve: boolean;
   can_decide: boolean;
+  /** Upaya, target waktu, dan harapan sudah terisi. */
+  has_plan: boolean;
+  can_fill_plan: boolean;
   can_reopen: boolean;
   /** Matriks "kemungkinanxdampak" → level; hanya dikirim bila can_decide. */
   scoring_matrix: Record<string, number> | null;
@@ -1350,9 +1353,13 @@ export interface RiskProposalDecisionPayload {
   residual_impact: number;
   minutes_link: string;
   final_supporting_link: string;
-  treatment: string | null;
-  target_date: string | null;
-  expectation: string | null;
+}
+
+/** Rencana risiko yang dikelola fungsi. */
+export interface RiskProposalPlanPayload {
+  treatment: string;
+  target_date: string;
+  expectation: string;
 }
 
 export interface ManrisRecapData {
@@ -1402,6 +1409,8 @@ export interface RiskProposalSummary {
   total: number;
   mine: number;
   by_status: Partial<Record<RiskProposalStatus, number>>;
+  /** Risiko yang dikelola fungsi tetapi rencananya belum diisi. */
+  plan_missing: number;
   by_function: {
     function_id: number;
     code: string;
@@ -1430,6 +1439,8 @@ export interface RiskProposalFilters {
   status?: RiskProposalStatus | "";
   search?: string;
   mine_only?: boolean;
+  plan?: "missing" | "filled" | "";
+  sort?: "target_date";
   page?: number;
   per_page?: number;
 }

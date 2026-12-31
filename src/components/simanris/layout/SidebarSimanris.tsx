@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  ListChecks,
   FileSpreadsheet,
   ClipboardCheck,
   FileText,
@@ -50,7 +51,7 @@ export function resolveSimanrisPageMeta(
 
   if (
     path.startsWith("/simanris/data-risiko") ||
-    path.startsWith("/simanris/risiko")
+    path === "/simanris/risiko"
   ) {
     return {
       title: "Daftar Risiko",
@@ -66,6 +67,14 @@ export function resolveSimanrisPageMeta(
       breadcrumb: ["SIMANRIS", "Usulan Risiko"],
       description:
         "Usulkan potensi risiko yang Anda temui di pekerjaan beserta penyebabnya.",
+    };
+  }
+
+  if (path.startsWith("/simanris/risiko-fungsi")) {
+    return {
+      title: "Risiko Fungsi",
+      breadcrumb: ["SIMANRIS", "Risiko Fungsi"],
+      description: "Upaya, target waktu, dan harapan untuk risiko yang dikelola fungsi.",
     };
   }
 
@@ -187,7 +196,7 @@ const SECTION_LABELS: Record<NonNullable<SimanrisMenuItem["section"]>, string> =
 
 export type SimanrisActorRole = "pic_balai" | "katim" | "pic_fungsi" | "pimpinan" | "pegawai";
 
-type MenuKey = "dashboard" | "survei" | "usulan-manris" | "usulan-risiko" | "entry-pengujian" | "tinjau-pengujian" | "kelola-user" | "upload-excel";
+type MenuKey = "dashboard" | "survei" | "usulan-manris" | "usulan-risiko" | "risiko-fungsi" | "entry-pengujian" | "tinjau-pengujian" | "kelola-user" | "upload-excel";
 
 /** Urutan tampil menu. */
 const MENU_ITEMS: Record<MenuKey, SimanrisMenuItem> = {
@@ -195,6 +204,7 @@ const MENU_ITEMS: Record<MenuKey, SimanrisMenuItem> = {
   survei: { href: "/simanris/survei", label: "Survei MR", icon: FileText, exact: false, ability: "survey.fill" },
   "usulan-manris": { href: "/simanris/usulan-manris", label: "Usulan Manris", icon: FileUp, exact: false, ability: "manris.view" },
   "usulan-risiko": { href: "/simanris/usulan-risiko", label: "Usulan Risiko", icon: AlertTriangle, exact: false, ability: "proposal.view" },
+  "risiko-fungsi": { href: "/simanris/risiko-fungsi", label: "Risiko Fungsi", icon: ListChecks, exact: false, ability: "proposal.view" },
   "entry-pengujian": { href: "/simanris/entry-pengujian", label: "Entry Data Pengujian", icon: ClipboardCheck, exact: false, ability: "testing.entry" },
   "tinjau-pengujian": { href: "/simanris/daftar-entry-pengujian", label: "Tinjau Pengujian", icon: ClipboardCheck, exact: false, ability: "testing.monitor" },
   "kelola-user": { href: "/simanris/kelola-user", label: "Kelola User", icon: User, exact: false, ability: "user.manage", section: "kelola" },
@@ -204,13 +214,13 @@ const MENU_ITEMS: Record<MenuKey, SimanrisMenuItem> = {
 /** Menu per aktor sesuai kebutuhan fungsional SIMANRIS. */
 const ROLE_MENUS: Record<SimanrisActorRole, MenuKey[]> = {
   // Deadline diatur di menu masing-masing (Survei MR, Usulan Manris, Usulan Risiko).
-  pic_balai: ["dashboard", "survei", "kelola-user", "usulan-manris", "usulan-risiko", "tinjau-pengujian", "upload-excel"],
-  katim: ["dashboard", "survei", "usulan-manris", "usulan-risiko"],
+  pic_balai: ["dashboard", "survei", "kelola-user", "usulan-manris", "usulan-risiko", "risiko-fungsi", "tinjau-pengujian", "upload-excel"],
+  katim: ["dashboard", "survei", "usulan-manris", "usulan-risiko", "risiko-fungsi"],
   // Usulan Manris: PIC Fungsi hanya melihat milik fungsinya.
-  pic_fungsi: ["dashboard", "survei", "usulan-manris", "usulan-risiko", "entry-pengujian"],
+  pic_fungsi: ["dashboard", "survei", "usulan-manris", "usulan-risiko", "risiko-fungsi", "entry-pengujian"],
   pegawai: ["dashboard", "survei", "usulan-risiko"],
   // Hanya melihat: tombol aksi tidak muncul dan ditolak server.
-  pimpinan: ["dashboard", "survei", "usulan-manris", "usulan-risiko", "tinjau-pengujian"],
+  pimpinan: ["dashboard", "survei", "usulan-manris", "usulan-risiko", "risiko-fungsi", "tinjau-pengujian"],
 };
 
 /**

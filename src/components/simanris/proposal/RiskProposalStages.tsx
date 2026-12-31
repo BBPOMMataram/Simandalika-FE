@@ -51,6 +51,8 @@ export function RiskProposalCard({ item, actions }: { item: RiskProposalItem; ac
         {item.expectation && <Field label="Harapan">{item.expectation}</Field>}
       </dl>
 
+      {item.status === "managed" && !item.has_plan && <p className="mt-3 text-xs text-amber-800">Upaya, target waktu, dan harapan belum diisi. Pengisiannya oleh PIC Fungsi di menu Risiko Fungsi.</p>}
+
       {changed && (
         <details className="mt-3 text-xs text-slate-600">
           <summary className="cursor-pointer font-semibold text-[#005baa]">Lihat tulisan asli pengusul</summary>
@@ -128,7 +130,7 @@ export function DocLink({ href, children }: { href: string | null; children: Rea
   );
 }
 
-function LevelChip({ label, level, min }: { label: string; level: number; min: number }) {
+export function LevelChip({ label, level, min }: { label: string; level: number; min: number }) {
   return (
     <span className={`rounded-full px-2.5 py-0.5 tabular-nums ${level >= min ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-700"}`}>
       {label} {level}
@@ -267,7 +269,7 @@ export function ForwardModal({ target, onClose, onSaved }: StageProps) {
 
 type ScoreKey = "inherent_likelihood" | "inherent_impact" | "residual_likelihood" | "residual_impact";
 
-/** Tahap 2 (sesudah rapat): level, notulensi, dan rencana bila dikelola fungsi. */
+/** Tahap 2 (sesudah rapat): level dan notulensi. Rencana risiko yang dikelola fungsi diisi di menu Risiko Fungsi. */
 export function DecisionModal({ target, onClose, onSaved }: StageProps) {
   const confirmAction = useConfirm();
   const form = useStageSubmit({ onClose, onSaved });
@@ -279,17 +281,13 @@ export function DecisionModal({ target, onClose, onSaved }: StageProps) {
   });
   const [minutes, setMinutes] = useState(target.minutes_link ?? "");
   const [support, setSupport] = useState(target.final_supporting_link ?? "");
-  const [treatment, setTreatment] = useState(target.treatment ?? "");
-  const [targetDate, setTargetDate] = useState(target.target_date ?? "");
-  const [expectation, setExpectation] = useState(target.expectation ?? "");
 
   const level = (kind: "inherent" | "residual") => target.scoring_matrix?.[`${scores[`${kind}_likelihood`]}x${scores[`${kind}_impact`]}`] ?? null;
   const inherent = level("inherent");
   const residual = level("residual");
   const known = inherent !== null && residual !== null;
   const high = known && Math.max(inherent, residual) >= target.high_level_min;
-  const planReady = high || (treatment.trim() !== "" && targetDate !== "" && expectation.trim() !== "");
-  const ready = known && minutes.trim() !== "" && support.trim() !== "" && planReady;
+  const ready = known && minutes.trim() !== "" && support.trim() !== "";
 
   const submit = () =>
     form.run(
@@ -310,9 +308,6 @@ export function DecisionModal({ target, onClose, onSaved }: StageProps) {
           ...(scores as Record<ScoreKey, number>),
           minutes_link: minutes,
           final_supporting_link: support,
-          treatment: high ? null : treatment,
-          target_date: high ? null : targetDate,
-          expectation: high ? null : expectation,
         }),
     );
 
@@ -367,27 +362,8 @@ export function DecisionModal({ target, onClose, onSaved }: StageProps) {
           <p className={`rounded-xl px-4 py-3 text-sm ${high ? "bg-[#eef5fc] text-[#004281]" : "bg-slate-50 text-slate-700"}`}>
             {high
               ? `Salah satu level mencapai ${target.high_level_min}, jadi risiko ini menjadi Manris tingkat Balai.`
-              : `Kedua level di bawah ${target.high_level_min}, jadi risiko ini dikelola fungsi. Lengkapi rencananya di bawah.`}
+              : `Kedua level di bawah ${target.high_level_min}, jadi risiko ini dikelola fungsi. Upaya, target waktu, dan harapannya diisi setelah ini di menu Risiko Fungsi.`}
           </p>
-        )}
-        {known && !high && (
-          <>
-            <label className={labelClass}>
-              Upaya
-              <textarea rows={2} maxLength={5000} value={treatment} onChange={(e) => setTreatment(e.target.value)} className={fieldClass} />
-              <FieldError message={form.errors.treatment} />
-            </label>
-            <label className={labelClass}>
-              Target waktu penyelesaian
-              <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={fieldClass} />
-              <FieldError message={form.errors.target_date} />
-            </label>
-            <label className={labelClass}>
-              Harapan
-              <textarea rows={2} maxLength={5000} value={expectation} onChange={(e) => setExpectation(e.target.value)} className={fieldClass} />
-              <FieldError message={form.errors.expectation} />
-            </label>
-          </>
         )}
         <label className={labelClass}>
           Link notulensi rapat

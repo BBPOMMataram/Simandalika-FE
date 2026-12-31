@@ -27,7 +27,7 @@ const manris = (status: keyof typeof MANRIS_VERIFICATION_LABELS, text: string): 
 });
 
 const APPROVED = proposal("approved", "Levelnya 16 ke atas, jadi masuk Manris tingkat Balai.");
-const MANAGED = proposal("managed", "Levelnya di bawah 16, jadi ditangani oleh fungsi sendiri.");
+const MANAGED = proposal("managed", "Levelnya di bawah 16, jadi ditangani fungsi sendiri. Rencananya diisi di menu Risiko Fungsi.");
 
 const PROPOSAL_GUIDE: GuideItem[] = [
   proposal("submitted", "Usulan baru dikirim dan menunggu diperiksa PIC Fungsi."),

@@ -44,6 +44,7 @@ import type {
   RiskProposalListData,
   ReferenceRiskData,
   RiskProposalPayload,
+  RiskProposalPlanPayload,
   RiskProposalDecisionPayload,
   ManrisRecapData,
   SurveyCampaignDetail,
@@ -307,6 +308,12 @@ export const simanrisApi = {
   /** Tahap 2: hasil rapat. Level dihitung ulang oleh server. */
   async decideRiskProposal(id: number, payload: RiskProposalDecisionPayload): Promise<{ message: string }> {
     const res = await api.post<{ status: string; message: string }>(simanrisUrl(`/risk-proposals/${id}/decide`), payload);
+    return { message: res.data.message };
+  },
+
+  /** Upaya, target waktu, dan harapan untuk risiko yang dikelola fungsi. */
+  async saveRiskProposalPlan(id: number, payload: RiskProposalPlanPayload): Promise<{ message: string }> {
+    const res = await api.post<{ status: string; message: string }>(simanrisUrl(`/risk-proposals/${id}/plan`), payload);
     return { message: res.data.message };
   },
 
