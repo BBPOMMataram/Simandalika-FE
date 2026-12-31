@@ -71,7 +71,6 @@ export function SimanrisHeader({
           <WorkspaceMenu
             workspaces={workspaces}
             active={current}
-            showLogout={false}
             // Peran ditambahkan lewat Kelola User, yang hanya bisa dibuka PIC Balai.
             singleNote={
               me?.is_admin_mr

@@ -16,13 +16,14 @@ import type { AppDispatch, RootState } from "@/redux/store";
 import { setSimanrisActorHeaders } from "../lib/simanrisApi";
 import {
   SimanrisActorProvider,
+  clearStoredWorkspace,
   useSimanrisActor,
 } from "../context/SimanrisActorContext";
 import { ConfirmProvider } from "../shared/ConfirmDialog";
 import { ToastProvider } from "../shared/Toast";
 import "./simanris-glass.css";
 import SidebarSimanris, { isSimanrisPathAllowed, pimpinanDescription, resolveSimanrisPageMeta } from "./SidebarSimanris";
-import { WORKSPACE_PATH, WorkspacePicker } from "./WorkspacePicker";
+import { WORKSPACE_PATH, WorkspaceSwitch } from "./WorkspacePicker";
 import { SimanrisHeader } from "./SimanrisHeader";
 import { greetingName } from "./greetingName";
 import { StatusGuideModal, statusGuideFor } from "./StatusGuide";
@@ -85,6 +86,7 @@ export default function SimanrisShell({ children }: SimanrisShellProps) {
 
   useEffect(() => {
     if (notLoggedIn) {
+      clearStoredWorkspace();
       router.replace(loginHref);
     }
   }, [notLoggedIn, router, loginHref]);
@@ -112,12 +114,12 @@ function SimanrisShellInner({
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const { user } = useSelector((state: RootState) => state.auth);
-  const { me, status, errorMessage, refresh, canSwitchWorkspace, needsWorkspace } = useSimanrisActor();
+  const { me, status, errorMessage, refresh, canSwitchWorkspace } = useSimanrisActor();
 
-  const choosing = status === "ready" && canSwitchWorkspace && (needsWorkspace || pathname === WORKSPACE_PATH);
+  const switching = pathname === WORKSPACE_PATH;
   const [guideOpen, setGuideOpen] = useState(false);
-  const guide = status === "ready" && !choosing && isSimanrisPathAllowed(me, pathname) ? statusGuideFor(pathname) : null;
-  const pageMeta = resolveSimanrisPageMeta(choosing ? WORKSPACE_PATH : pathname);
+  const guide = status === "ready" && !switching && isSimanrisPathAllowed(me, pathname) ? statusGuideFor(pathname) : null;
+  const pageMeta = resolveSimanrisPageMeta(pathname);
 
   const userDisplayName = me?.name || user?.name || user?.email || null;
 
@@ -140,7 +142,7 @@ function SimanrisShellInner({
 
         <main className="flex-1 min-w-0 px-3.5 sm:px-5 lg:px-6 pt-5 pb-6">
           {status === "ready" ? (
-            choosing ? <WorkspacePicker /> : isSimanrisPathAllowed(me, pathname) ? children : <MenuNotAvailable />
+            switching ? <WorkspaceSwitch /> : isSimanrisPathAllowed(me, pathname) ? children : <MenuNotAvailable canSwitch={canSwitchWorkspace} />
           ) : (
             <SessionGate
               status={status}
@@ -163,10 +165,11 @@ function SimanrisShellInner({
 }
 
 /** Halaman yang tidak termasuk menu aktor (mis. dibuka lewat URL langsung). */
-function MenuNotAvailable() {
+function MenuNotAvailable({ canSwitch }: { canSwitch: boolean }) {
   return (
     <div className="mx-auto mt-10 max-w-md rounded-2xl bg-white p-6 text-center shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
       <p className="text-sm font-semibold text-slate-800">Halaman ini tidak tersedia untuk peran Anda.</p>
+      {canSwitch && <p className="mt-1.5 text-sm text-slate-600">Coba ganti peran lewat pilihan aktor di kanan atas.</p>}
       <Link
         href="/simanris/dashboard"
         className="mt-4 inline-flex rounded-xl bg-[#005baa] px-4 py-2 text-sm font-semibold text-white hover:bg-[#004281]"

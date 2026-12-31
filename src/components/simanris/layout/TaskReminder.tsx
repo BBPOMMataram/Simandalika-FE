@@ -40,9 +40,9 @@ function wasDismissed(key: string): boolean {
 export function TaskProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { me, status, needsWorkspace } = useSimanrisActor();
+  const { me, status } = useSimanrisActor();
   const confirming = useConfirmOpen();
-  const enabled = status === "ready" && !needsWorkspace;
+  const enabled = status === "ready";
   const dismissKey = `${me?.id ?? ""}:${me?.active_workspace ?? ""}`;
 
   const [tasks, setTasks] = useState<SimanrisTask[]>([]);

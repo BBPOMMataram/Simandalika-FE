@@ -38,13 +38,14 @@ interface SimanrisActorContextValue {
   refresh: () => Promise<void>;
   /** true bila akun punya lebih dari satu ruang kerja. */
   canSwitchWorkspace: boolean;
-  /** true bila ruang kerja harus dipilih dulu sebelum menu ditampilkan. */
-  needsWorkspace: boolean;
   /** Pindah ruang kerja, lalu muat ulang izin. Mengembalikan profil baru (null bila gagal). */
   selectWorkspace: (workspace: SimanrisWorkspace) => Promise<SimanrisMe | null>;
 }
 
-/** Pilihan terakhir di browser ini. Hanya kemudahan; backend selalu memeriksa ulang perannya. */
+/**
+ * Pilihan dari dropdown "Pilih Aktor", berlaku sampai keluar akun. Kosong = pakai aktor pertama.
+ * Hanya kemudahan; backend selalu memeriksa ulang perannya.
+ */
 const WORKSPACE_KEY = "simanris:ruang-kerja";
 
 function readWorkspace(): SimanrisWorkspace | null {
@@ -62,6 +63,11 @@ function storeWorkspace(workspace: SimanrisWorkspace | null) {
   } catch {
     // Penyimpanan browser diblokir: pilihan berlaku sampai halaman dimuat ulang.
   }
+}
+
+/** Dipanggil saat keluar akun atau sesi habis, supaya login berikutnya mulai dari aktor pertama. */
+export function clearStoredWorkspace() {
+  storeWorkspace(null);
 }
 
 const SimanrisActorContext = createContext<SimanrisActorContextValue | null>(null);
@@ -93,11 +99,17 @@ export function SimanrisActorProvider({
     setErrorMessage(null);
     setSimanrisWorkspace(workspace);
     try {
-      const data = await simanrisApi.getMe();
+      let data = await simanrisApi.getMe();
+      const available = data.workspaces ?? [];
       // Akun berperan tunggal, atau pilihan lama yang perannya sudah dilepas: jangan dikirim lagi.
-      if ((data.workspaces?.length ?? 0) < 2 || !data.active_workspace) {
+      if (available.length < 2 || !data.active_workspace) {
         setSimanrisWorkspace(null);
         if (workspace) storeWorkspace(null);
+      }
+      // Peran ganda tanpa pilihan: langsung pakai aktor pertama (urutannya dari backend), tanpa bertanya.
+      if (available.length > 1 && !data.active_workspace) {
+        setSimanrisWorkspace(available[0]);
+        data = await simanrisApi.getMe();
       }
       setMe(data);
       setStatus(data.is_authenticated ? "ready" : "unauthenticated");
@@ -123,7 +135,6 @@ export function SimanrisActorProvider({
   );
 
   const canSwitchWorkspace = (me?.workspaces?.length ?? 0) > 1;
-  const needsWorkspace = canSwitchWorkspace && !me?.active_workspace;
 
   useEffect(() => {
     if (!enabled) {
@@ -144,8 +155,8 @@ export function SimanrisActorProvider({
   );
 
   const value = useMemo(
-    () => ({ me, status, errorMessage, can, refresh, canSwitchWorkspace, needsWorkspace, selectWorkspace }),
-    [me, status, errorMessage, can, refresh, canSwitchWorkspace, needsWorkspace, selectWorkspace],
+    () => ({ me, status, errorMessage, can, refresh, canSwitchWorkspace, selectWorkspace }),
+    [me, status, errorMessage, can, refresh, canSwitchWorkspace, selectWorkspace],
   );
 
   return (

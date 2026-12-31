@@ -4,9 +4,10 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useDispatch } from "react-redux";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { logout } from "@/features/authSlice";
 import type { AppDispatch } from "@/redux/store";
+import { clearStoredWorkspace } from "../context/SimanrisActorContext";
 import type { SimanrisWorkspace } from "../types";
 import { WORKSPACE_INFO, WORKSPACE_LABELS, workspaceHref } from "./WorkspacePicker";
 
@@ -16,13 +17,14 @@ export function useSimanrisLogout() {
   const logoutNow = async () => {
     setLeaving(true);
     await dispatch(logout());
-    window.location.href = "/login?redirectUrl=/simanris";
+    clearStoredWorkspace();
+    window.location.href = "/login?redirectUrl=/simanris/dashboard";
   };
   return { leaving, logoutNow };
 }
 
 /**
- * Dropdown "Pilih Aktor", dipakai di landing (akun berperan ganda) dan di header sistem (semua akun).
+ * Dropdown "Pilih Aktor" di header sistem. Satu-satunya tempat berganti peran.
  * Pilihannya berupa tautan (bukan tombol) supaya peringatan "Perubahan belum disimpan" ikut bekerja.
  */
 export function WorkspaceMenu({
@@ -30,9 +32,6 @@ export function WorkspaceMenu({
   active = null,
   children,
   buttonClassName,
-  className = "",
-  panelClassName = "right-0",
-  showLogout = true,
   singleNote,
 }: {
   workspaces: SimanrisWorkspace[];
@@ -40,15 +39,9 @@ export function WorkspaceMenu({
   /** Isi tombol pembuka. */
   children: ReactNode;
   buttonClassName: string;
-  className?: string;
-  /** Posisi panel terhadap tombol. */
-  panelClassName?: string;
-  /** Dimatikan bila tombol Keluar sudah ada di sebelahnya. */
-  showLogout?: boolean;
   /** Keterangan bila hanya ada satu peran. */
   singleNote?: string;
 }) {
-  const { leaving, logoutNow } = useSimanrisLogout();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -73,7 +66,7 @@ export function WorkspaceMenu({
   }, [open]);
 
   return (
-    <div ref={wrapRef} className={`relative ${className}`}>
+    <div ref={wrapRef} className="relative">
       <button
         ref={buttonRef}
         type="button"
@@ -94,7 +87,7 @@ export function WorkspaceMenu({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className={`absolute top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-2 text-left text-slate-800 shadow-2xl ${panelClassName}`}
+            className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-2 text-left text-slate-800 shadow-2xl"
           >
             <div className="border-b border-slate-100 px-3 pb-2.5 pt-2">
               <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Pilih Aktor</p>
@@ -139,25 +132,6 @@ export function WorkspaceMenu({
                 );
               })}
             </ul>
-
-            {showLogout && (
-              <div className="border-t border-slate-100 pt-1.5">
-                <button
-                  type="button"
-                  onClick={() => void logoutNow()}
-                  disabled={leaving}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-red-50 disabled:opacity-60"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
-                    <LogOut className="h-5 w-5" />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-bold text-red-600">{leaving ? "Keluar…" : "Keluar Akun"}</span>
-                    <span className="block text-xs text-slate-500">Akhiri sesi login SIMANRIS</span>
-                  </span>
-                </button>
-              </div>
-            )}
           </motion.div>
         )}
       </AnimatePresence>

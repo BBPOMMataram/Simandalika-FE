@@ -98,9 +98,9 @@ export function resolveSimanrisPageMeta(
 
   if (path.startsWith(WORKSPACE_PATH)) {
     return {
-      title: "Pilih Aktor",
-      breadcrumb: ["SIMANRIS", "Pilih Aktor"],
-      description: "Akun Anda memegang lebih dari satu peran. Pilih peran yang ingin dipakai sekarang.",
+      title: "Dashboard",
+      breadcrumb: ["SIMANRIS", "Dashboard"],
+      description: "",
     };
   }
 
@@ -229,7 +229,7 @@ export function simanrisRoles(me: SimanrisMe | null): SimanrisActorRole[] {
 
 export function simanrisMenuFor(me: SimanrisMe | null): SimanrisMenuItem[] {
   if (!me) return [];
-  // Ruang kerja belum dipilih: menu belum ditampilkan.
+  // Peran aktif belum diketahui: menu belum ditampilkan.
   if ((me.workspaces?.length ?? 0) > 1 && !me.active_workspace) return [];
   const keys = new Set<MenuKey>();
   simanrisRoles(me).forEach((r) => ROLE_MENUS[r].forEach((k) => keys.add(k)));
