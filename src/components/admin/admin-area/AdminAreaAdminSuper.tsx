@@ -96,6 +96,7 @@ export default function AdminAreaAdminSuper() {
                     toggleButtonClassName="inline-flex"
                 />
                 <div className="flex-1 p-8 overflow-y-auto">
+                    <div key={pathname} className="bpom-page-enter">
                     {/* ADMIN DASHBOARD PANEL */}
                     {
                         pathname === '/admin/super' && user &&
@@ -142,6 +143,7 @@ export default function AdminAreaAdminSuper() {
                         pathname === '/admin/super/settings' && user &&
                         <UserSettings user={user} />
                     }
+                    </div>
                     <FooterUserArea />
                 </div>
             </div>

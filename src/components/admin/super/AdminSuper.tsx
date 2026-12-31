@@ -2,6 +2,15 @@ import { useState, useEffect } from "react"
 import CountUp from "react-countup"
 import Link from "next/link"
 import {
+    AppWindow,
+    Briefcase,
+    GraduationCap,
+    ShieldCheck,
+    UserCheck,
+    Users,
+    UserX,
+} from "lucide-react"
+import {
     ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid,
     Tooltip, PieChart, Pie, Cell, Legend,
 } from "recharts"
@@ -34,13 +43,76 @@ export default function AdminSuper({ user }: { user: User }) {
     }, [])
 
     const cards = [
-        { label: "Total Users", value: stats?.total_users, bg: "bg-primary text-primary-content", href: "/admin/super/users" },
-        { label: "Aplikasi (Sites)", value: stats?.total_sites, bg: "bg-secondary text-secondary-content", href: "/admin/super/sites" },
-        { label: "Pegawai", value: stats?.total_pegawai, bg: "bg-accent text-accent-content", href: "/admin/super/users" },
-        { label: "Mahasiswa", value: stats?.total_mahasiswa, bg: "bg-info text-info-content", href: "/admin/super/users" },
-        { label: "Admin", value: stats?.total_admin, bg: "bg-warning text-warning-content", href: "/admin/super/users" },
-        { label: "User Aktif", value: stats?.total_active, bg: "bg-success text-success-content", href: "/admin/super/users" },
-        { label: "User Nonaktif", value: stats?.total_inactive, bg: "bg-error text-error-content", href: "/admin/super/users" },
+        {
+            label: "Total Users",
+            value: stats?.total_users,
+            href: "/admin/super/users",
+            icon: Users,
+            bar: "from-[#004281] to-sky-400",
+            iconWrap: "bg-blue-50 dark:bg-sky-500/15 text-[#005baa] dark:text-sky-300 border-blue-100 dark:border-sky-500/30",
+            num: "text-[#004281] dark:text-sky-300",
+            hover: "hover:border-sky-300 dark:hover:border-sky-400/50",
+        },
+        {
+            label: "Aplikasi (Sites)",
+            value: stats?.total_sites,
+            href: "/admin/super/sites",
+            icon: AppWindow,
+            bar: "from-violet-600 to-fuchsia-400",
+            iconWrap: "bg-purple-50 dark:bg-purple-500/15 text-violet-700 dark:text-violet-300 border-purple-100 dark:border-purple-500/30",
+            num: "text-violet-700 dark:text-violet-300",
+            hover: "hover:border-violet-300 dark:hover:border-violet-400/50",
+        },
+        {
+            label: "Pegawai",
+            value: stats?.total_pegawai,
+            href: "/admin/super/users",
+            icon: Briefcase,
+            bar: "from-emerald-600 to-teal-400",
+            iconWrap: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/30",
+            num: "text-emerald-700 dark:text-emerald-300",
+            hover: "hover:border-emerald-300 dark:hover:border-emerald-400/50",
+        },
+        {
+            label: "Mahasiswa",
+            value: stats?.total_mahasiswa,
+            href: "/admin/super/users",
+            icon: GraduationCap,
+            bar: "from-sky-500 to-cyan-400",
+            iconWrap: "bg-sky-50 dark:bg-cyan-500/15 text-sky-700 dark:text-cyan-300 border-sky-100 dark:border-cyan-500/30",
+            num: "text-sky-700 dark:text-cyan-300",
+            hover: "hover:border-cyan-300 dark:hover:border-cyan-400/50",
+        },
+        {
+            label: "Admin",
+            value: stats?.total_admin,
+            href: "/admin/super/users",
+            icon: ShieldCheck,
+            bar: "from-amber-500 to-orange-400",
+            iconWrap: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-500/30",
+            num: "text-amber-700 dark:text-amber-300",
+            hover: "hover:border-amber-300 dark:hover:border-amber-400/50",
+        },
+        {
+            label: "User Aktif",
+            value: stats?.total_active,
+            href: "/admin/super/users",
+            icon: UserCheck,
+            bar: "from-[#04a451] to-emerald-400",
+            iconWrap: "bg-emerald-50 dark:bg-emerald-500/15 text-[#04a451] dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/30",
+            num: "text-[#04a451] dark:text-emerald-300",
+            hover: "hover:border-emerald-300 dark:hover:border-emerald-400/50",
+        },
+        {
+            label: "User Nonaktif",
+            value: stats?.total_inactive,
+            href: "/admin/super/users",
+            icon: UserX,
+            bar: "from-rose-600 to-pink-400",
+            iconWrap: "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-100 dark:border-rose-500/30",
+            num: "text-rose-600 dark:text-rose-300",
+            hover: "hover:border-rose-300 dark:hover:border-rose-400/50",
+        },
     ]
 
     // Ditampilkan di bawah semua kartu (lihat DashboardSuper)
@@ -98,26 +170,45 @@ export default function AdminSuper({ user }: { user: User }) {
 
     return (
         <>
-            <div className="bg-white rounded-2xl shadow px-8 py-4 flex items-center">
-                <h2 className="text-xl font-semibold text-gray-800 uppercase">Admin Panel Super Admin</h2>
+            <div className="bg-white dark:bg-[#16202e] rounded-2xl border border-slate-200/80 dark:border-[#29384d] shadow-xs px-6 sm:px-8 py-4 flex items-center justify-between">
+                <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-slate-100 uppercase tracking-tight">Admin Panel Administrator</h2>
             </div>
 
-            <div className="bg-white rounded-2xl shadow px-8 py-6 mt-2">
+            <div className="bg-white dark:bg-[#16202e] rounded-2xl border border-slate-200/80 dark:border-[#29384d] shadow-xs px-5 sm:px-6 py-5 mt-3">
                 {loading ? (
                     <div className="flex justify-center py-10">
                         <span className="loading loading-spinner loading-lg text-primary"></span>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        {cards.map(c => (
-                            <Link key={c.label} href={c.href}
-                                className={`${c.bg} rounded-2xl p-5 shadow-sm hover:shadow-lg transition-shadow`}>
-                                <p className="text-sm font-medium opacity-90">{c.label}</p>
-                                <p className="text-3xl lg:text-5xl font-bold mt-2">
-                                    <CountUp end={c.value || 0} duration={1.5} separator="." />
-                                </p>
-                            </Link>
-                        ))}
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                        {cards.map((c) => {
+                            const IconComp = c.icon
+                            return (
+                                <Link
+                                    key={c.label}
+                                    href={c.href}
+                                    onMouseMove={(e) => {
+                                        const rect = e.currentTarget.getBoundingClientRect()
+                                        e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`)
+                                        e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`)
+                                    }}
+                                    className={`bpom-card-spotlight group relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-[#29384d] bg-slate-50/70 dark:bg-[#1a2636] p-4 sm:p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${c.hover}`}
+                                >
+                                    <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${c.bar}`} />
+                                    <div className="relative z-10 flex items-start justify-between gap-2">
+                                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                            {c.label}
+                                        </p>
+                                        <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-110 ${c.iconWrap}`}>
+                                            <IconComp className="h-4 w-4" />
+                                        </span>
+                                    </div>
+                                    <p className={`relative z-10 text-3xl lg:text-4xl font-extrabold mt-3 tracking-tight ${c.num}`}>
+                                        <CountUp end={c.value || 0} duration={1.2} separator="." />
+                                    </p>
+                                </Link>
+                            )
+                        })}
                     </div>
                 )}
             </div>

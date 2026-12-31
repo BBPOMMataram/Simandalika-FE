@@ -66,7 +66,7 @@ export default function Sidebar({ collapsed = false }: { collapsed?: boolean }) 
                 <Link
                     href="/"
                     title="Kembali ke Halaman Utama"
-                    className="flex items-center justify-center transition-transform hover:scale-105"
+                    className="flex items-center justify-center transition-all duration-300 hover:scale-105 hover:drop-shadow-[0_0_12px_rgba(4,164,81,0.35)]"
                 >
                     <Image
                         src="/assets/images/bpom.webp"

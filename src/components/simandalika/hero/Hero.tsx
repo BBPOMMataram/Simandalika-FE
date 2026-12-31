@@ -40,14 +40,55 @@ const Hero = () => {
             <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 {/* Left Column: Hero Brand & Info */}
                 <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left space-y-3 sm:space-y-3.5">
-                    <Link href="/" className="logo inline-block" title="Halaman Utama SIMANDALIKA">
-                        <Image
-                            src="/assets/images/bpom_without_label.webp"
-                            alt="Logo BBPOM di Mataram"
-                            width={90}
-                            height={90}
-                            priority
-                            className="object-cover drop-shadow-sm dark:drop-shadow-[0_0_16px_rgba(56,189,248,0.28)]"
+                    <Link
+                        href="/"
+                        className="logo group relative inline-flex flex-col items-center justify-center py-1"
+                        title="Halaman Utama SIMANDALIKA"
+                    >
+                        {/* Ambient halo biru tua & hijau BPOM */}
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgba(0,91,170,0.18)_0%,rgba(4,164,81,0.14)_45%,transparent_72%)] dark:bg-[radial-gradient(circle,rgba(56,189,248,0.28)_0%,rgba(52,211,153,0.22)_45%,transparent_72%)] blur-xl transition-transform duration-500 group-hover:scale-115"
+                        />
+
+                        {/* 3D Emblem Stage */}
+                        <div className="bpom-logo-stage relative z-10 transition-transform duration-500 group-hover:scale-105">
+                            <div className="bpom-logo-float">
+                                <div className="bpom-logo-rotor h-[92px] w-[92px]">
+                                    <Image
+                                        src="/assets/images/bpom_without_label.webp"
+                                        alt=""
+                                        aria-hidden="true"
+                                        width={92}
+                                        height={92}
+                                        priority
+                                        className="bpom-logo-face-back pointer-events-none absolute inset-0 h-full w-full object-contain"
+                                    />
+                                    <Image
+                                        src="/assets/images/bpom_without_label.webp"
+                                        alt=""
+                                        aria-hidden="true"
+                                        width={92}
+                                        height={92}
+                                        priority
+                                        className="bpom-logo-face-mid pointer-events-none absolute inset-0 h-full w-full object-contain"
+                                    />
+                                    <Image
+                                        src="/assets/images/bpom_without_label.webp"
+                                        alt="Logo BBPOM di Mataram"
+                                        width={92}
+                                        height={92}
+                                        priority
+                                        className="bpom-logo-face-front relative h-full w-full object-contain drop-shadow-[0_6px_14px_rgba(0,66,129,0.24)] dark:drop-shadow-[0_6px_18px_rgba(52,211,153,0.34)]"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Bayangan levitasi lembut di bawah logo */}
+                        <span
+                            aria-hidden="true"
+                            className="bpom-logo-shadow mt-1.5 h-2 w-14 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,66,129,0.45)_0%,rgba(4,164,81,0.2)_55%,transparent_100%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(52,211,153,0.45)_0%,rgba(56,189,248,0.25)_55%,transparent_100%)] blur-[2px]"
                         />
                     </Link>
                     <div className="hidden sm:block">

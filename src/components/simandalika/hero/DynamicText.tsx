@@ -7,7 +7,7 @@ const DynamicText = () => {
       <div className="card">
         <div className="loader flex">
           <p>BBPOM DI MATARAM</p>
-          <div className="words ml-2 bg-[rgb(8,67,98)] rounded px-2">
+          <div className="words ml-2.5 rounded-xl px-3">
             <span className="word">PROFESIONAL</span>
             <span className="word">INOVATIF</span>
             <span className="word">RESPONSIF</span>
@@ -44,18 +44,23 @@ const StyledWrapper = styled.div`
     color: #dbeafe;
   }
 
+  .words {
+    overflow: hidden;
+    position: relative;
+    background: linear-gradient(135deg, rgba(0, 66, 129, 0.94) 0%, rgba(6, 86, 114, 0.92) 100%);
+    border: 1px solid rgba(4, 164, 81, 0.35);
+    box-shadow: 0 4px 14px rgba(0, 66, 129, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+  }
+
   html.dark & .words {
-    background-color: #0d3a5c;
-    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: linear-gradient(135deg, rgba(12, 54, 92, 0.78) 0%, rgba(9, 72, 74, 0.68) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), 0 0 14px rgba(52, 211, 153, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 
   html.dark & .word {
     color: #34d399;
-  }
-
-  .words {
-    overflow: hidden;
-    position: relative;
   }
   .words::after {
     content: "";

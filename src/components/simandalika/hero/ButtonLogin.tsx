@@ -30,7 +30,7 @@ const ButtonLogin = () => {
     <StyledWrapper>
       {user ? (
         <div className="user-profile-box">
-          <button onClick={handleLogout} className="logout-button" type="button">
+          <button onClick={handleLogout} className="logout-button bpom-btn-shimmer" type="button">
             Logout
           </button>
         </div>
@@ -61,26 +61,28 @@ const StyledWrapper = styled.div`
 
   .logout-button {
     padding: 0;
-    width: 135px;
+    width: 140px;
     height: 47px;
-    background: #004281;
+    background: linear-gradient(135deg, #004281 0%, #025b9a 62%, #048058 100%);
     font-size: 15px;
-    font-weight: 900;
+    font-weight: 800;
+    letter-spacing: 0.02em;
     color: #ffffff;
-    border: 3px solid #004281;
-    border-radius: 12px;
+    border: 1.5px solid rgba(125, 211, 252, 0.35);
+    border-radius: 14px;
     cursor: pointer;
     transition: all 0.3s ease-in-out;
-    box-shadow: 0 4px 6px rgba(0, 66, 129, 0.2);
+    box-shadow: 0 6px 18px rgba(0, 66, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 
     &:hover {
-      background: #002d59;
+      background: linear-gradient(135deg, #003568 0%, #005596 58%, #04945a 100%);
+      border-color: rgba(52, 211, 153, 0.55);
       transform: translateY(-2px);
-      box-shadow: 0 6px 10px rgba(0, 66, 129, 0.3);
+      box-shadow: 0 10px 24px rgba(0, 66, 129, 0.38), 0 0 18px rgba(4, 164, 81, 0.22);
     }
 
     &:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
   }
 

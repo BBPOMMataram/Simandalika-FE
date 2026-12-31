@@ -40,7 +40,7 @@ export default function SidebarAdminSuper({ collapsed = false }: { collapsed?: b
             <Link
                 href="/"
                 title="Kembali ke Halaman Utama"
-                className="flex items-center justify-center transition-transform hover:scale-105 mb-2"
+                className="flex items-center justify-center transition-all duration-300 hover:scale-105 hover:drop-shadow-[0_0_12px_rgba(4,164,81,0.35)] mb-2"
             >
                 <Image
                     src="/assets/images/bpom.webp"

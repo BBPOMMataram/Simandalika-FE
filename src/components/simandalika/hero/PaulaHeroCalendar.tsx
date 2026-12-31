@@ -163,17 +163,25 @@ export default function PaulaHeroCalendar() {
     };
 
     return (
-        <div className="w-full max-w-[380px] sm:max-w-[410px] mx-auto select-none">
-            {/* Kartu Kalender Modern & Sederhana beraksen BPOM */}
-            <div className="bg-white/95 backdrop-blur-xs border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-200/50 p-4 sm:p-5 transition-all">
+        <div className="relative w-full max-w-[380px] sm:max-w-[410px] mx-auto select-none">
+            {/* Soft ambient glow biru tua & hijau BPOM di belakang kalender */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-2 rounded-[28px] bg-gradient-to-br from-[#004281]/14 via-emerald-400/12 to-sky-400/10 dark:from-[#005baa]/25 dark:via-emerald-500/18 dark:to-sky-400/18 blur-xl"
+            />
+
+            {/* Bingkai gradien 1px halus (glass rim) */}
+            <div className="relative rounded-[25px] p-[1px] bg-gradient-to-br from-[#004281]/25 via-emerald-400/25 to-sky-400/20 dark:from-sky-400/35 dark:via-emerald-400/30 dark:to-[#005baa]/40 shadow-xl shadow-slate-300/40 dark:shadow-2xl dark:shadow-black/50">
+                {/* Kartu Kalender Frosted Glass beraksen BPOM */}
+                <div className="bg-white/95 dark:bg-[#15202f]/92 backdrop-blur-xl rounded-3xl p-4 sm:p-5 transition-all">
                 {/* Header Bar dengan Logo BPOM dan Penanda Hari Ini */}
-                <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-[#263549]">
                     <div className="flex items-center gap-2.5">
                         <div>
-                            <h3 className="font-extrabold text-[#004281] text-sm tracking-tight leading-tight">
+                            <h3 className="font-extrabold text-[#004281] dark:text-sky-300 text-sm tracking-tight leading-tight">
                                 Agenda Kegiatan
                             </h3>
-                            <p className="text-[11px] text-slate-500 font-medium">
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                                 Aula &amp; Kendaraan Dinas
                             </p>
                         </div>
@@ -184,18 +192,18 @@ export default function PaulaHeroCalendar() {
                         <button
                             type="button"
                             onClick={handlePrevMonth}
-                            className="p-1 text-slate-500 hover:text-[#004281] hover:bg-slate-100 rounded-lg transition cursor-pointer"
+                            className="p-1 text-slate-500 dark:text-slate-300 hover:text-[#004281] dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-[#1f2e42] rounded-lg transition cursor-pointer"
                             title="Bulan Sebelumnya"
                         >
                             <ChevronLeft size={16} />
                         </button>
-                        <span className="text-xs font-bold text-slate-800 min-w-[76px] text-center">
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-100 min-w-[76px] text-center">
                             {MONTH_NAMES[currentMonth].slice(0, 3)} {currentYear}
                         </span>
                         <button
                             type="button"
                             onClick={handleNextMonth}
-                            className="p-1 text-slate-500 hover:text-[#004281] hover:bg-slate-100 rounded-lg transition cursor-pointer"
+                            className="p-1 text-slate-500 dark:text-slate-300 hover:text-[#004281] dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-[#1f2e42] rounded-lg transition cursor-pointer"
                             title="Bulan Berikutnya"
                         >
                             <ChevronRight size={16} />
@@ -203,7 +211,7 @@ export default function PaulaHeroCalendar() {
                         <button
                             type="button"
                             onClick={handleToday}
-                            className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-[#004281]/10 text-[#004281] hover:bg-[#004281] hover:text-white border border-[#004281]/25 transition-all shadow-xs cursor-pointer active:scale-95 ml-0.5"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#004281]/10 dark:bg-sky-500/15 text-[#004281] dark:text-sky-300 hover:bg-[#004281] dark:hover:bg-[#04a451] hover:text-white border border-[#004281]/25 dark:border-sky-400/30 transition-all shadow-xs cursor-pointer active:scale-95 ml-0.5"
                             title="Kembali ke Hari Ini"
                         >
                             <span>Hari Ini</span>
@@ -260,13 +268,13 @@ export default function PaulaHeroCalendar() {
                             >
                                 {/* Penanda Tanggal Hari Ini & Nomor Hari */}
                                 {cell.isToday ? (
-                                    <span className="w-6 h-6 rounded-lg bg-[#004281] text-white flex items-center justify-center text-xs font-black shadow-xs mt-0.5">
+                                    <span className="bpom-today-pulse w-6 h-6 rounded-lg bg-gradient-to-br from-[#004281] to-[#04885a] text-white flex items-center justify-center text-xs font-black shadow-sm mt-0.5">
                                         {cell.day}
                                     </span>
                                 ) : (
                                     <span
                                         className={`text-xs font-bold leading-none mt-1 ${
-                                            isSunday ? 'text-rose-500' : 'text-slate-700'
+                                            isSunday ? 'text-rose-500 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'
                                         }`}
                                     >
                                         {cell.day}
@@ -303,15 +311,16 @@ export default function PaulaHeroCalendar() {
                 </div>
 
                 {/* Legenda Bersih & Modern (Tanpa Tombol/Link ke Manapun) */}
-                <div className="mt-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-center gap-6 text-[11px] text-slate-600">
+                <div className="mt-3.5 pt-2.5 border-t border-slate-100 dark:border-[#263549] flex items-center justify-center gap-6 text-[11px] text-slate-600 dark:text-slate-300">
                     <span className="flex items-center gap-1.5 font-semibold">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#004281] inline-block shadow-xs"></span>
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#004281] dark:bg-sky-400 inline-block shadow-xs"></span>
                         Aula
                     </span>
                     <span className="flex items-center gap-1.5 font-semibold">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#04a451] inline-block shadow-xs"></span>
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#04a451] dark:bg-emerald-400 inline-block shadow-xs"></span>
                         Kendaraan Dinas
                     </span>
+                </div>
                 </div>
             </div>
 

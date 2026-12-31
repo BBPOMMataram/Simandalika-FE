@@ -1,3 +1,4 @@
+import { useRef, type CSSProperties, type MouseEvent } from 'react';
 import { AppData } from '@/types/app-data';
 import { trackSiteClick } from '@/utils/siteClicks';
 import Image from 'next/image';
@@ -6,8 +7,17 @@ import { useSelector } from 'react-redux';
 import { resolveSiteLink, resolveSiteLogo } from '@/utils/siteHelpers';
 import { RootState } from '@/redux/store';
 
-const AppContainer = ({ appData }: { appData: AppData }) => {
+const AppContainer = ({ appData, index = 0 }: { appData: AppData; index?: number }) => {
     const { user } = useSelector((state: RootState) => state.auth);
+    const cardRef = useRef<HTMLDivElement>(null);
+
+    const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+        const el = cardRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    };
 
     // URL lengkap (http/https) SELALU dipakai apa adanya; path internal dinormalisasi jadi "/slug".
     // Badge "Eksternal" hanya untuk URL lengkap di luar domain bbpommataram.id.
@@ -48,11 +58,16 @@ const AppContainer = ({ appData }: { appData: AppData }) => {
     })();
 
     const body = (
-        <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 dark:border-[#29384d] bg-white/90 dark:bg-[#16202e]/95 shadow-md dark:shadow-lg dark:shadow-black/25 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-bpom-green/40 dark:hover:border-emerald-400/50 hover:shadow-2xl">
+        <div
+            ref={cardRef}
+            onMouseMove={handleMouseMove}
+            style={{ '--delay': `${Math.min(index * 55, 440)}ms` } as CSSProperties}
+            className="bpom-card-spotlight bpom-fade-up group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 dark:border-[#29384d] bg-white/90 dark:bg-[#16202e]/95 shadow-md dark:shadow-lg dark:shadow-black/25 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-bpom-green/40 dark:hover:border-emerald-400/50 hover:shadow-2xl"
+        >
             {/* Garis aksen atas */}
-            <div className="h-1.5 w-full bpom-gradient-flow" />
+            <div className="relative z-10 h-1.5 w-full bpom-gradient-flow" />
 
-            <div className="flex flex-1 flex-col gap-3 p-6">
+            <div className="relative z-10 flex flex-1 flex-col gap-3 p-6">
                 {/* Logo + nama */}
                 <div className="flex items-start gap-4">
                     <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-[#122625] dark:to-[#132638] ring-1 ring-inset ring-bpom-green/15 dark:ring-emerald-400/25 transition-transform duration-300 group-hover:scale-105">
@@ -114,7 +129,7 @@ const AppContainer = ({ appData }: { appData: AppData }) => {
                         </span>
                     ) : <span />}
 
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-bpom-green px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm transition-colors group-hover:bg-emerald-700">
+                    <span className="bpom-btn-shimmer inline-flex shrink-0 items-center gap-1.5 rounded-full bg-bpom-green px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm transition-colors group-hover:bg-emerald-700">
                         Kunjungi
                         <svg className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6l6 6-6 6M4 12h15" />

@@ -1,4 +1,5 @@
 // Salinan khusus dashboard superadmin dari main/user-area/our-apps/CardApp.tsx: boleh diubah tanpa memengaruhi dashboard user.
+import { useRef, type MouseEvent } from 'react';
 import { AppData } from '@/types/app-data';
 import { trackSiteClick } from '@/utils/siteClicks';
 import Image from 'next/image';
@@ -27,6 +28,14 @@ const CardAppSuper = ({
   onAppClick?: (siteId: number) => void;
 }) => {
   const accent = ACCENTS[(appData?.id ?? 0) % ACCENTS.length];
+  const cardRef = useRef<HTMLDivElement>(null);
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
   // URL lengkap selalu dibuka apa adanya di tab baru; path internal → "/slug" atau "/admin/slug".
   // Badge "Eksternal" hanya untuk URL lengkap di luar bbpommataram.id.
   const { href, slug, isFullUrl, isExternalDomain: isExternal } = resolveSiteLink(appData.link, { isAdmin });
@@ -60,12 +69,14 @@ const CardAppSuper = ({
 
   const body = (
     <div
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl ${accent.ring}`}
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      className={`bpom-card-spotlight group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 dark:border-[#29384d] bg-white dark:bg-[#16202e] shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl dark:hover:border-emerald-400/50 ${accent.ring}`}
     >
       {/* Garis aksen atas */}
-      <div className={`h-1.5 w-full bg-gradient-to-r ${accent.bar}`} />
+      <div className="relative z-10 h-1.5 w-full bpom-gradient-flow" />
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className="relative z-10 flex flex-1 flex-col gap-3 p-5">
         {/* Header: logo + nama */}
         <div className="flex items-start gap-3">
           <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${accent.soft} ring-1 ring-inset ring-black/5`}>
@@ -125,7 +136,7 @@ const CardAppSuper = ({
               <Link
                 href={href}
                 onClick={handleTrack}
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-xl ${accent.btn} px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors`}
+                className={`bpom-btn-shimmer inline-flex w-full items-center justify-center gap-2 rounded-xl ${accent.btn} px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors`}
               >
                 Buka Aplikasi
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
@@ -145,7 +156,7 @@ const CardAppSuper = ({
             </>
           ) : (
             <span
-              className={`inline-flex w-full items-center justify-center gap-2 rounded-xl ${accent.btn} px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors`}
+              className={`bpom-btn-shimmer inline-flex w-full items-center justify-center gap-2 rounded-xl ${accent.btn} px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors`}
             >
               {ctaLabel}
               <svg

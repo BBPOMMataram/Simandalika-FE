@@ -71,6 +71,7 @@ export default function UserArea() {
                     onToggleSidebar={handleToggleSidebar}
                 />
                 <div className="flex-1 min-w-0 px-3.5 py-4 pb-24 sm:px-6 sm:py-6 md:p-8 md:pb-8 overflow-y-auto overflow-x-hidden">
+                    <div key={pathname} className="bpom-page-enter">
                     {
                         pathname === '/profile' && user &&
                         <Profile user={user} updateCallName={setCallName} callName={callName} />
@@ -103,6 +104,7 @@ export default function UserArea() {
                         (pathname === '/error-reports' || pathname === '/report-error') && user &&
                         <ReportErrorPage user={user} />
                     }
+                    </div>
                     <FooterUserArea />
                 </div>
             </div>

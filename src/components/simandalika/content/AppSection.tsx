@@ -74,7 +74,7 @@ export default function AppSection() {
                 <p className="mx-auto mt-3 max-w-2xl text-base text-gray-600 dark:text-slate-300 md:text-lg">
                     Inovasi Digital BBPOM di Mataram
                 </p>
-                <div className="mx-auto mt-5 h-1 w-20 rounded-full bg-gradient-to-r from-[#004281] via-bpom-green to-teal-400" />
+                <div className="mx-auto mt-5 h-1 w-24 rounded-full bpom-gradient-flow" />
             </div>
 
             {/* Grid card */}
@@ -82,7 +82,7 @@ export default function AppSection() {
                 {isLoading
                     ? Array.from({ length: 6 }).map((_, i) => <CardSkeleton key={i} />)
                     : dataApp.map((app, index) => (
-                        <AppContainer key={index} appData={app} />
+                        <AppContainer key={index} appData={app} index={index} />
                     ))
                 }
             </div>
@@ -108,10 +108,15 @@ export default function AppSection() {
                     <Link
                         href="/pdf/compressor"
                         aria-label="Buka Kompres PDF"
-                        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 dark:border-[#29384d] bg-white/90 dark:bg-[#16202e]/95 shadow-md dark:shadow-lg dark:shadow-black/25 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-900/30 dark:hover:border-sky-400/50 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
+                        onMouseMove={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+                            e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+                        }}
+                        className="bpom-card-spotlight bpom-fade-up group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 dark:border-[#29384d] bg-white/90 dark:bg-[#16202e]/95 shadow-md dark:shadow-lg dark:shadow-black/25 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-900/30 dark:hover:border-sky-400/50 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2"
                     >
-                        <div className="h-1.5 w-full bpom-gradient-flow" />
-                        <div className="flex flex-1 flex-col gap-4 p-6">
+                        <div className="relative z-10 h-1.5 w-full bpom-gradient-flow" />
+                        <div className="relative z-10 flex flex-1 flex-col gap-4 p-6">
                             <div className="flex items-start gap-4">
                                 <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-50 dark:bg-sky-500/15 border border-transparent dark:border-sky-500/30 text-blue-900 dark:text-sky-300 transition-transform duration-300 group-hover:scale-105">
                                     <FileText size={32} aria-hidden="true" />

@@ -196,6 +196,237 @@ html {
 }
 
 /* ==========================================================================
+   LUXURY 3D FLOATING & SPINNING BPOM HERO EMBLEM
+   ========================================================================== */
+@keyframes bpomLogoSpin3D {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes bpomLogoFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes bpomShadowPulse {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleX(0.78);
+    opacity: 0.22;
+  }
+}
+
+.bpom-logo-stage {
+  perspective: 900px;
+}
+
+.bpom-logo-float {
+  animation: bpomLogoFloat 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.bpom-logo-rotor {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: bpomLogoSpin3D 11s linear infinite;
+  will-change: transform;
+}
+
+.bpom-logo-face-front {
+  transform: translateZ(2px);
+}
+
+.bpom-logo-face-mid {
+  transform: translateZ(0px);
+  filter: brightness(1.35) saturate(1.25) drop-shadow(0 0 6px rgba(52, 211, 153, 0.45));
+  opacity: 0.72;
+}
+
+.bpom-logo-face-back {
+  transform: translateZ(-2px);
+  opacity: 0.92;
+}
+
+.bpom-logo-shadow {
+  animation: bpomShadowPulse 4.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpom-logo-float,
+  .bpom-logo-rotor,
+  .bpom-logo-shadow {
+    animation: none;
+  }
+}
+
+html.legacy-win .bpom-logo-float,
+html.legacy-win .bpom-logo-rotor,
+html.legacy-win .bpom-logo-shadow {
+  animation: none !important;
+}
+
+/* ==========================================================================
+   LUXURY MICRO-INTERACTIONS — SPOTLIGHT, SHIMMER, PULSE, STAGGERED FADE-UP
+   ========================================================================== */
+@keyframes bpomTodayPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(4, 164, 81, 0.42);
+  }
+  60% {
+    box-shadow: 0 0 0 6px rgba(4, 164, 81, 0);
+  }
+}
+
+.bpom-today-pulse {
+  animation: bpomTodayPulse 2.8s ease-out infinite;
+}
+
+@keyframes bpomFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bpom-fade-up {
+  animation: bpomFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Spotlight cahaya mengikuti posisi kursor pada kartu aplikasi */
+.bpom-card-spotlight {
+  position: relative;
+}
+
+.bpom-card-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(4, 164, 81, 0.10),
+    rgba(0, 91, 170, 0.05) 45%,
+    transparent 75%
+  );
+  z-index: 1;
+}
+
+html.dark .bpom-card-spotlight::before {
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(52, 211, 153, 0.16),
+    rgba(56, 189, 248, 0.09) 45%,
+    transparent 76%
+  );
+}
+
+.bpom-card-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Kilau cahaya halus (shimmer sweep) pada tombol saat hover */
+.bpom-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.bpom-btn-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.group:hover .bpom-btn-shimmer::after,
+.bpom-btn-shimmer:hover::after {
+  left: 150%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpom-today-pulse,
+  .bpom-fade-up,
+  .bpom-page-enter,
+  .bpom-theme-icon {
+    animation: none;
+  }
+  .bpom-card-spotlight::before,
+  .bpom-btn-shimmer::after {
+    display: none;
+  }
+}
+
+html.legacy-win .bpom-today-pulse,
+html.legacy-win .bpom-fade-up,
+html.legacy-win .bpom-page-enter,
+html.legacy-win .bpom-theme-icon {
+  animation: none !important;
+}
+
+@keyframes bpomPageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bpom-page-enter {
+  animation: bpomPageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bpomIconPop {
+  0% {
+    opacity: 0.4;
+    transform: rotate(-75deg) scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.bpom-theme-icon {
+  animation: bpomIconPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ==========================================================================
    LEGACY OS & BROWSER COMPATIBILITY LAYER (WINDOWS 7 / CHROME <= 109)
    Auto-detected via html.legacy-win, html.legacy-chrome, data-legacy-browser,
    and @supports not (color: oklch(0.5 0.2 180)).

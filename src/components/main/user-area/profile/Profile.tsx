@@ -181,7 +181,9 @@ export default function Profile({ user, updateCallName, callName }: { user: User
         <div className="flex flex-col space-y-6">
             <form ref={formProfileRef} onSubmit={handleSubmit} className="space-y-6">
                 {/* CARD IDENTITAS & DATA AKUN */}
-                <div className="bg-white dark:bg-[#16202e] rounded-2xl border border-slate-200/90 dark:border-[#29384d] shadow-sm dark:shadow-lg dark:shadow-black/25 p-6 sm:p-8 transition-colors">
+                <div className="bg-white dark:bg-[#16202e] rounded-2xl border border-slate-200/90 dark:border-[#29384d] shadow-sm dark:shadow-lg dark:shadow-black/25 overflow-hidden transition-colors">
+                    <div className="h-1.5 w-full bpom-gradient-flow" />
+                    <div className="p-6 sm:p-8">
                     <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200/80 dark:border-[#243245]">
                         <div className="flex flex-col gap-3">
                             <div className="flex flex-wrap items-center gap-4">
@@ -191,7 +193,7 @@ export default function Profile({ user, updateCallName, callName }: { user: User
                                     alt="Profile photo"
                                     width={64}
                                     height={64}
-                                    className="w-16 h-16 rounded-full object-cover ring-2 ring-slate-200 dark:ring-slate-600"
+                                    className="w-16 h-16 rounded-full object-cover ring-2 ring-slate-200 dark:ring-slate-600 hover:ring-emerald-400/80 transition-all duration-300"
                                     onError={(event) => {
                                         event.currentTarget.src = "/assets/images/noimage.webp";
                                     }}
@@ -247,6 +249,7 @@ export default function Profile({ user, updateCallName, callName }: { user: User
                                 name="nik"
                             />
                         </div>
+                    </div>
                     </div>
                 </div>
 

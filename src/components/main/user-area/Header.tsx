@@ -36,7 +36,9 @@ export default function HeaderUserArea({
     const { isDark, toggleDarkMode } = useDarkMode();
 
     return (
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3.5 bg-white/95 dark:bg-[#16202e]/95 backdrop-blur-md shadow-xs border-b border-slate-200/80 dark:border-[#29384d] shrink-0 transition-colors">
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#16202e]/95 backdrop-blur-md shadow-xs border-b border-slate-200/80 dark:border-[#29384d] shrink-0 transition-colors">
+            <div className="h-[2px] w-full bpom-gradient-flow" />
+            <div className="flex items-center justify-between gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3.5">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 {onToggleSidebar && (
                     <button
@@ -94,9 +96,9 @@ export default function HeaderUserArea({
                     className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/90 dark:border-[#2e4057] bg-white dark:bg-[#1b2738] text-slate-600 dark:text-emerald-400 hover:bg-slate-100 dark:hover:bg-[#223247] hover:border-blue-300 dark:hover:border-emerald-500/40 transition cursor-pointer"
                 >
                     {isDark ? (
-                        <Sun className="h-[18px] w-[18px] text-amber-300" />
+                        <Sun key="sun" className="bpom-theme-icon h-[18px] w-[18px] text-amber-300" />
                     ) : (
-                        <Moon className="h-[18px] w-[18px] text-[#004281]" />
+                        <Moon key="moon" className="bpom-theme-icon h-[18px] w-[18px] text-[#004281]" />
                     )}
                 </button>
                 <Link
@@ -113,6 +115,7 @@ export default function HeaderUserArea({
                 </Link>
                 <NotificationBell />
                 <UserProfileDropdown user={user} size={36} />
+            </div>
             </div>
         </header>
     );
