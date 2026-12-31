@@ -4,17 +4,10 @@ import { useSelector } from "react-redux";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeft } from "lucide-react";
 import type { RootState } from "@/redux/store";
 import api from "@/utils/axios";
 
-export default function Sidebar({
-    collapsed = false,
-    onToggleCollapse,
-}: {
-    collapsed?: boolean;
-    onToggleCollapse?: () => void;
-}) {
+export default function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
     const pathname = usePathname();
     const { user } = useSelector((state: RootState) => state.auth);
     const authUrl = process.env.NEXT_PUBLIC_BACKEND_URL_AUTH || "http://localhost:8000";
@@ -51,8 +44,8 @@ export default function Sidebar({
 
     const isActive = (path: string) =>
         isRouteActive(path)
-            ? "bg-bpom-blue text-gray-100"
-            : "hover:bg-gray-100 hover:text-black";
+            ? "bg-bpom-blue text-gray-100 dark:bg-gradient-to-r dark:from-[#004281] dark:to-[#046c60] dark:text-white dark:ring-1 dark:ring-emerald-400/30 shadow-xs"
+            : "text-slate-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-[#1e2c3e] hover:text-black dark:hover:text-white";
 
     const mobileNavItems = [
         { href: "/dashboard", icon: "dashboard", label: "Beranda" },
@@ -66,46 +59,26 @@ export default function Sidebar({
         <>
             {/* DESKTOP / TABLET LEFT SIDEBAR */}
             <aside
-                className={`hidden md:flex shrink-0 bg-white flex-col items-center py-3 gap-3 shadow-xl px-2.5 transition-all duration-200 ${
+                className={`hidden md:flex shrink-0 bg-white dark:bg-[#131d2a] border-r border-slate-200/80 dark:border-[#263549] flex-col items-center py-3 gap-4 shadow-xl dark:shadow-none px-2.5 transition-all duration-200 ${
                     collapsed ? "w-16" : "w-52"
                 }`}
             >
-                <div
-                    className={`w-full flex items-center mb-1 ${
-                        collapsed ? "flex-col gap-2" : "justify-between px-0.5"
-                    }`}
+                <Link
+                    href="/"
+                    title="Kembali ke Halaman Utama"
+                    className="flex items-center justify-center transition-transform hover:scale-105"
                 >
-                    {onToggleCollapse && (
-                        <button
-                            type="button"
-                            onClick={onToggleCollapse}
-                            aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
-                            aria-expanded={!collapsed}
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
-                        >
-                            <PanelLeft className="h-[19px] w-[19px]" strokeWidth={1.8} />
-                        </button>
-                    )}
-                    <Link
-                        href="/"
-                        title="Kembali ke Halaman Utama"
-                        className="flex items-center justify-center transition-transform hover:scale-105"
-                    >
-                        <Image
-                            src="/assets/images/bpom.webp"
-                            alt="Icon BPOM"
-                            width={100}
-                            height={100}
-                            priority
-                            className={`h-auto transition-all duration-200 ${
-                                collapsed ? "w-9 p-0.5" : "w-14 p-1"
-                            }`}
-                        />
-                    </Link>
-                    {!collapsed && onToggleCollapse && (
-                        <div className="w-9 shrink-0" aria-hidden="true" />
-                    )}
-                </div>
+                    <Image
+                        src="/assets/images/bpom.webp"
+                        alt="Icon BPOM"
+                        width={100}
+                        height={100}
+                        priority
+                        className={`mx-auto h-auto transition-all duration-200 ${
+                            collapsed ? "w-10 p-1" : "w-16 p-2"
+                        }`}
+                    />
+                </Link>
 
                 <Link
                     href={'/dashboard'}
@@ -205,7 +178,7 @@ export default function Sidebar({
             {/* MOBILE-FIRST BOTTOM NAVIGATION BAR */}
             <nav
                 aria-label="Navigasi Utama Mobile"
-                className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] px-1.5 pb-[env(safe-area-inset-bottom)]"
+                className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-700/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.45)] px-1.5 pb-[env(safe-area-inset-bottom)]"
             >
                 <div className="grid grid-cols-5 h-16 items-center">
                     {mobileNavItems.map((item) => {
@@ -216,13 +189,13 @@ export default function Sidebar({
                                 href={item.href}
                                 className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition ${
                                     active
-                                        ? "text-[#005baa] font-bold"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "text-[#005baa] dark:text-sky-400 font-bold"
+                                        : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
                                 }`}
                             >
                                 <span
                                     className={`relative flex items-center justify-center rounded-full px-3 py-0.5 transition ${
-                                        active ? "bg-blue-50" : ""
+                                        active ? "bg-blue-50 dark:bg-sky-500/20" : ""
                                     }`}
                                 >
                                     <span className="material-symbols-outlined text-[21px]">

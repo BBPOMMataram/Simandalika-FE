@@ -48,14 +48,14 @@ const AppContainer = ({ appData }: { appData: AppData }) => {
     })();
 
     const body = (
-        <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 shadow-md backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-bpom-green/40 hover:shadow-2xl">
+        <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 dark:border-[#29384d] bg-white/90 dark:bg-[#16202e]/95 shadow-md dark:shadow-lg dark:shadow-black/25 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-bpom-green/40 dark:hover:border-emerald-400/50 hover:shadow-2xl">
             {/* Garis aksen atas */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-bpom-green via-emerald-400 to-teal-400" />
+            <div className="h-1.5 w-full bpom-gradient-flow" />
 
             <div className="flex flex-1 flex-col gap-3 p-6">
                 {/* Logo + nama */}
                 <div className="flex items-start gap-4">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 ring-1 ring-inset ring-bpom-green/15 transition-transform duration-300 group-hover:scale-105">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-[#122625] dark:to-[#132638] ring-1 ring-inset ring-bpom-green/15 dark:ring-emerald-400/25 transition-transform duration-300 group-hover:scale-105">
                         <Image
                             className="h-11 w-11 rounded-lg object-contain"
                             alt={appData.name}
@@ -68,7 +68,7 @@ const AppContainer = ({ appData }: { appData: AppData }) => {
 
                     <div className="min-w-0 flex-1">
                         <h3
-                            className="text-lg font-extrabold uppercase leading-tight tracking-tight text-gray-900 transition-colors group-hover:text-bpom-green"
+                            className="text-lg font-extrabold uppercase leading-tight tracking-tight text-gray-900 dark:text-slate-100 transition-colors group-hover:text-bpom-green dark:group-hover:text-emerald-400"
                             title={appData.name}
                         >
                             {appData.name}
@@ -77,7 +77,7 @@ const AppContainer = ({ appData }: { appData: AppData }) => {
                             {picList.map((picName, idx) => (
                                 <span
                                     key={`${picName}-${idx}`}
-                                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700"
+                                    className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-transparent dark:border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300"
                                 >
                                     <svg className="h-3 w-3 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -86,7 +86,7 @@ const AppContainer = ({ appData }: { appData: AppData }) => {
                                 </span>
                             ))}
                             {isExternal && (
-                                <span className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                                <span className="inline-flex items-center rounded-full bg-gray-100 dark:bg-[#223044] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-300">
                                     Eksternal
                                 </span>
                             )}
@@ -96,16 +96,16 @@ const AppContainer = ({ appData }: { appData: AppData }) => {
 
                 {/* Deskripsi */}
                 <p
-                    className={`line-clamp-3 text-sm leading-relaxed ${hasDesc ? 'text-gray-600' : 'italic text-gray-400'}`}
+                    className={`line-clamp-3 text-sm leading-relaxed ${hasDesc ? 'text-gray-600 dark:text-slate-300' : 'italic text-gray-400 dark:text-slate-500'}`}
                     title={hasDesc ? (appData.expanation_name || appData.desc) : undefined}
                 >
                     {hasDesc ? (appData.expanation_name || appData.desc) : 'Belum ada deskripsi untuk aplikasi ini.'}
                 </p>
 
                 {/* Footer: kunjungan + CTA */}
-                <div className="mt-auto flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-gray-100 dark:border-[#263549] pt-4">
                     {typeof appData.clicks === 'number' && appData.clicks > 0 ? (
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-gray-500">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-slate-400">
                             <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1 1 0 010-.644C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .644C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.964-7.178z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

@@ -61,10 +61,15 @@ export default function UserArea() {
     }, [user]);
 
     return (
-        <main className="flex min-h-dvh md:h-screen w-full overflow-x-hidden bg-gray-100 select-none">
-            <Sidebar collapsed={sidebarCollapsed} onToggleCollapse={handleToggleSidebar} />
+        <main className="bpom-app-shell flex min-h-dvh md:h-screen w-full overflow-x-hidden bg-gray-100 dark:bg-[#0f1722] text-slate-900 dark:text-[#e8eff7] select-none transition-colors">
+            <Sidebar collapsed={sidebarCollapsed} />
             <div className="flex-1 min-w-0 flex flex-col">
-                <HeaderUserArea user={user} callName={callName} />
+                <HeaderUserArea
+                    user={user}
+                    callName={callName}
+                    sidebarCollapsed={sidebarCollapsed}
+                    onToggleSidebar={handleToggleSidebar}
+                />
                 <div className="flex-1 min-w-0 px-3.5 py-4 pb-24 sm:px-6 sm:py-6 md:p-8 md:pb-8 overflow-y-auto overflow-x-hidden">
                     {
                         pathname === '/profile' && user &&

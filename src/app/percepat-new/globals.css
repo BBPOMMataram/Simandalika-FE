@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @plugin "daisyui" {
   themes: light --default, dark, nord, coffee;
 }
@@ -103,13 +104,18 @@ html {
 /* SET w-full UNTUK WIDTH DI MASING2 FIELD / ELEMENT JIKA INGIN FULL WIDTH */
 @layer components {
   .ar-input-text-green {
-    @apply mt-1 rounded-lg border px-3 py-2 text-sm focus:outline-none focus:bg-[#10b98115] focus:border-[#10b981] focus:ring-0 focus:ring-[#10b981];
+    @apply mt-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-[#10b98115] focus:border-[#10b981] focus:ring-0 focus:ring-[#10b981] dark:border-slate-600 dark:bg-slate-950 dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-emerald-400 dark:focus:bg-emerald-950/30;
   }
 
   .ar-input-text-green:-webkit-autofill {
     @apply bg-white text-gray-800;
     -webkit-box-shadow: 0 0 0px 1000px theme("colors.green.200") inset !important;
     -webkit-text-fill-color: theme("colors.green.800") !important;
+  }
+
+  .dark .ar-input-text-green:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0px 1000px #0f172a inset !important;
+    -webkit-text-fill-color: #f1f5f9 !important;
   }
 
   .ar-btn-green {
@@ -155,6 +161,38 @@ html {
 
 .animate-gradient {
   animation: gradientAnimation 15s ease infinite;
+}
+
+@keyframes bpomGradientFlow {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.bpom-gradient-flow {
+  background-image: linear-gradient(
+    90deg,
+    #004281 0%,
+    #0284c7 16%,
+    #04a451 33%,
+    #2dd4bf 43%,
+    #004281 50%,
+    #0284c7 66%,
+    #04a451 83%,
+    #2dd4bf 93%,
+    #004281 100%
+  );
+  background-size: 200% 100%;
+  animation: bpomGradientFlow 4.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpom-gradient-flow {
+    animation: none;
+  }
 }
 
 /* ==========================================================================
@@ -382,4 +420,186 @@ input[type="number"] {
   -webkit-appearance: none !important;
   -moz-appearance: textfield !important;
   appearance: textfield !important;
+}
+
+/* ==========================================================================
+   DARK MODE — SCOPED BPOM DEEP NAVY & GREEN THEME (.bpom-app-shell)
+   Palet halus (low-glare) selaras logo BPOM: biru tua (#0f1722 / #16202e)
+   & aksen hijau BPOM (#04a451 / #34d399), batas kartu & badge selalu jelas.
+   ========================================================================== */
+html.dark .bpom-app-shell {
+  color-scheme: dark;
+  --background: #0f1722;
+  --foreground: #e8eff7;
+  --card: #16202e;
+  --card-foreground: #e8eff7;
+  --popover: #16202e;
+  --popover-foreground: #e8eff7;
+  --secondary: #1d2a3b;
+  --secondary-foreground: #e8eff7;
+  --muted: #1b2738;
+  --muted-foreground: #93a4ba;
+  --accent: #1d2a3b;
+  --accent-foreground: #e8eff7;
+  --border: #29384d;
+  --input: #364a63;
+}
+
+/* Permukaan kartu & latar terang -> biru tua lembut + batas tegas */
+html.dark .bpom-app-shell :where(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80):not(.signature-paper):not(.signature-paper *) {
+  background-color: #16202e;
+}
+
+html.dark .bpom-app-shell :where(.bg-white.rounded-2xl, .bg-white.rounded-xl, .bg-white\/90.rounded-2xl, .bg-white\/95.rounded-2xl):not(.signature-paper) {
+  border-color: #29384d;
+}
+
+html.dark .bpom-app-shell :where([class~="bg-slate-50"], [class*="bg-slate-50/"], [class~="bg-gray-50"], [class*="bg-gray-50/"], [class~="bg-gray-100"], [class*="bg-gray-100/"]):not(.signature-paper):not(.signature-paper *):not([class*="bg-gradient-to-"]) {
+  background-color: #1c2838;
+}
+
+html.dark .bpom-app-shell :where([class~="bg-slate-100"], [class*="bg-slate-100/"], [class~="bg-slate-200"], [class*="bg-slate-200/"], [class~="bg-gray-200"], [class*="bg-gray-200/"]):not(.signature-paper):not([class*="bg-gradient-to-"]) {
+  background-color: #223044;
+}
+
+/* Kartu gradien terang (Dashboard IKSK, NKO, dll) -> gradien navy/emerald/amber gelap halus */
+html.dark .bpom-app-shell :where([class*="bg-gradient-to-"][class*="from-white"], [class*="bg-gradient-to-"][class*="from-slate-50"], [class*="bg-gradient-to-"][class*="from-gray-50"], [class*="bg-gradient-to-"][class*="from-slate-100"]) {
+  background-image: linear-gradient(135deg, #172334 0%, #1d2c40 100%) !important;
+  border-color: #2e4057 !important;
+}
+
+html.dark .bpom-app-shell :where([class*="bg-gradient-to-"][class*="from-blue-50"], [class*="bg-gradient-to-"][class*="from-sky-50"], [class*="bg-gradient-to-"][class*="from-indigo-50"], [class*="bg-gradient-to-"][class*="via-blue-50"], [class*="bg-gradient-to-"][class*="to-blue-50"]) {
+  background-image: linear-gradient(135deg, #142538 0%, #122d46 100%) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+html.dark .bpom-app-shell :where([class*="bg-gradient-to-"][class*="from-emerald-50"], [class*="bg-gradient-to-"][class*="from-green-50"], [class*="bg-gradient-to-"][class*="from-teal-50"], [class*="bg-gradient-to-"][class*="via-emerald-50"], [class*="bg-gradient-to-"][class*="to-emerald-50"]) {
+  background-image: linear-gradient(135deg, #122625 0%, #12332a 100%) !important;
+  border-color: rgba(16, 185, 129, 0.30) !important;
+}
+
+html.dark .bpom-app-shell :where([class*="bg-gradient-to-"][class*="from-amber-50"], [class*="bg-gradient-to-"][class*="from-yellow-50"], [class*="bg-gradient-to-"][class*="from-orange-50"], [class*="bg-gradient-to-"][class*="via-amber-50"], [class*="bg-gradient-to-"][class*="to-amber-50"]) {
+  background-image: linear-gradient(135deg, #272219 0%, #2f2618 100%) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+}
+
+html.dark .bpom-app-shell :where([class*="bg-gradient-to-"][class*="from-rose-50"], [class*="bg-gradient-to-"][class*="from-red-50"], [class*="bg-gradient-to-"][class*="via-rose-50"]) {
+  background-image: linear-gradient(135deg, #2a1922 0%, #311a25 100%) !important;
+  border-color: rgba(244, 63, 94, 0.30) !important;
+}
+
+/* Badge, pill, alert, tombol tint pastel (*-50 / *-100 termasuk semua variasi /10../95, tanpa menyentuh *-500) */
+html.dark .bpom-app-shell :where([class~="bg-blue-50"], [class*="bg-blue-50/"], [class~="bg-blue-100"], [class*="bg-blue-100/"], [class~="bg-sky-50"], [class*="bg-sky-50/"], [class~="bg-sky-100"], [class*="bg-sky-100/"], [class~="bg-indigo-50"], [class*="bg-indigo-50/"], [class~="bg-indigo-100"], [class*="bg-indigo-100/"]):not([class*="bg-gradient-to-"]) {
+  background-color: rgba(14, 116, 194, 0.17);
+  border-color: rgba(56, 189, 248, 0.30);
+}
+
+html.dark .bpom-app-shell :where([class~="bg-emerald-50"], [class*="bg-emerald-50/"], [class~="bg-emerald-100"], [class*="bg-emerald-100/"], [class~="bg-green-50"], [class*="bg-green-50/"], [class~="bg-green-100"], [class*="bg-green-100/"], [class~="bg-teal-50"], [class*="bg-teal-50/"], [class~="bg-teal-100"], [class*="bg-teal-100/"]):not([class*="bg-gradient-to-"]) {
+  background-color: rgba(4, 164, 81, 0.16);
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+html.dark .bpom-app-shell :where([class~="bg-amber-50"], [class*="bg-amber-50/"], [class~="bg-amber-100"], [class*="bg-amber-100/"], [class~="bg-yellow-50"], [class*="bg-yellow-50/"], [class~="bg-yellow-100"], [class*="bg-yellow-100/"], [class~="bg-orange-50"], [class*="bg-orange-50/"], [class~="bg-orange-100"], [class*="bg-orange-100/"]):not([class*="bg-gradient-to-"]) {
+  background-color: rgba(217, 119, 6, 0.16);
+  border-color: rgba(245, 158, 11, 0.34);
+}
+
+html.dark .bpom-app-shell :where([class~="bg-rose-50"], [class*="bg-rose-50/"], [class~="bg-rose-100"], [class*="bg-rose-100/"], [class~="bg-red-50"], [class*="bg-red-50/"], [class~="bg-red-100"], [class*="bg-red-100/"]):not([class*="bg-gradient-to-"]) {
+  background-color: rgba(225, 29, 72, 0.16);
+  border-color: rgba(244, 63, 94, 0.34);
+}
+
+html.dark .bpom-app-shell :where([class~="bg-purple-50"], [class*="bg-purple-50/"], [class~="bg-purple-100"], [class*="bg-purple-100/"], [class~="bg-violet-50"], [class*="bg-violet-50/"], [class~="bg-violet-100"], [class*="bg-violet-100/"]):not([class*="bg-gradient-to-"]) {
+  background-color: rgba(139, 92, 246, 0.16);
+  border-color: rgba(167, 139, 250, 0.32);
+}
+
+/* Border & divider jelas namun lembut */
+html.dark .bpom-app-shell :where(.border-slate-100, .border-slate-200, .border-slate-200\/70, .border-slate-200\/80, .border-slate-200\/90, .border-gray-100, .border-gray-200, .border-gray-200\/80, .border-gray-300) {
+  border-color: #29384d;
+}
+
+html.dark .bpom-app-shell :where(.border-blue-100, .border-blue-200, .border-sky-200) {
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+html.dark .bpom-app-shell :where(.border-emerald-100, .border-emerald-200, .border-green-200) {
+  border-color: rgba(16, 185, 129, 0.30);
+}
+
+html.dark .bpom-app-shell :where(.border-amber-100, .border-amber-200, .border-amber-200\/80) {
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+html.dark .bpom-app-shell :where(.border-rose-100, .border-rose-200, .border-red-200) {
+  border-color: rgba(244, 63, 94, 0.32);
+}
+
+html.dark .bpom-app-shell :where(.divide-slate-100, .divide-slate-200, .divide-gray-100, .divide-gray-200) > :not(:last-child) {
+  border-color: #243245;
+}
+
+/* Tipografi halus & mudah dibaca */
+html.dark .bpom-app-shell :where(.text-slate-900, .text-slate-800, .text-gray-900, .text-gray-800) {
+  color: #e8eff7;
+}
+
+html.dark .bpom-app-shell :where(.text-slate-700, .text-gray-700) {
+  color: #c6d3e3;
+}
+
+html.dark .bpom-app-shell :where(.text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500) {
+  color: #93a4ba;
+}
+
+html.dark .bpom-app-shell :where(.text-slate-400, .text-gray-400) {
+  color: #7789a0;
+}
+
+/* Warna teks aksen agar tetap terang & lembut di latar gelap */
+html.dark .bpom-app-shell :where(.text-\[\#005baa\], .text-blue-900, .text-blue-800, .text-blue-700, .text-blue-600, .text-sky-800, .text-sky-700) {
+  color: #7dd3fc;
+}
+
+html.dark .bpom-app-shell :where(.text-emerald-800, .text-emerald-700, .text-emerald-600, .text-green-700, .text-bpom-green) {
+  color: #34d399;
+}
+
+html.dark .bpom-app-shell :where(.text-amber-800, .text-amber-700, .text-amber-600, .text-yellow-700) {
+  color: #fcd34d;
+}
+
+html.dark .bpom-app-shell :where(.text-rose-800, .text-rose-700, .text-rose-600, .text-red-700, .text-red-600) {
+  color: #fda4af;
+}
+
+/* Input, select, textarea dengan batas yang tegas & fokus hijau BPOM */
+html.dark .bpom-app-shell :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background-color: #111a26;
+  color: #e8eff7;
+  border-color: #33465e;
+}
+
+html.dark .bpom-app-shell :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+  border-color: #10b981;
+}
+
+html.dark .bpom-app-shell :where(input, select, textarea)::placeholder {
+  color: #6b7f98;
+}
+
+/* Tabel dalam dark mode */
+html.dark .bpom-app-shell :where(thead tr) {
+  background-color: #1b2738;
+  color: #c6d3e3;
+}
+
+html.dark .bpom-app-shell :where(tbody tr:hover) {
+  background-color: rgba(31, 47, 68, 0.55);
+}
+
+/* Kanvas & preview TTD tetap kertas putih agar tinta hitam selalu terlihat */
+html.dark .bpom-app-shell .signature-paper,
+html.dark .bpom-app-shell .signature-paper canvas {
+  background-color: #ffffff !important;
 }

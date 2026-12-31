@@ -257,26 +257,26 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
         switch (type) {
             case "danger":
                 return {
-                    bg: "bg-rose-50 text-rose-600 border-rose-200",
-                    badge: "bg-rose-100 text-rose-700",
+                    bg: "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-200 dark:border-rose-500/30",
+                    badge: "bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300",
                     dot: "bg-rose-500",
                 };
             case "warning":
                 return {
-                    bg: "bg-amber-50 text-amber-700 border-amber-200",
-                    badge: "bg-amber-100 text-amber-800",
+                    bg: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30",
+                    badge: "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300",
                     dot: "bg-amber-500",
                 };
             case "success":
                 return {
-                    bg: "bg-emerald-50 text-emerald-600 border-emerald-200",
-                    badge: "bg-emerald-100 text-emerald-700",
+                    bg: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
+                    badge: "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
                     dot: "bg-emerald-500",
                 };
             default:
                 return {
-                    bg: "bg-blue-50 text-blue-600 border-blue-200",
-                    badge: "bg-blue-100 text-blue-700",
+                    bg: "bg-blue-50 dark:bg-sky-500/15 text-blue-600 dark:text-sky-300 border-blue-200 dark:border-sky-500/30",
+                    badge: "bg-blue-100 dark:bg-sky-500/20 text-blue-700 dark:text-sky-300",
                     dot: "bg-blue-500",
                 };
         }
@@ -292,8 +292,8 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                     compact ? "w-9 h-9 rounded-xl" : "w-11 h-11 rounded-2xl"
                 } ${
                     isOpen
-                        ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/30"
-                        : "bg-white text-slate-700 border-slate-200/90 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-300"
+                        ? "bg-[#005baa] text-white border-[#005baa] shadow-md shadow-blue-500/30"
+                        : "bg-white dark:bg-[#1b2738] text-slate-700 dark:text-slate-200 border-slate-200/90 dark:border-[#2e4057] hover:bg-slate-50 dark:hover:bg-[#223247] hover:text-blue-600 dark:hover:text-emerald-400 hover:border-blue-300 dark:hover:border-emerald-500/40"
                 }`}
                 title="Pemberitahuan Sistem SI MANDALIKA"
                 aria-label="Pemberitahuan"
@@ -301,13 +301,13 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                 <Icon
                     icon={unreadCount > 0 ? "solar:bell-bing-bold" : "solar:bell-linear"}
                     width={compact ? 18 : 22}
-                    className={unreadCount > 0 && !isOpen ? "animate-wiggle text-amber-500" : ""}
+                    className={unreadCount > 0 && !isOpen ? "animate-wiggle text-amber-500 dark:text-amber-400" : ""}
                 />
 
                 {/* BADGE MERAH MENYALA */}
                 {unreadCount > 0 && (
                     <span
-                        className={`absolute -top-1 -right-1 rounded-full bg-rose-600 text-white font-black flex items-center justify-center shadow-md shadow-rose-500/40 ring-2 ring-white animate-pulse ${
+                        className={`absolute -top-1 -right-1 rounded-full bg-rose-600 text-white font-black flex items-center justify-center shadow-md shadow-rose-500/40 ring-2 ring-white dark:ring-[#16202e] animate-pulse ${
                             compact
                                 ? "min-w-[18px] h-[18px] px-1 text-[10px]"
                                 : "min-w-[20px] h-5 px-1.5 text-[11px]"
@@ -320,16 +320,16 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
 
             {/* DROPDOWN POPOVER NOTIFIKASI */}
             {isOpen && (
-                <div className="fixed inset-x-3 top-14 sm:absolute sm:inset-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-96 bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-2xl sm:rounded-3xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                <div className="fixed inset-x-3 top-14 sm:absolute sm:inset-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-96 bg-white/95 dark:bg-[#16202e]/98 backdrop-blur-xl border border-slate-200/90 dark:border-[#2e4057] rounded-2xl sm:rounded-3xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                     {/* Header Popover */}
-                    <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                    <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-[#29384d] bg-slate-50/70 dark:bg-[#1b2738] flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                            <div className="w-8 h-8 rounded-xl bg-blue-100 dark:bg-[#005baa]/30 text-blue-700 dark:text-sky-300 flex items-center justify-center font-bold">
                                 <Icon icon="solar:bell-bing-bold" width={18} />
                             </div>
                             <div>
-                                <h3 className="font-extrabold text-slate-800 text-sm">Pemberitahuan</h3>
-                                <p className="text-[11px] text-slate-500">Lintas Modul SI MANDALIKA</p>
+                                <h3 className="font-extrabold text-slate-800 dark:text-slate-100 text-sm">Pemberitahuan</h3>
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400">Lintas Modul SI MANDALIKA</p>
                             </div>
                         </div>
 
@@ -338,7 +338,7 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                 type="button"
                                 onClick={handleMarkAllAsRead}
                                 disabled={isLoading}
-                                className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline transition cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 dark:text-emerald-400 hover:text-blue-800 dark:hover:text-emerald-300 hover:underline transition cursor-pointer"
                                 title="Tandai semua telah dibaca"
                             >
                                 <Icon icon="solar:check-read-bold" width={14} />
@@ -349,7 +349,7 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
 
                     {/* Status & Toggle Web Push Notification Perangkat */}
                     {pushPermission !== "unsupported" && (
-                        <div className="px-4 py-2.5 bg-white border-b border-slate-100 space-y-1.5">
+                        <div className="px-4 py-2.5 bg-white dark:bg-[#16202e] border-b border-slate-100 dark:border-[#29384d] space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 min-w-0">
                                     <span
@@ -361,7 +361,7 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                                 : "bg-amber-400"
                                         }`}
                                     />
-                                    <span className="text-[11px] font-semibold text-slate-700 truncate">
+                                    <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200 truncate">
                                         {isPushSubscribed
                                             ? "Push Notifikasi Aktif"
                                             : pushPermission === "denied"
@@ -375,12 +375,12 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                         type="button"
                                         onClick={handleDisableWebPush}
                                         disabled={isPushBusy}
-                                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer shrink-0 disabled:opacity-50"
+                                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 dark:bg-[#223044] text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:text-rose-600 dark:hover:text-rose-300 transition cursor-pointer shrink-0 disabled:opacity-50"
                                     >
                                         {isPushBusy ? "..." : "Nonaktifkan"}
                                     </button>
                                 ) : pushPermission === "denied" ? (
-                                    <span className="text-[10px] text-rose-500 font-semibold shrink-0">
+                                    <span className="text-[10px] text-rose-500 dark:text-rose-400 font-semibold shrink-0">
                                         Ubah di izin situs
                                     </span>
                                 ) : (
@@ -396,7 +396,7 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                             </div>
 
                             {pushFeedback && (
-                                <p className="text-[10px] text-slate-500 leading-snug">
+                                <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-snug">
                                     {pushFeedback}
                                 </p>
                             )}
@@ -405,14 +405,14 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
 
                     {/* Filter Kategori Modul (Hanya modul yang memiliki notifikasi aktif) */}
                     {availableModules.length > 0 && (
-                        <div className="px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+                        <div className="px-4 py-2 bg-white dark:bg-[#16202e] border-b border-slate-100 dark:border-[#29384d] flex items-center gap-1.5 overflow-x-auto text-[11px]">
                             <button
                                 type="button"
                                 onClick={() => setFilterModule("all")}
                                 className={`px-3 py-1 rounded-full font-bold transition-colors cursor-pointer shrink-0 ${
                                     filterModule === "all"
-                                        ? "bg-slate-900 text-white"
-                                        : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                                        ? "bg-slate-900 dark:bg-[#04a451] text-white"
+                                        : "bg-slate-100 dark:bg-[#223044] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-[#2a3b52]"
                                 }`}
                             >
                                 Semua
@@ -424,8 +424,8 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                     onClick={() => setFilterModule(mod)}
                                     className={`px-3 py-1 rounded-full font-bold transition-colors cursor-pointer shrink-0 ${
                                         filterModule.toUpperCase() === mod
-                                            ? "bg-slate-900 text-white"
-                                            : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                                            ? "bg-slate-900 dark:bg-[#04a451] text-white"
+                                            : "bg-slate-100 dark:bg-[#223044] text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-[#2a3b52]"
                                     }`}
                                 >
                                     {formatModuleLabel(mod)}
@@ -435,13 +435,13 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                     )}
 
                     {/* List Notifikasi */}
-                    <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100">
+                    <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100 dark:divide-[#243245]">
                         {filteredList.length === 0 ? (
                             <div className="py-12 px-6 text-center space-y-2">
-                                <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                                <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#1e2c3e] text-slate-400 mx-auto flex items-center justify-center">
                                     <Icon icon="solar:bell-off-linear" width={24} />
                                 </div>
-                                <p className="text-xs font-bold text-slate-700">Tidak ada pemberitahuan baru</p>
+                                <p className="text-xs font-bold text-slate-700 dark:text-slate-200">Tidak ada pemberitahuan baru</p>
                                 <p className="text-[11px] text-slate-400 max-w-[220px] mx-auto">
                                     Semua tugas, persetujuan, dan laporan Anda saat ini sudah bersih.
                                 </p>
@@ -455,8 +455,8 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                         onClick={() => handleNotificationClick(item)}
                                         className={`p-4 transition-all duration-150 flex items-start gap-3.5 cursor-pointer ${
                                             item.is_read
-                                                ? "bg-white hover:bg-slate-50/80 opacity-75"
-                                                : "bg-blue-50/40 hover:bg-blue-50/70 font-semibold"
+                                                ? "bg-white dark:bg-[#16202e] hover:bg-slate-50/80 dark:hover:bg-[#1d2a3b] opacity-75"
+                                                : "bg-blue-50/40 dark:bg-[#18283c] hover:bg-blue-50/70 dark:hover:bg-[#1e324a] font-semibold"
                                         }`}
                                     >
                                         {/* Icon Type */}
@@ -478,10 +478,10 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                                     {formatRelativeTime(item.created_at)}
                                                 </span>
                                             </div>
-                                            <h4 className="text-xs font-bold text-slate-900 leading-snug line-clamp-1">
+                                            <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-1">
                                                 {item.title}
                                             </h4>
-                                            <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-2">
+                                            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
                                                 {item.message}
                                             </p>
                                         </div>
@@ -500,7 +500,7 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                                         type="button"
                                                         onClick={(e) => handleMarkSingleAsRead(e, item)}
                                                         title="Tandai sudah dibaca"
-                                                        className="p-1 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
+                                                        className="p-1 rounded-md text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 transition cursor-pointer"
                                                     >
                                                         <Icon icon="solar:check-read-linear" width={15} />
                                                     </button>
@@ -509,7 +509,7 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                                     type="button"
                                                     onClick={(e) => handleDeleteSingle(e, item)}
                                                     title="Hapus notifikasi"
-                                                    className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                                    className="p-1 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer"
                                                 >
                                                     <Icon icon="solar:trash-bin-minimalistic-linear" width={15} />
                                                 </button>
@@ -522,7 +522,7 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                     </div>
 
                     {/* Footer Popover */}
-                    <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="p-3 bg-slate-50 dark:bg-[#1b2738] border-t border-slate-100 dark:border-[#29384d] flex items-center justify-between gap-2">
                         <span className="text-[10px] text-slate-400">
                             Notifikasi sesuai wewenang jabatan
                         </span>
@@ -532,7 +532,7 @@ export default function NotificationBell({ compact = false }: NotificationBellPr
                                 setIsOpen(false);
                                 router.push("/notification");
                             }}
-                            className="text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                            className="text-[11px] font-bold text-blue-600 dark:text-emerald-400 hover:text-blue-800 dark:hover:text-emerald-300 hover:underline cursor-pointer"
                         >
                             Lihat Semua
                         </button>

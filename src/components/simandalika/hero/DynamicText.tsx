@@ -40,6 +40,19 @@ const StyledWrapper = styled.div`
     border-radius: 8px;
   }
 
+  html.dark & .loader {
+    color: #dbeafe;
+  }
+
+  html.dark & .words {
+    background-color: #0d3a5c;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+
+  html.dark & .word {
+    color: #34d399;
+  }
+
   .words {
     overflow: hidden;
     position: relative;

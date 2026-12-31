@@ -85,10 +85,16 @@ export default function AdminAreaAdminSuper() {
     }, [user, router, pathname]);
 
     return (
-        <main className="flex h-screen bg-gray-100 w-full overflow-x-hidden">
-            <SidebarAdminSuper collapsed={sidebarCollapsed} onToggleCollapse={handleToggleSidebar} />
+        <main className="bpom-app-shell flex h-screen bg-gray-100 dark:bg-[#0f1722] text-slate-900 dark:text-[#e8eff7] w-full overflow-x-hidden transition-colors">
+            <SidebarAdminSuper collapsed={sidebarCollapsed} />
             <div className="flex-1 min-w-0 flex flex-col">
-                <HeaderUserArea user={user} callName={callName} />
+                <HeaderUserArea
+                    user={user}
+                    callName={callName}
+                    sidebarCollapsed={sidebarCollapsed}
+                    onToggleSidebar={handleToggleSidebar}
+                    toggleButtonClassName="inline-flex"
+                />
                 <div className="flex-1 p-8 overflow-y-auto">
                     {/* ADMIN DASHBOARD PANEL */}
                     {

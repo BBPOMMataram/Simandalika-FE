@@ -16,10 +16,11 @@ export default function LogoutBtn() {
 
     return (
         <button
-            className="flex items-center p-2"
+            type="button"
+            className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition cursor-pointer"
             onClick={handleClick}
         >
-            <span className="material-symbols-outlined">
+            <span className="material-symbols-outlined text-[18px]">
                 chip_extraction
             </span>
             <span>Logout</span>

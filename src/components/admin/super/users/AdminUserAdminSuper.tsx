@@ -775,7 +775,7 @@ export default function AdminUserAdminSuper() {
                                                         data-tip="Kelola User"
                                                         title="Kelola User"
                                                         aria-label="Kelola User"
-                                                        className="tooltip tooltip-top inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blue-200 bg-blue-50/70 text-[#005baa] hover:bg-[#005baa] hover:text-white transition cursor-pointer"
+                                                        className="tooltip tooltip-top inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blue-200 dark:border-sky-500/35 bg-blue-50/70 dark:bg-sky-500/15 text-[#005baa] dark:text-sky-300 hover:bg-[#005baa] dark:hover:bg-sky-600 hover:text-white transition cursor-pointer"
                                                     >
                                                         <Pencil className="h-3.5 w-3.5" />
                                                     </button>
@@ -786,7 +786,7 @@ export default function AdminUserAdminSuper() {
                                                         data-tip="Reset Password (changeme)"
                                                         title="Reset Password (changeme)"
                                                         aria-label="Reset Password"
-                                                        className="tooltip tooltip-top inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 bg-amber-50/80 text-amber-700 hover:bg-amber-600 hover:text-white transition cursor-pointer disabled:opacity-50"
+                                                        className="tooltip tooltip-top inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-200 dark:border-amber-500/35 bg-amber-50/80 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-600 hover:text-white transition cursor-pointer disabled:opacity-50"
                                                     >
                                                         <KeyRound className="h-3.5 w-3.5" />
                                                     </button>
@@ -798,7 +798,7 @@ export default function AdminUserAdminSuper() {
                                                             data-tip="Hapus User"
                                                             title="Hapus User"
                                                             aria-label="Hapus User"
-                                                            className="tooltip tooltip-top inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 bg-rose-50/80 text-rose-600 hover:bg-rose-600 hover:text-white transition cursor-pointer disabled:opacity-50"
+                                                            className="tooltip tooltip-top inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-200 dark:border-rose-500/35 bg-rose-50/80 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 hover:bg-rose-600 hover:text-white transition cursor-pointer disabled:opacity-50"
                                                         >
                                                             <Trash2 className="h-3.5 w-3.5" />
                                                         </button>
@@ -1280,7 +1280,7 @@ export default function AdminUserAdminSuper() {
                                     </div>
                                 ) : isDrawingSignature ? (
                                     <div className="space-y-2">
-                                        <div className="rounded-lg border border-slate-300 bg-white overflow-hidden">
+                                        <div className="signature-paper rounded-lg border border-slate-300 dark:border-slate-500 bg-white overflow-hidden">
                                             <SignatureCanvas
                                                 ref={signatureCanvasRef}
                                                 penColor="black"
@@ -1301,7 +1301,7 @@ export default function AdminUserAdminSuper() {
                                         <button type="button" onClick={() => setEditDeleteSignature(false)} className="underline font-bold cursor-pointer">Batalkan</button>
                                     </p>
                                 ) : editing.signature_path ? (
-                                    <div className="rounded-lg border border-slate-200 bg-white p-2 inline-block">
+                                    <div className="signature-paper rounded-lg border border-slate-200 dark:border-slate-500 bg-white p-2 inline-block">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img
                                             src={getSignatureUrl(editing.signature_path) || ""}
@@ -1662,7 +1662,7 @@ export default function AdminUserAdminSuper() {
                                 ✕
                             </button>
                         </div>
-                        <div className="my-5 p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center min-h-[170px]">
+                        <div className="signature-paper my-5 p-4 bg-white border border-slate-200 dark:border-slate-500 rounded-xl flex items-center justify-center min-h-[170px]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                                 src={previewSignature.url}

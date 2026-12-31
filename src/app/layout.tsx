@@ -36,6 +36,9 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
+                  if (localStorage.getItem('bpom_theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                  }
                   var ua = navigator.userAgent || '';
                   
                   // Deteksi Windows versi lama (Win 7 = NT 6.1, Win 8 = NT 6.2, Win 8.1 = NT 6.3, XP = NT 5.x)

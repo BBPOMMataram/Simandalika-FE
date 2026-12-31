@@ -523,27 +523,27 @@ export default function AdminActivitySuper() {
                                         setModuleFilter(isSelected ? "all" : mod.module_key);
                                         setCurrentPage(1);
                                     }}
-                                    className={`text-left rounded-xl border p-3 transition cursor-pointer ${
+                                    className={`text-left rounded-xl border p-3.5 transition cursor-pointer ${
                                         isSelected
-                                            ? "border-[#005baa] bg-blue-50/60 ring-2 ring-blue-100"
-                                            : "border-slate-200/80 bg-slate-50/40 hover:bg-slate-50"
+                                            ? "border-[#005baa] dark:border-emerald-400/60 bg-blue-50/60 dark:bg-[#13293d] ring-2 ring-blue-100 dark:ring-emerald-500/20"
+                                            : "border-slate-200/80 dark:border-[#29384d] bg-slate-50/40 dark:bg-[#1b2738] hover:bg-slate-50 dark:hover:bg-[#223247]"
                                     }`}
                                 >
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="text-xs font-bold text-slate-800 truncate">
+                                        <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
                                             {mod.module_name}
                                         </span>
-                                        <span className="shrink-0 rounded-full bg-blue-100/80 px-2 py-0.5 text-[11px] font-extrabold text-[#005baa]">
+                                        <span className="shrink-0 rounded-full bg-blue-100/80 dark:bg-sky-500/15 border border-transparent dark:border-sky-500/30 px-2.5 py-0.5 text-[11px] font-extrabold text-[#005baa] dark:text-sky-300">
                                             {mod.visits_count.toLocaleString("id-ID")}x
                                         </span>
                                     </div>
-                                    <div className="mt-2 h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                                    <div className="mt-2.5 h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-[#0f1722] overflow-hidden">
                                         <div
-                                            className="h-full rounded-full bg-[#005baa]"
+                                            className="h-full rounded-full bg-gradient-to-r from-[#005baa] to-emerald-400"
                                             style={{ width: `${pct}%` }}
                                         />
                                     </div>
-                                    <div className="mt-2 flex items-center justify-between text-[10px] text-slate-500">
+                                    <div className="mt-2 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
                                         <span>{mod.unique_users} user unik</span>
                                         <span>Rata-rata: {formatDuration(mod.avg_duration_seconds)}</span>
                                     </div>

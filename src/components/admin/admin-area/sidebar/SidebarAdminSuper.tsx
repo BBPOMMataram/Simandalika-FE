@@ -2,25 +2,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeft } from "lucide-react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 
-export default function SidebarAdminSuper({
-    collapsed = false,
-    onToggleCollapse,
-}: {
-    collapsed?: boolean;
-    onToggleCollapse?: () => void;
-}) {
+export default function SidebarAdminSuper({ collapsed = false }: { collapsed?: boolean }) {
     const pathname = usePathname();
     const { user } = useSelector((state: RootState) => state.auth);
     const isSuperadmin = user?.role?.level === "superadmin";
 
     const isActive = (path: string) =>
         pathname === path
-            ? "bg-bpom-blue text-gray-100"
-            : "hover:bg-gray-100 hover:text-black";
+            ? "bg-bpom-blue text-gray-100 dark:bg-gradient-to-r dark:from-[#004281] dark:to-[#046c60] dark:text-white dark:ring-1 dark:ring-emerald-400/30 shadow-xs"
+            : "text-slate-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-[#1e2c3e] hover:text-black dark:hover:text-white";
 
     // Urut alfabetis (A-Z): Dashboard, Data Aplikasi, Data User, Dev Report, Forum, Kunjungan, Laporan Eror, Log Auth, Notifikasi, Profil (+ Pengaturan di bawah)
     const menuItems = [
@@ -40,46 +33,26 @@ export default function SidebarAdminSuper({
 
     return (
         <aside
-            className={`shrink-0 bg-white flex flex-col items-center py-3 gap-2 shadow-xl px-2.5 transition-all duration-200 ${
+            className={`shrink-0 bg-white dark:bg-[#131d2a] border-r border-slate-200/80 dark:border-[#263549] flex flex-col items-center py-3 gap-2 shadow-xl dark:shadow-none px-2.5 transition-all duration-200 ${
                 collapsed ? "w-16" : "w-52"
             }`}
         >
-            <div
-                className={`w-full flex items-center mb-2 ${
-                    collapsed ? "flex-col gap-2" : "justify-between px-0.5"
-                }`}
+            <Link
+                href="/"
+                title="Kembali ke Halaman Utama"
+                className="flex items-center justify-center transition-transform hover:scale-105 mb-2"
             >
-                {onToggleCollapse && (
-                    <button
-                        type="button"
-                        onClick={onToggleCollapse}
-                        aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
-                        aria-expanded={!collapsed}
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
-                    >
-                        <PanelLeft className="h-[19px] w-[19px]" strokeWidth={1.8} />
-                    </button>
-                )}
-                <Link
-                    href="/"
-                    title="Kembali ke Halaman Utama"
-                    className="flex items-center justify-center transition-transform hover:scale-105"
-                >
-                    <Image
-                        src="/assets/images/bpom.webp"
-                        alt="Icon BPOM"
-                        width={100}
-                        height={100}
-                        priority
-                        className={`h-auto transition-all duration-200 ${
-                            collapsed ? "w-9 p-0.5" : "w-14 p-1"
-                        }`}
-                    />
-                </Link>
-                {!collapsed && onToggleCollapse && (
-                    <div className="w-9 shrink-0" aria-hidden="true" />
-                )}
-            </div>
+                <Image
+                    src="/assets/images/bpom.webp"
+                    alt="Icon BPOM"
+                    width={100}
+                    height={100}
+                    priority
+                    className={`mx-auto h-auto transition-all duration-200 ${
+                        collapsed ? "w-10 p-1" : "w-16 p-2"
+                    }`}
+                />
+            </Link>
 
             {menuItems.map((item) => (
                 <Link

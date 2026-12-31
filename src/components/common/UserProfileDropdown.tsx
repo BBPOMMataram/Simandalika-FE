@@ -72,7 +72,7 @@ export default function UserProfileDropdown({
                 onClick={() => setOpen((v) => !v)}
                 aria-label="Menu Profil"
                 aria-expanded={open}
-                className="flex items-center justify-center rounded-full ring-2 ring-slate-200/80 hover:ring-blue-500/60 transition cursor-pointer overflow-hidden bg-slate-100 shrink-0"
+                className="flex items-center justify-center rounded-full ring-2 ring-slate-200/80 dark:ring-slate-600 hover:ring-blue-500/60 dark:hover:ring-sky-400 transition cursor-pointer overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0"
                 style={{ width: size, height: size }}
             >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,16 +89,16 @@ export default function UserProfileDropdown({
             </button>
 
             {open && (
-                <div className="absolute right-0 top-full mt-2.5 z-50 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl text-left">
+                <div className="absolute right-0 top-full mt-2.5 z-50 w-64 rounded-2xl border border-slate-200 dark:border-[#2e4057] bg-white dark:bg-[#16202e] p-2 shadow-xl text-left">
                     {/* Identitas dari database: Nama, Jabatan, Unit Kerja (BBPOM di Mataram) */}
-                    <div className="px-3 py-2.5 border-b border-slate-100 space-y-0.5">
-                        <p className="text-xs font-bold text-slate-900 leading-snug break-words">
+                    <div className="px-3 py-2.5 border-b border-slate-100 dark:border-[#263549] space-y-0.5">
+                        <p className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug break-words">
                             {nama}
                         </p>
-                        <p className="text-[11px] font-medium text-slate-600 leading-snug break-words">
+                        <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400 leading-snug break-words">
                             {jabatan}
                         </p>
-                        <p className="text-[11px] font-semibold text-[#005baa] leading-snug break-words">
+                        <p className="text-[11px] font-semibold text-[#005baa] dark:text-emerald-400 leading-snug break-words">
                             {unitKerja}
                         </p>
                     </div>
@@ -108,22 +108,22 @@ export default function UserProfileDropdown({
                         <Link
                             href="/dashboard"
                             onClick={() => setOpen(false)}
-                            className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
+                            className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1f2e42] transition"
                         >
-                            <UserIcon className="h-4 w-4 text-slate-500" />
+                            <UserIcon className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                             <span>Profile</span>
                         </Link>
                         {isSuperadmin && (
                             <Link
                                 href="/admin/super"
                                 onClick={() => setOpen(false)}
-                                className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#005baa] hover:bg-blue-50 transition"
+                                className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#005baa] dark:text-sky-400 hover:bg-blue-50 dark:hover:bg-sky-500/15 transition"
                             >
-                                <ShieldCheck className="h-4 w-4 text-[#005baa]" />
+                                <ShieldCheck className="h-4 w-4 text-[#005baa] dark:text-sky-400" />
                                 <span>Panel Super Admin</span>
                             </Link>
                         )}
-                        <div className="px-1 pt-1 border-t border-slate-100">
+                        <div className="px-1 pt-1 border-t border-slate-100 dark:border-[#263549]">
                             <LogoutBtn />
                         </div>
                     </div>

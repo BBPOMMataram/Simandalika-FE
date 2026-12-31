@@ -38,6 +38,18 @@ const StyledWrapper = styled.div`
     font-family: sans-serif;
   }
 
+  html.dark & .btn-shine {
+    color: #cbd5e1;
+    background-color: #cbd5e1;
+    background-image: linear-gradient(
+      115deg,
+      rgba(52, 211, 153, 0) 0%,
+      rgba(125, 211, 252, 0.95) 45%,
+      rgba(52, 211, 153, 0.95) 55%,
+      rgba(52, 211, 153, 0) 100%
+    );
+  }
+
   @keyframes shine {
     0% {
       background-position: -120px 0;
