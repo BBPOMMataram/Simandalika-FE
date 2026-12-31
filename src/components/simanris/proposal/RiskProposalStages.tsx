@@ -295,7 +295,7 @@ export function DecisionModal({ target, onClose, onSaved }: StageProps) {
         confirmAction({
           action: "submit",
           title: high ? "Simpan sebagai Manris tingkat Balai?" : `Simpan sebagai risiko yang dikelola ${target.function_name}?`,
-          message: "Setelah disimpan, data terkunci. Hanya PIC Balai yang dapat membukanya kembali.",
+          message: "Setelah disimpan, data terkunci. Hanya PIC Balai yang dapat mengubah statusnya.",
           details: [
             { label: "Level inheren", value: inherent },
             { label: "Level residual", value: residual },
@@ -375,6 +375,73 @@ export function DecisionModal({ target, onClose, onSaved }: StageProps) {
           <input type="url" value={support} onChange={(e) => setSupport(e.target.value)} placeholder="https://drive.google.com/..." className={fieldClass} />
           <FieldError message={form.errors.final_supporting_link} />
         </label>
+      </div>
+    </Modal>
+  );
+}
+
+/** PIC Balai: ubah status. Pilihannya dari server, sesuai isi usulan. */
+export function StatusModal({ target, onClose, onSaved }: StageProps) {
+  const confirmAction = useConfirm();
+  const form = useStageSubmit({ onClose, onSaved });
+  const [status, setStatus] = useState<RiskProposalStatus | "">("");
+  const [reason, setReason] = useState("");
+  const label = target.status_options.find((o) => o.value === status)?.label;
+  const restart = status === "submitted" || status === "revision";
+
+  const submit = () => {
+    if (!status) return;
+    void form.run(
+      (onConfirm) =>
+        confirmAction({
+          action: "status",
+          title: "Simpan status?",
+          details: [
+            { label: "Status sekarang", value: target.status_label },
+            { label: "Status baru", value: label },
+          ],
+          message: restart ? "Usulan kembali ke PIC Fungsi dan semua Katim menyetujui ulang." : undefined,
+          confirmLabel: "Ya, simpan",
+          onConfirm,
+        }),
+      () => simanrisApi.changeRiskProposalStatus(target.id, status, reason.trim()),
+    );
+  };
+
+  return (
+    <Modal
+      title="Ubah Status"
+      subtitle={target.draft_risk_description ?? target.risk_description}
+      onClose={() => void form.requestClose()}
+      footer={
+        <>
+          <button type="button" className={secondaryButton} onClick={() => void form.requestClose()}>Batal</button>
+          <button type="button" className={primaryButton} disabled={!status || !reason.trim()} onClick={submit}>Simpan Status</button>
+        </>
+      }
+    >
+      <div className="space-y-4" onChange={form.markDirty}>
+        {form.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{form.error}</p>}
+        <p className="text-sm text-slate-700">
+          Status sekarang: <strong>{target.status_label}</strong>
+        </p>
+        <label className={labelClass}>
+          Status baru
+          <select value={status} onChange={(e) => setStatus(e.target.value as RiskProposalStatus | "")} className={fieldClass}>
+            <option value="">Pilih status</option>
+            {target.status_options.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          <FieldError message={form.errors.status} />
+        </label>
+        {restart && <p className="text-xs text-amber-800">Usulan kembali ke PIC Fungsi dan semua Katim menyetujui ulang.</p>}
+        <label className={labelClass}>
+          Alasan
+          <textarea rows={2} maxLength={2000} value={reason} onChange={(e) => setReason(e.target.value)} className={fieldClass} />
+          <FieldError message={form.errors.reason} />
+        </label>
+        <p className="text-xs text-slate-500">Alasan terlihat di kartu usulan. Level risiko tetap ditentukan PIC Fungsi lewat hasil rapat.</p>
       </div>
     </Modal>
   );

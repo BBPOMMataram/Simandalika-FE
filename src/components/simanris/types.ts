@@ -1340,7 +1340,8 @@ export interface RiskProposalItem {
   /** Upaya, target waktu, dan harapan sudah terisi. */
   has_plan: boolean;
   can_fill_plan: boolean;
-  can_reopen: boolean;
+  /** Status yang bisa dipilih PIC Balai; kosong bagi peran lain. */
+  status_options: { value: RiskProposalStatus; label: string }[];
   /** Matriks "kemungkinanxdampak" → level; hanya dikirim bila can_decide. */
   scoring_matrix: Record<string, number> | null;
   high_level_min: number;

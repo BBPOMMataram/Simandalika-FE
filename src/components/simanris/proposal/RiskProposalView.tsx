@@ -8,7 +8,7 @@ import { useSimanrisActor } from "../context/SimanrisActorContext";
 import { SubmissionWindowBanner } from "./SubmissionWindowBanner";
 import { PeriodButtons } from "./OpenPeriodModal";
 import { useConfirm, type ConfirmOptions } from "../shared/ConfirmDialog";
-import { DecisionModal, ForwardModal, RiskProposalCard } from "./RiskProposalStages";
+import { DecisionModal, ForwardModal, RiskProposalCard, StatusModal } from "./RiskProposalStages";
 import { useToast } from "../shared/Toast";
 import { useUnsavedChanges } from "../shared/useUnsavedChanges";
 import {
@@ -36,7 +36,7 @@ import {
 /**
  * Menu Usulan Risiko (/simanris/usulan-risiko).
  * Pegawai & Katim mengajukan; PIC Fungsi menyusun draf dan mengisi hasil rapat; semua Katim fungsi menyetujui;
- * PIC Balai dapat membuka ulang. Tombol mengikuti izin can_* dari backend, yang memeriksanya lagi (403/409).
+ * PIC Balai mengompilasi (unduh Excel) dan dapat mengubah status. Tombol mengikuti izin can_* dari backend, yang memeriksanya lagi (403/409).
  */
 export function RiskProposalView() {
   const { me, can } = useSimanrisActor();
@@ -57,7 +57,7 @@ export function RiskProposalView() {
   const [exporting, setExporting] = useState(false);
 
   const [formTarget, setFormTarget] = useState<RiskProposalItem | "new" | null>(null);
-  const [stage, setStage] = useState<{ type: "forward" | "decide"; item: RiskProposalItem } | null>(null);
+  const [stage, setStage] = useState<{ type: "forward" | "decide" | "status"; item: RiskProposalItem } | null>(null);
 
   /** Muat ulang daftar periode setelah periode baru dibuka, lalu langsung tampilkan periode itu. */
   const handlePeriodSaved = async (message: string, period?: PeriodItem) => {
@@ -202,19 +202,6 @@ export function RiskProposalView() {
         reason: { label: "Alasan penolakan", required: true },
       },
       (reason) => simanrisApi.riskProposalWithReason(item.id, "reject", reason),
-    );
-
-  const reopen = (item: RiskProposalItem) =>
-    runAction(
-      item,
-      {
-        action: "danger",
-        title: "Buka ulang usulan ini?",
-        message: "PIC Fungsi dapat mengubah hasilnya lagi. Isian sebelumnya tetap tersimpan.",
-        confirmLabel: "Ya, buka ulang",
-        reason: { label: "Alasan membuka ulang", required: true },
-      },
-      (reason) => simanrisApi.riskProposalWithReason(item.id, "reopen", reason),
     );
 
   const summary = data?.summary;
@@ -363,9 +350,9 @@ export function RiskProposalView() {
                       Isi Hasil Rapat
                     </button>
                   )}
-                  {item.can_reopen && (
-                    <button type="button" onClick={() => void reopen(item)} className={secondaryButton}>
-                      Buka Ulang
+                  {item.status_options.length > 0 && (
+                    <button type="button" onClick={() => setStage({ type: "status", item })} className={secondaryButton}>
+                      Ubah Status
                     </button>
                   )}
                   {item.can_edit && (
@@ -398,6 +385,7 @@ export function RiskProposalView() {
         />
       )}
       {stage?.type === "forward" && <ForwardModal target={stage.item} onClose={() => setStage(null)} onSaved={afterChange} />}
+      {stage?.type === "status" && <StatusModal target={stage.item} onClose={() => setStage(null)} onSaved={afterChange} />}
       {stage?.type === "decide" && <DecisionModal target={stage.item} onClose={() => setStage(null)} onSaved={afterChange} />}
     </div>
   );

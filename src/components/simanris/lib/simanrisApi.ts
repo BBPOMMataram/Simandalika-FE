@@ -45,6 +45,7 @@ import type {
   ReferenceRiskData,
   RiskProposalPayload,
   RiskProposalPlanPayload,
+  RiskProposalStatus,
   RiskProposalDecisionPayload,
   ManrisRecapData,
   SurveyCampaignDetail,
@@ -300,8 +301,14 @@ export const simanrisApi = {
   },
 
   /** Aksi yang wajib disertai alasan. */
-  async riskProposalWithReason(id: number, action: "request-revision" | "reject" | "reopen", reason: string): Promise<{ message: string }> {
+  async riskProposalWithReason(id: number, action: "request-revision" | "reject", reason: string): Promise<{ message: string }> {
     const res = await api.post<{ status: string; message: string }>(simanrisUrl(`/risk-proposals/${id}/${action}`), { reason });
+    return { message: res.data.message };
+  },
+
+  /** PIC Balai mengubah status usulan, dengan alasan. */
+  async changeRiskProposalStatus(id: number, status: RiskProposalStatus, reason: string): Promise<{ message: string }> {
+    const res = await api.patch<{ status: string; message: string }>(simanrisUrl(`/risk-proposals/${id}/status`), { status, reason });
     return { message: res.data.message };
   },
 
@@ -345,7 +352,7 @@ export const simanrisApi = {
   },
 
   async downloadRiskProposalsExcel(filters: RiskProposalFilters = {}): Promise<void> {
-    await downloadBlob("/risk-proposals/export", cleanParams({ ...filters, page: undefined, per_page: undefined, mine_only: filters.mine_only ? 1 : undefined }), "SIMANRIS_Usulan_Risiko.xlsx");
+    await downloadBlob("/risk-proposals/export", cleanParams({ ...filters, page: undefined, per_page: undefined, mine_only: filters.mine_only ? 1 : undefined }), filters.status === "managed" ? "SIMANRIS_Risiko_Fungsi.xlsx" : "SIMANRIS_Usulan_Risiko.xlsx");
   },
 
   // ------------------------------------------------------------------ Usulan Manris (Fase 4)
