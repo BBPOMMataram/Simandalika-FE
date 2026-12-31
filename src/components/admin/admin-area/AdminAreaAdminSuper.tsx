@@ -21,6 +21,7 @@ import SidebarAdminSuper from "./sidebar/SidebarAdminSuper";
 
 export default function AdminAreaAdminSuper() {
     const [callName, setCallName] = useState<string>("");
+    const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
 
     const { user } = useSelector((state: RootState) => state.auth);
     const dispatch = useDispatch<AppDispatch>()
@@ -30,6 +31,31 @@ export default function AdminAreaAdminSuper() {
     useEffect(() => {
         dispatch(getUser())
     }, [dispatch])
+
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem("bpom_superadmin_sidebar_collapsed");
+            if (saved !== null) {
+                setSidebarCollapsed(saved === "1");
+            } else if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                setSidebarCollapsed(true);
+            }
+        } catch {
+            // ignore storage errors
+        }
+    }, []);
+
+    const handleToggleSidebar = () => {
+        setSidebarCollapsed((prev) => {
+            const next = !prev;
+            try {
+                localStorage.setItem("bpom_superadmin_sidebar_collapsed", next ? "1" : "0");
+            } catch {
+                // ignore
+            }
+            return next;
+        });
+    };
 
     // CALL NAME DIPISAH KARENA SAAT USER KETIK DI KOLOM INPUT CALL NAME MAKA DI HEADER NYA JUGA IKUT TERUBAH
     useEffect(() => {
@@ -59,9 +85,9 @@ export default function AdminAreaAdminSuper() {
     }, [user, router, pathname]);
 
     return (
-        <main className="flex h-screen bg-gray-100 w-full">
-            <SidebarAdminSuper />
-            <div className="flex-1 flex flex-col w-[calc(100%-4rem)] lg:w-[calc(100%-13rem)]">
+        <main className="flex h-screen bg-gray-100 w-full overflow-x-hidden">
+            <SidebarAdminSuper collapsed={sidebarCollapsed} onToggleCollapse={handleToggleSidebar} />
+            <div className="flex-1 min-w-0 flex flex-col">
                 <HeaderUserArea user={user} callName={callName} />
                 <div className="flex-1 p-8 overflow-y-auto">
                     {/* ADMIN DASHBOARD PANEL */}

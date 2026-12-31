@@ -2,10 +2,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PanelLeft } from "lucide-react";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 
-export default function SidebarAdminSuper() {
+export default function SidebarAdminSuper({
+    collapsed = false,
+    onToggleCollapse,
+}: {
+    collapsed?: boolean;
+    onToggleCollapse?: () => void;
+}) {
     const pathname = usePathname();
     const { user } = useSelector((state: RootState) => state.auth);
     const isSuperadmin = user?.role?.level === "superadmin";
@@ -32,30 +39,71 @@ export default function SidebarAdminSuper() {
         .sort((a, b) => a.label.localeCompare(b.label, "id"));
 
     return (
-        <aside className="w-16 lg:w-52 bg-white flex flex-col items-center py-3 gap-2 shadow-xl px-2">
-            <Link href="/" title="Kembali ke Halaman Utama" className="block transition-transform hover:scale-105 mb-2">
-                <Image src="/assets/images/bpom.webp" alt="Icon BPOM" width={100} height={100} priority className="mx-auto w-16 h-auto p-2" />
-            </Link>
+        <aside
+            className={`shrink-0 bg-white flex flex-col items-center py-3 gap-2 shadow-xl px-2.5 transition-all duration-200 ${
+                collapsed ? "w-16" : "w-52"
+            }`}
+        >
+            <div
+                className={`w-full flex items-center mb-2 ${
+                    collapsed ? "flex-col gap-2" : "justify-between px-0.5"
+                }`}
+            >
+                {onToggleCollapse && (
+                    <button
+                        type="button"
+                        onClick={onToggleCollapse}
+                        aria-label={collapsed ? "Buka sidebar" : "Tutup sidebar"}
+                        aria-expanded={!collapsed}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+                    >
+                        <PanelLeft className="h-[19px] w-[19px]" strokeWidth={1.8} />
+                    </button>
+                )}
+                <Link
+                    href="/"
+                    title="Kembali ke Halaman Utama"
+                    className="flex items-center justify-center transition-transform hover:scale-105"
+                >
+                    <Image
+                        src="/assets/images/bpom.webp"
+                        alt="Icon BPOM"
+                        width={100}
+                        height={100}
+                        priority
+                        className={`h-auto transition-all duration-200 ${
+                            collapsed ? "w-9 p-0.5" : "w-14 p-1"
+                        }`}
+                    />
+                </Link>
+                {!collapsed && onToggleCollapse && (
+                    <div className="w-9 shrink-0" aria-hidden="true" />
+                )}
+            </div>
 
             {menuItems.map((item) => (
                 <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex gap-2 lg:w-full tooltip tooltip-right p-2 rounded-lg ${isActive(item.href)}`}
+                    className={`flex items-center gap-2 p-2 rounded-lg transition-colors ${
+                        collapsed ? "justify-center tooltip tooltip-right" : "w-full"
+                    } ${isActive(item.href)}`}
                     data-tip={item.tip}
                 >
                     <span className="material-symbols-outlined">{item.icon}</span>
-                    <span className="hidden lg:block whitespace-nowrap">{item.label}</span>
+                    {!collapsed && <span className="whitespace-nowrap">{item.label}</span>}
                 </Link>
             ))}
 
             <Link
                 href="/admin/super/settings"
-                className={`mt-auto flex gap-2 lg:w-full tooltip tooltip-right p-2 rounded-lg ${isActive("/admin/super/settings")}`}
+                className={`mt-auto flex items-center gap-2 p-2 rounded-lg transition-colors ${
+                    collapsed ? "justify-center tooltip tooltip-right" : "w-full"
+                } ${isActive("/admin/super/settings")}`}
                 data-tip="Pengaturan"
             >
                 <span className="material-symbols-outlined">settings</span>
-                <span className="hidden lg:block whitespace-nowrap">Pengaturan</span>
+                {!collapsed && <span className="whitespace-nowrap">Pengaturan</span>}
             </Link>
         </aside>
     );

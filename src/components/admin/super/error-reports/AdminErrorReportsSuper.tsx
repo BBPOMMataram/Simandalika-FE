@@ -50,6 +50,13 @@ interface ErrorReportItem {
         call_name?: string | null;
         email?: string | null;
     } | null;
+    pic_users?: {
+        id: string;
+        name: string;
+        call_name?: string | null;
+        email?: string | null;
+    }[];
+    site_pic?: string | null;
 }
 
 interface SummaryCounts {
@@ -85,6 +92,23 @@ function getReportScreenshots(item: ErrorReportItem): string[] {
         return item.screenshot_urls;
     }
     return item.screenshot_url ? [item.screenshot_url] : [];
+}
+
+function getPicDisplayNames(item: ErrorReportItem): string[] {
+    if (item.responder) {
+        const name = item.responder.name || item.responder.call_name;
+        if (name) return [name];
+    }
+    if (Array.isArray(item.pic_users) && item.pic_users.length > 0) {
+        const names = item.pic_users
+            .map((u) => u.name || u.call_name || "")
+            .filter(Boolean);
+        if (names.length > 0) return names;
+    }
+    if (item.site_pic && item.site_pic.trim() !== "") {
+        return [item.site_pic.trim()];
+    }
+    return [];
 }
 
 function formatReportDate(reportedDate?: string | null, fallbackIso?: string): string {
@@ -208,6 +232,8 @@ export default function AdminErrorReportsSuper() {
                     item.responder?.name,
                     item.responder?.call_name,
                     item.responder?.email,
+                    ...(item.pic_users || []).flatMap((u) => [u.name, u.call_name]),
+                    item.site_pic,
                 ]
                     .filter(Boolean)
                     .join(" ")
@@ -356,7 +382,8 @@ export default function AdminErrorReportsSuper() {
             const body = filteredReports.map((item, idx) => {
                 const reporterName = item.user?.call_name || item.user?.name || "-";
                 const reporterEmail = item.user?.email ? `\n${item.user.email}` : "";
-                const responderName = item.responder?.name || item.responder?.call_name || "-";
+                const picNames = getPicDisplayNames(item);
+                const picLabel = picNames.length > 0 ? picNames.join(", ") : "-";
                 const stLabel = STATUS_META[item.status]?.label || item.status;
                 return [
                     String(idx + 1),
@@ -364,7 +391,7 @@ export default function AdminErrorReportsSuper() {
                     `${reporterName}${reporterEmail}`,
                     item.description || "-",
                     item.admin_note?.trim() || "-",
-                    responderName,
+                    picLabel,
                     stLabel,
                     formatReportDate(item.reported_date, item.created_at),
                 ];
@@ -378,7 +405,7 @@ export default function AdminErrorReportsSuper() {
                     "Pelapor",
                     "Uraian Kendala",
                     "Respon",
-                    "Tindak Lanjut",
+                    "PIC",
                     "Status",
                     "Tanggal",
                 ]],
@@ -593,7 +620,7 @@ export default function AdminErrorReportsSuper() {
                                 <th className="px-4 py-3">Kendala &amp; Respon</th>
                                 <th className="px-4 py-3 text-center">Screenshot</th>
                                 <th className="px-4 py-3 text-center">Status</th>
-                                <th className="px-4 py-3 whitespace-nowrap">Tindak Lanjut</th>
+                                <th className="px-4 py-3 whitespace-nowrap">PIC</th>
                                 <th className="px-4 py-3 whitespace-nowrap">Tanggal</th>
                                 <th className="px-4 py-3 text-center">Aksi</th>
                             </tr>
@@ -699,20 +726,29 @@ export default function AdminErrorReportsSuper() {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap">
-                                                {item.responder ? (
-                                                    <div>
-                                                        <div className="font-semibold text-slate-800">
-                                                            {item.responder.name || item.responder.call_name || "-"}
+                                                {(() => {
+                                                    const picNames = getPicDisplayNames(item);
+                                                    if (picNames.length === 0) {
+                                                        return <span className="text-slate-300">-</span>;
+                                                    }
+                                                    return (
+                                                        <div>
+                                                            {picNames.map((picName, picIdx) => (
+                                                                <div
+                                                                    key={`${item.id}-pic-${picIdx}`}
+                                                                    className="font-semibold text-slate-800"
+                                                                >
+                                                                    {picName}
+                                                                </div>
+                                                            ))}
+                                                            {item.responder && item.responded_at && (
+                                                                <div className="text-[10px] text-slate-400 mt-0.5">
+                                                                    {formatDateTime(item.responded_at)}
+                                                                </div>
+                                                            )}
                                                         </div>
-                                                        {item.responded_at && (
-                                                            <div className="text-[10px] text-slate-400 mt-0.5">
-                                                                {formatDateTime(item.responded_at)}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                ) : (
-                                                    <span className="text-slate-300">-</span>
-                                                )}
+                                                    );
+                                                })()}
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
                                                 <div className="font-medium text-slate-700">

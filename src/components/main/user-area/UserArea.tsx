@@ -18,6 +18,7 @@ import Sidebar from "./Sidebar";
 
 export default function UserArea() {
     const [callName, setCallName] = useState<string>("");
+    const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
 
     const { user } = useSelector((state: RootState) => state.auth);
     const dispatch = useDispatch<AppDispatch>()
@@ -26,6 +27,31 @@ export default function UserArea() {
     useEffect(() => {
         dispatch(getUser())
     }, [dispatch])
+
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem("bpom_user_sidebar_collapsed");
+            if (saved !== null) {
+                setSidebarCollapsed(saved === "1");
+            } else if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                setSidebarCollapsed(true);
+            }
+        } catch {
+            // ignore storage errors
+        }
+    }, []);
+
+    const handleToggleSidebar = () => {
+        setSidebarCollapsed((prev) => {
+            const next = !prev;
+            try {
+                localStorage.setItem("bpom_user_sidebar_collapsed", next ? "1" : "0");
+            } catch {
+                // ignore
+            }
+            return next;
+        });
+    };
 
     // CALL NAME DIPISAH KARENA SAAT USER KETIK DI KOLOM INPUT CALL NAME MAKA DI HEADER NYA JUGA IKUT TERUBAH
     useEffect(() => {
@@ -36,7 +62,7 @@ export default function UserArea() {
 
     return (
         <main className="flex min-h-dvh md:h-screen w-full overflow-x-hidden bg-gray-100 select-none">
-            <Sidebar />
+            <Sidebar collapsed={sidebarCollapsed} onToggleCollapse={handleToggleSidebar} />
             <div className="flex-1 min-w-0 flex flex-col">
                 <HeaderUserArea user={user} callName={callName} />
                 <div className="flex-1 min-w-0 px-3.5 py-4 pb-24 sm:px-6 sm:py-6 md:p-8 md:pb-8 overflow-y-auto overflow-x-hidden">

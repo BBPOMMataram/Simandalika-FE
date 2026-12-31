@@ -16,7 +16,7 @@ function getJabatanLabel(user: User | null): string {
     return user.role?.name || user.role?.level || "";
 }
 
-export default function HeaderUserArea({ user, callName }: { user: User | null, callName: string }) {
+export default function HeaderUserArea({ user, callName }: { user: User | null; callName: string }) {
     const pathname = usePathname();
     const jabatan = getJabatanLabel(user);
 

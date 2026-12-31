@@ -59,6 +59,13 @@ interface ErrorReportItem {
         call_name?: string | null;
         email?: string | null;
     } | null;
+    pic_users?: {
+        id: string;
+        name: string;
+        call_name?: string | null;
+        email?: string | null;
+    }[];
+    site_pic?: string | null;
     site?: {
         id: number;
         name: string;
@@ -94,6 +101,23 @@ const STATUS_META: Record<
         icon: CheckCircle2,
     },
 };
+
+function getPicDisplayNames(item: ErrorReportItem): string[] {
+    if (item.responder) {
+        const name = item.responder.name || item.responder.call_name;
+        if (name) return [name];
+    }
+    if (Array.isArray(item.pic_users) && item.pic_users.length > 0) {
+        const names = item.pic_users
+            .map((u) => u.name || u.call_name || "")
+            .filter(Boolean);
+        if (names.length > 0) return names;
+    }
+    if (item.site_pic && item.site_pic.trim() !== "") {
+        return [item.site_pic.trim()];
+    }
+    return [];
+}
 
 function getTodayDateInput(): string {
     const now = new Date();
@@ -378,6 +402,8 @@ export default function ReportErrorPage({ user }: { user: User }) {
                     item.user?.call_name,
                     item.responder?.name,
                     item.responder?.call_name,
+                    ...(item.pic_users || []).flatMap((u) => [u.name, u.call_name]),
+                    item.site_pic,
                 ]
                     .filter(Boolean)
                     .join(" ")
@@ -411,6 +437,8 @@ export default function ReportErrorPage({ user }: { user: User }) {
                     item.user?.email,
                     item.responder?.name,
                     item.responder?.call_name,
+                    ...(item.pic_users || []).flatMap((u) => [u.name, u.call_name]),
+                    item.site_pic,
                 ]
                     .filter(Boolean)
                     .join(" ")
@@ -858,7 +886,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                         <th className="px-4 py-3">Kendala</th>
                                         <th className="px-4 py-3 text-center">Screenshot</th>
                                         <th className="px-4 py-3 text-center">Status</th>
-                                        <th className="px-4 py-3 whitespace-nowrap">Tindak Lanjut</th>
+                                        <th className="px-4 py-3 whitespace-nowrap">PIC</th>
                                         <th className="px-4 py-3 whitespace-nowrap">Tanggal</th>
                                         <th className="px-4 py-3 text-center">Aksi</th>
                                     </tr>
@@ -946,20 +974,29 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                                         </span>
                                                     </td>
                                                     <td className="px-4 py-3.5 whitespace-nowrap">
-                                                        {item.responder ? (
-                                                            <div>
-                                                                <div className="font-semibold text-slate-800">
-                                                                    {item.responder.name || item.responder.call_name || "-"}
+                                                        {(() => {
+                                                            const picNames = getPicDisplayNames(item);
+                                                            if (picNames.length === 0) {
+                                                                return <span className="text-slate-300">-</span>;
+                                                            }
+                                                            return (
+                                                                <div>
+                                                                    {picNames.map((picName, picIdx) => (
+                                                                        <div
+                                                                            key={`pic-tl-${item.id}-${picIdx}`}
+                                                                            className="font-semibold text-slate-800"
+                                                                        >
+                                                                            {picName}
+                                                                        </div>
+                                                                    ))}
+                                                                    {item.responder && item.responded_at && (
+                                                                        <div className="text-[10px] text-slate-400 mt-0.5">
+                                                                            {formatDateTime(item.responded_at)}
+                                                                        </div>
+                                                                    )}
                                                                 </div>
-                                                                {item.responded_at && (
-                                                                    <div className="text-[10px] text-slate-400 mt-0.5">
-                                                                        {formatDateTime(item.responded_at)}
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                        ) : (
-                                                            <span className="text-slate-300">-</span>
-                                                        )}
+                                                            );
+                                                        })()}
                                                     </td>
                                                     <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
                                                         <div className="font-medium text-slate-700">
@@ -1052,7 +1089,7 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                 <th className="px-4 py-3">Kendala</th>
                                 <th className="px-4 py-3 text-center">Screenshot</th>
                                 <th className="px-4 py-3 text-center">Status</th>
-                                <th className="px-4 py-3 whitespace-nowrap">Tindak Lanjut</th>
+                                <th className="px-4 py-3 whitespace-nowrap">PIC</th>
                                 <th className="px-4 py-3 whitespace-nowrap">Tanggal</th>
                                 <th className="px-4 py-3 text-center">Aksi</th>
                             </tr>
@@ -1173,20 +1210,29 @@ export default function ReportErrorPage({ user }: { user: User }) {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap">
-                                                {item.responder ? (
-                                                    <div>
-                                                        <div className="font-semibold text-slate-800">
-                                                            {item.responder.name || item.responder.call_name || "-"}
+                                                {(() => {
+                                                    const picNames = getPicDisplayNames(item);
+                                                    if (picNames.length === 0) {
+                                                        return <span className="text-slate-300">-</span>;
+                                                    }
+                                                    return (
+                                                        <div>
+                                                            {picNames.map((picName, picIdx) => (
+                                                                <div
+                                                                    key={`own-pic-${item.id}-${picIdx}`}
+                                                                    className="font-semibold text-slate-800"
+                                                                >
+                                                                    {picName}
+                                                                </div>
+                                                            ))}
+                                                            {item.responder && item.responded_at && (
+                                                                <div className="text-[10px] text-slate-400 mt-0.5">
+                                                                    {formatDateTime(item.responded_at)}
+                                                                </div>
+                                                            )}
                                                         </div>
-                                                        {item.responded_at && (
-                                                            <div className="text-[10px] text-slate-400 mt-0.5">
-                                                                {formatDateTime(item.responded_at)}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                ) : (
-                                                    <span className="text-slate-300">-</span>
-                                                )}
+                                                    );
+                                                })()}
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap text-slate-500">
                                                 <div className="font-medium text-slate-700">
