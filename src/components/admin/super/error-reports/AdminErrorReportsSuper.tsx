@@ -50,13 +50,6 @@ interface ErrorReportItem {
         call_name?: string | null;
         email?: string | null;
     } | null;
-    pic_users?: {
-        id: string;
-        name: string;
-        call_name?: string | null;
-        email?: string | null;
-    }[];
-    site_pic?: string | null;
 }
 
 interface SummaryCounts {
@@ -98,15 +91,6 @@ function getPicDisplayNames(item: ErrorReportItem): string[] {
     if (item.responder) {
         const name = item.responder.name || item.responder.call_name;
         if (name) return [name];
-    }
-    if (Array.isArray(item.pic_users) && item.pic_users.length > 0) {
-        const names = item.pic_users
-            .map((u) => u.name || u.call_name || "")
-            .filter(Boolean);
-        if (names.length > 0) return names;
-    }
-    if (item.site_pic && item.site_pic.trim() !== "") {
-        return [item.site_pic.trim()];
     }
     return [];
 }
@@ -232,8 +216,6 @@ export default function AdminErrorReportsSuper() {
                     item.responder?.name,
                     item.responder?.call_name,
                     item.responder?.email,
-                    ...(item.pic_users || []).flatMap((u) => [u.name, u.call_name]),
-                    item.site_pic,
                 ]
                     .filter(Boolean)
                     .join(" ")
