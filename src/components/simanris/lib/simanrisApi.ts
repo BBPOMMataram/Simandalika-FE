@@ -268,7 +268,7 @@ export const simanrisApi = {
     return res.data.data;
   },
 
-  /** Daftar risiko lama satu fungsi, untuk usulan jenis update. */
+  /** Pilihan sasaran, contoh proses bisnis, dan risiko lama satu fungsi. */
   async getReferenceRisks(periodId: number, functionId: number): Promise<ReferenceRiskData> {
     const res = await api.get<SimanrisApiResponse<ReferenceRiskData>>(simanrisUrl("/risk-proposals/reference-risks"), {
       params: { period_id: periodId, function_id: functionId },

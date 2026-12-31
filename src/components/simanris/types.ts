@@ -1266,7 +1266,7 @@ export const RISK_PROPOSAL_STATUS_LABELS: Record<Exclude<RiskProposalStatus, "re
   revision: "Perlu Perbaikan",
   forwarded: "Diajukan",
   pending: "Pending",
-  endorsed: "Diusulkan",
+  endorsed: "Dirapatkan",
   approved: "Disetujui",
   managed: "Dikelola Fungsi",
   rejected: "Ditolak",
@@ -1297,6 +1297,12 @@ export interface RiskProposalItem {
   reference_risk_code: string | null;
   reference_risk_event: string | null;
   reference_period_name: string | null;
+  /** Kosong pada usulan sebelum isian ini ada. */
+  objective: string | null;
+  business_process: string | null;
+  risk_category_id: number | null;
+  risk_category_name: string | null;
+  risk_source: string | null;
   risk_description: string;
   cause_or_reason: string;
   potential_impact: string | null;
@@ -1450,6 +1456,10 @@ export interface RiskProposalFilters {
 export interface ReferenceRiskItem {
   id: number;
   risk_code: string | null;
+  objective: string | null;
+  business_process: string | null;
+  risk_category_id: number | null;
+  risk_source: string | null;
   risk_event: string;
   risk_cause: string | null;
   potential_impact: string | null;
@@ -1457,10 +1467,17 @@ export interface ReferenceRiskItem {
   residual_level: number | null;
 }
 
+/** Pilihan isian form usulan untuk satu periode dan fungsi. */
 export interface ReferenceRiskData {
   period_name: string | null;
+  objectives: string[];
+  /** Contoh dari data lama; boleh diisi yang lain. */
+  business_processes: string[];
   risks: ReferenceRiskItem[];
 }
+
+/** Sumber risiko, sama dengan isian Excel. */
+export const RISK_SOURCES = ["Internal", "Eksternal"] as const;
 
 /** same = risiko lama diusulkan lagi tanpa perubahan data. */
 export type RiskProposalType = "new" | "update" | "same";
@@ -1470,6 +1487,10 @@ export interface RiskProposalPayload {
   reference_risk_id: number | null;
   period_id: number;
   function_id: number;
+  objective: string | null;
+  business_process: string | null;
+  risk_category_id: number | null;
+  risk_source: string | null;
   risk_description: string;
   cause_or_reason: string;
   potential_impact?: string | null;

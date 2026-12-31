@@ -45,6 +45,11 @@ export function RiskProposalCard({ item, actions }: { item: RiskProposalItem; ac
         <Field label="Risiko" strong>{item.draft_risk_description ?? item.risk_description}</Field>
         <Field label="Penyebab">{item.draft_cause ?? item.cause_or_reason}</Field>
         <Field label="Dampak">{item.potential_impact || "-"}</Field>
+        {item.objective && <Field label="Sasaran">{item.objective}</Field>}
+        {item.business_process && <Field label="Proses bisnis">{item.business_process}</Field>}
+        {(item.risk_category_name || item.risk_source) && (
+          <Field label="Kategori dan sumber">{[item.risk_category_name, item.risk_source].filter(Boolean).join(", ")}</Field>
+        )}
         {item.related_issue && <Field label="Isu terkait">{item.related_issue}</Field>}
         {item.treatment && <Field label="Upaya">{item.treatment}</Field>}
         {item.target_date && <Field label="Target waktu">{formatDateWita(item.target_date)}</Field>}

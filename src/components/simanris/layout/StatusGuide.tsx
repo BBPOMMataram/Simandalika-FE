@@ -33,11 +33,11 @@ const PROPOSAL_GUIDE: GuideItem[] = [
   proposal("submitted", "Usulan baru dikirim dan menunggu diperiksa PIC Fungsi."),
   proposal("forwarded", "Draf sudah masuk ke semua Katim fungsi untuk disetujui."),
   proposal("pending", "Sebagian Katim sudah setuju, sisanya masih ditunggu."),
-  proposal("endorsed", "Semua Katim sudah setuju, tinggal menunggu hasil rapat."),
+  proposal("endorsed", "Semua Katim sudah setuju, usulan dibahas di rapat dan menunggu hasilnya."),
   APPROVED,
   MANAGED,
   proposal("revision", "Katim meminta PIC Fungsi memperbaiki drafnya."),
-  proposal("rejected", "Usulan tidak dilanjutkan, alasannya tertulis di usulan itu."),
+  proposal("rejected", "Usulan belum bisa dilanjutkan. Pengusul bisa memperbaiki lalu mengirim ulang, atau menghapusnya."),
   proposal("accepted", "Usulan dari cara kerja sebelumnya, hanya bisa dibaca."),
 ];
 

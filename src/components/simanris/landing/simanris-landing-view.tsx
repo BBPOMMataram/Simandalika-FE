@@ -35,7 +35,7 @@ const STEPS = [
   { status: "Dikirim", title: "Pegawai menulis", hint: "Risiko dan penyebabnya" },
   { status: "Diajukan", title: "PIC Fungsi merapikan", hint: "Uraian dan data dukung" },
   { status: "Pending", title: "Katim menyetujui", hint: "Semua Katim di fungsi itu" },
-  { status: "Diusulkan", title: "Dibahas di rapat", hint: "Hasilnya dicatat di notulensi" },
+  { status: "Dirapatkan", title: "Dibahas di rapat", hint: "Hasilnya dicatat di notulensi" },
   { status: "Disetujui", title: "Level ditetapkan", hint: "16 ke atas naik ke tingkat Balai" },
 ];
 const STEP_MS = 4200;
