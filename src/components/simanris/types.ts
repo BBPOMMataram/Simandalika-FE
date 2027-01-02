@@ -1212,6 +1212,50 @@ export interface SurveyResponsesData {
   items: SurveyAnonymousResponse[];
 }
 
+/** Satu bagian atau sub-bagian laporan survei. */
+export interface SurveyReportItem {
+  id: string;
+  title: string;
+  text: string | null;
+  /** Kunci kalimat otomatis; dipakai selama edited = false. */
+  auto: string | null;
+  edited: boolean;
+  /** Grafik atau tabel yang dipasang. */
+  data: string | null;
+}
+
+export interface SurveyReportSection extends SurveyReportItem {
+  /** Lampiran: tanpa huruf urut dan mulai di halaman baru. */
+  appendix: boolean;
+  children: SurveyReportItem[];
+}
+
+export interface SurveyReportContent {
+  cover: { mode: "auto" | "image" | "none"; title: string | null; maker: string | null; year: string | null };
+  title: string;
+  sections: SurveyReportSection[];
+}
+
+export interface SurveyReportReady {
+  suppressed: false;
+  content: SurveyReportContent;
+  default_content: SurveyReportContent;
+  cover_image: string | null;
+  /** 0 = belum pernah disimpan. */
+  version: number;
+  saved_at: string | null;
+  saved_by_name: string | null;
+  saved_response_count: number | null;
+  auto_texts: Record<string, string>;
+  results: SurveyResultsData;
+  /** Kode jawaban per responden: nomor soal → pilihan. */
+  answer_rows: Record<string, string | null>[];
+}
+
+export type SurveyReportData = SurveyReportReady | { suppressed: true; message: string };
+
+export type SurveyReportSaved = Pick<SurveyReportReady, "version" | "saved_at" | "saved_by_name" | "saved_response_count">;
+
 /** Satu baris riwayat isian milik pegawai sendiri. */
 export interface SurveyHistoryItem {
   campaign_id: number;

@@ -53,6 +53,9 @@ import type {
   SurveyHistoryItem,
   SurveyMyResponse,
   SurveyResponsesData,
+  SurveyReportContent,
+  SurveyReportData,
+  SurveyReportSaved,
   SurveyResultsData,
   SurveySubmitPayload,
   SurveyTemplateType,
@@ -454,6 +457,16 @@ export const simanrisApi = {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  },
+
+  async getSurveyReport(id: number): Promise<SurveyReportData> {
+    const res = await api.get<SimanrisApiResponse<SurveyReportData>>(simanrisUrl(`/surveys/${id}/report`));
+    return res.data.data;
+  },
+
+  async saveSurveyReport(id: number, payload: { version: number; content: SurveyReportContent; cover_image: string | null }): Promise<SurveyReportSaved> {
+    const res = await api.put<SimanrisApiResponse<SurveyReportSaved>>(simanrisUrl(`/surveys/${id}/report`), payload);
+    return res.data.data;
   },
 
   async createSurvey(payload: {

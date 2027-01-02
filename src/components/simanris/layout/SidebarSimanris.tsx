@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BarChart3,
   LayoutDashboard,
   ListChecks,
   FileSpreadsheet,
@@ -93,6 +94,14 @@ export function resolveSimanrisPageMeta(
       breadcrumb: ["SIMANRIS", "Entry Data Pengujian"],
       description:
         "Isi hasil pengujian pengendalian untuk risiko tinggi di fungsi Anda.",
+    };
+  }
+
+  if (path.startsWith("/simanris/laporan-survei")) {
+    return {
+      title: "Laporan Survei",
+      breadcrumb: ["SIMANRIS", "Laporan Survei"],
+      description: "Hasil Survei MR dan penyusunan laporannya. Nama responden tidak ditampilkan.",
     };
   }
 
@@ -196,12 +205,13 @@ const SECTION_LABELS: Record<NonNullable<SimanrisMenuItem["section"]>, string> =
 
 export type SimanrisActorRole = "pic_balai" | "katim" | "pic_fungsi" | "pimpinan" | "pegawai";
 
-type MenuKey = "dashboard" | "survei" | "usulan-manris" | "usulan-risiko" | "risiko-fungsi" | "entry-pengujian" | "tinjau-pengujian" | "kelola-user" | "upload-excel";
+type MenuKey = "dashboard" | "survei" | "laporan-survei" | "usulan-manris" | "usulan-risiko" | "risiko-fungsi" | "entry-pengujian" | "tinjau-pengujian" | "kelola-user" | "upload-excel";
 
 /** Urutan tampil menu. */
 const MENU_ITEMS: Record<MenuKey, SimanrisMenuItem> = {
   dashboard: { href: "/simanris/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true, ability: "dashboard.view" },
   survei: { href: "/simanris/survei", label: "Survei MR", icon: FileText, exact: false, ability: "survey.fill" },
+  "laporan-survei": { href: "/simanris/laporan-survei", label: "Laporan Survei", icon: BarChart3, exact: false, ability: "survey.results" },
   "usulan-manris": { href: "/simanris/usulan-manris", label: "Usulan Manris", icon: FileUp, exact: false, ability: "manris.view" },
   "usulan-risiko": { href: "/simanris/usulan-risiko", label: "Usulan Risiko", icon: AlertTriangle, exact: false, ability: "proposal.view" },
   "risiko-fungsi": { href: "/simanris/risiko-fungsi", label: "Risiko Fungsi", icon: ListChecks, exact: false, ability: "proposal.view" },
@@ -242,7 +252,8 @@ export function simanrisMenuFor(me: SimanrisMe | null): SimanrisMenuItem[] {
   if (!me) return [];
   // Peran aktif belum diketahui: menu belum ditampilkan.
   if ((me.workspaces?.length ?? 0) > 1 && !me.active_workspace) return [];
-  const keys = new Set<MenuKey>();
+  // Laporan Survei mengikuti izin melihat hasil (PIC Balai, Pimpinan), bukan daftar per peran.
+  const keys = new Set<MenuKey>(["laporan-survei"]);
   simanrisRoles(me).forEach((r) => ROLE_MENUS[r].forEach((k) => keys.add(k)));
   return (Object.keys(MENU_ITEMS) as MenuKey[])
     .filter((k) => keys.has(k))

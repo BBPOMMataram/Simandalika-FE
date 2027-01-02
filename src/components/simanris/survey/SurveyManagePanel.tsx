@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, Download, Loader2, Lock, RefreshCw, Rocket, Sparkles, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { BarChart3, CalendarClock, Loader2, Lock, RefreshCw, Rocket, Sparkles, Trash2 } from "lucide-react";
 import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
 import { useConfirm } from "../shared/ConfirmDialog";
 import { NoticeBar } from "../management/common";
@@ -15,9 +16,6 @@ function toDateWita(iso: string | null | undefined): string {
   if (Number.isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Makassar", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
-
-/** Sama dengan MIN_GROUP_SIZE di server. */
-const MIN_RESPONDENTS = 3;
 
 const STATUS_LABEL: Record<SurveyStatus, string> = {
   draft: "Draf",
@@ -112,18 +110,6 @@ export function SurveyManagePanel({
     }
   };
 
-  const downloadExcel = async (c: SurveyCampaignSummary) => {
-    setBusyId(c.id);
-    setNotice(null);
-    try {
-      await simanrisApi.downloadSurveyExcel(c.id, c.year);
-    } catch (err) {
-      setNotice({ type: "error", text: extractApiErrorMessage(err, "Gagal mengunduh Excel hasil survei.") });
-    } finally {
-      setBusyId(null);
-    }
-  };
-
   const removeCampaign = async (c: SurveyCampaignSummary) => {
     setNotice(null);
     let message = "Kampanye dihapus.";
@@ -134,7 +120,7 @@ export function SurveyManagePanel({
         target: c.title,
         message:
           c.response_count > 0
-            ? `"${c.title}" beserta ${c.response_count} jawaban pegawai akan dihapus permanen. Unduh Excel dulu bila datanya masih dibutuhkan.`
+            ? `"${c.title}" beserta ${c.response_count} jawaban pegawai akan dihapus permanen. Bila datanya masih dibutuhkan, unduh Excel dulu di menu Laporan Survei.`
             : `"${c.title}" belum berisi jawaban, jadi aman dihapus.`,
         reason: c.response_count > 0 ? { label: "Alasan menghapus (min. 10 karakter)", required: true } : undefined,
         onConfirm: async (reason) => {
@@ -279,15 +265,14 @@ export function SurveyManagePanel({
                         <Lock className="h-3 w-3" /> Tutup
                       </button>
                     )}
-                    <button
-                      type="button"
-                      disabled={busyId !== null || c.response_count < MIN_RESPONDENTS}
-                      title={c.response_count < MIN_RESPONDENTS ? `Tersedia setelah ${MIN_RESPONDENTS} responden, untuk menjaga kerahasiaan` : undefined}
-                      onClick={() => void downloadExcel(c)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                    >
-                      <Download className="h-3 w-3" /> Unduh Excel
-                    </button>
+                    {c.status !== "draft" && (
+                      <Link
+                        href={`/simanris/laporan-survei?kampanye=${c.id}`}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <BarChart3 className="h-3 w-3" /> Lihat Hasil
+                      </Link>
+                    )}
                     <button
                       type="button"
                       disabled={busyId !== null || (c.status === "open" && c.response_count > 0)}

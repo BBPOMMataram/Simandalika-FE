@@ -1,12 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Download, Filter, Info, Loader2, Lock } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, Download, Filter, Info, Loader2, Lock } from "lucide-react";
 import { extractApiErrorMessage, simanrisApi } from "../lib/simanrisApi";
 import type { SurveyCampaignSummary, SurveyCountItem, SurveyResultsData } from "../types";
 
-/** Batang horizontal sederhana: label, persentase, jumlah. */
-export function StatBars({ items, accent = "#005baa" }: { items: SurveyCountItem[]; accent?: string }) {
+/** Bagian yang bisa dibuka-tutup; `hint` memberi inti isinya tanpa harus dibuka. */
+function ResultSection({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+  return (
+    <details className="group rounded-2xl bg-white shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-slate-900">{title}</span>
+          <span className="block text-xs text-slate-500">{hint}</span>
+        </span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-slate-100 p-4">{children}</div>
+    </details>
+  );
+}
+
+/** Jawaban terbanyak, mis. "Terbanyak: Infokom (35.00%)". */
+function topHint(items: SurveyCountItem[]): string {
+  const max = Math.max(0, ...items.map((i) => i.count));
+  const top = items.filter((i) => i.count === max);
+  if (max === 0) return "Belum ada jawaban";
+  return `Terbanyak: ${top.map((i) => i.label).join(", ")} (${top[0].percentage.toFixed(2)}%)`;
+}
+
+/** Batang horizontal sederhana: label, persentase, jumlah. `valueText` mengganti teks nilainya. */
+export function StatBars({ items, accent = "#005baa" }: { items: (SurveyCountItem & { valueText?: string })[]; accent?: string }) {
   return (
     <ul className="space-y-2">
       {items.map((it) => (
@@ -14,7 +38,11 @@ export function StatBars({ items, accent = "#005baa" }: { items: SurveyCountItem
           <div className="flex items-baseline justify-between gap-3 text-xs">
             <span className="text-slate-700">{it.label}</span>
             <span className="shrink-0 font-semibold text-slate-900">
-              {it.percentage.toFixed(2)}% <span className="font-normal text-slate-500">({it.count})</span>
+              {it.valueText ?? (
+                <>
+                  {it.percentage.toFixed(2)}% <span className="font-normal text-slate-500">({it.count})</span>
+                </>
+              )}
             </span>
           </div>
           <div className="mt-1 h-2 rounded-full bg-slate-100">
@@ -118,6 +146,9 @@ export function SurveyResultsPanel({
     }
   };
 
+  const questions = (data?.questions ?? []).filter((q) => q.type !== "textarea");
+  const suggestions = data?.suggestions ?? [];
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -142,24 +173,22 @@ export function SurveyResultsPanel({
 
       {!loading && data && (
         <>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Responden</p>
-              <p className="mt-1 text-2xl font-bold text-[#004281]">{data.total_responses}</p>
-            </div>
-            {data.likert && (
-              <>
-                <div className="rounded-xl border border-slate-200 bg-white p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rata-rata skor</p>
-                  <p className="mt-1 text-2xl font-bold text-[#004281]">{data.likert.overall_mean.toFixed(2)}</p>
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Indeks pemahaman</p>
-                  <p className="mt-1 text-2xl font-bold text-[#004281]">{data.likert.index_percentage.toFixed(2)}%</p>
-                </div>
-              </>
-            )}
-          </div>
+          <dl className="flex flex-wrap gap-x-10 gap-y-3 rounded-2xl bg-white px-4 py-3 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
+            {[
+              { label: "Responden", value: String(data.total_responses) },
+              ...(data.likert
+                ? [
+                    { label: "Rata-rata skor (skala 1–5)", value: data.likert.overall_mean.toFixed(2) },
+                    { label: "Indeks pemahaman", value: `${data.likert.index_percentage.toFixed(2)}%` },
+                  ]
+                : []),
+            ].map((s) => (
+              <div key={s.label}>
+                <dt className="text-xs font-semibold text-slate-500">{s.label}</dt>
+                <dd className="text-2xl font-bold text-[#004281]">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
 
           {data.suppressed ? (
             <SuppressedNotice message={data.message} />
@@ -167,7 +196,7 @@ export function SurveyResultsPanel({
             <>
               {(data.aspects?.length ?? 0) > 0 && (
                 <section>
-                  <h3 className="mb-2 text-sm font-bold text-slate-900">Rekapitulasi 5 Aspek Utama</h3>
+                  <h3 className="mb-2 text-sm font-bold text-slate-900">Hasil 5 aspek utama</h3>
                   <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {data.aspects!.map((a) => (
                       <div key={a.key} className="rounded-xl border border-slate-200 bg-white p-4">
@@ -182,33 +211,24 @@ export function SurveyResultsPanel({
                 </section>
               )}
 
-              <section className="grid gap-3 md:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 bg-white p-4">
-                  <p className="mb-3 text-sm font-semibold text-slate-900">Responden per Fungsi</p>
-                  <StatBars items={data.respondents_by_function ?? []} accent="#004281" />
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4">
-                  <p className="mb-3 text-sm font-semibold text-slate-900">Responden per Masa Kerja</p>
-                  <StatBars items={data.respondents_by_tenure ?? []} accent="#004281" />
-                </div>
-              </section>
-
               {data.likert && (
                 <section className="rounded-xl border border-slate-200 bg-white p-4">
-                  <p className="mb-3 text-sm font-semibold text-slate-900">Rata-rata per Bagian (skala 1–5)</p>
+                  <p className="mb-3 text-sm font-semibold text-slate-900">Rata-rata per bagian (skala 1–5)</p>
                   <StatBars
                     items={data.likert.sections.map((s) => ({
-                      label: `${s.code}. ${s.title} — ${s.mean.toFixed(2)}`,
+                      label: `${s.code}. ${s.title}`,
                       count: 0,
                       percentage: (s.mean / 5) * 100,
+                      valueText: s.mean.toFixed(2),
                     }))}
                   />
                 </section>
               )}
 
+              <h3 className="pt-1 text-sm font-bold text-slate-900">Rincian</h3>
+
               {data.kendala && (
-                <section className="rounded-xl border border-slate-200 bg-white p-4">
-                  <p className="mb-3 text-sm font-semibold text-slate-900">Kendala Utama (soal no. {data.kendala.question_number})</p>
+                <ResultSection title={`Kendala utama (soal no. ${data.kendala.question_number})`} hint={topHint(data.kendala.options)}>
                   <StatBars items={data.kendala.options} accent="#d97706" />
                   {data.kendala.other_texts.length > 0 && (
                     <div className="mt-3">
@@ -220,37 +240,46 @@ export function SurveyResultsPanel({
                       </ul>
                     </div>
                   )}
-                </section>
+                </ResultSection>
               )}
 
-              <section>
-                <h3 className="mb-2 text-sm font-bold text-slate-900">Distribusi Jawaban per Pertanyaan</h3>
-                <div className="space-y-3">
-                  {(data.questions ?? [])
-                    .filter((q) => q.type !== "textarea")
-                    .map((q) => (
-                      <details key={q.id} className="rounded-xl border border-slate-200 bg-white p-4">
-                        <summary className="cursor-pointer text-sm font-medium text-slate-900">
-                          {q.number}. {q.text}
-                          <span className="ml-1 text-xs font-normal text-slate-500">
-                            ({q.answered} jawaban{q.mean !== null ? ` · rata-rata ${q.mean.toFixed(2)}` : ""})
-                          </span>
-                        </summary>
-                        <div className="mt-3">
-                          <StatBars items={q.options} />
-                        </div>
-                      </details>
-                    ))}
+              <ResultSection title="Profil responden" hint="Jumlah responden per fungsi dan masa kerja">
+                <div className="grid gap-6 md:grid-cols-2">
+                  <div>
+                    <p className="mb-3 text-sm font-semibold text-slate-900">Per fungsi</p>
+                    <StatBars items={data.respondents_by_function ?? []} accent="#004281" />
+                  </div>
+                  <div>
+                    <p className="mb-3 text-sm font-semibold text-slate-900">Per masa kerja</p>
+                    <StatBars items={data.respondents_by_tenure ?? []} accent="#004281" />
+                  </div>
                 </div>
-              </section>
+              </ResultSection>
 
-              <section className="rounded-xl border border-slate-200 bg-white p-4">
-                <p className="text-sm font-semibold text-slate-900">Masukan & Saran Pegawai ({data.suggestions?.length ?? 0})</p>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+              <ResultSection title="Jawaban tiap pertanyaan" hint={`${questions.length} pertanyaan, klik salah satu untuk melihat sebarannya`}>
+                <div className="-my-2 divide-y divide-slate-100">
+                  {questions.map((q) => (
+                    <details key={q.id} className="py-2">
+                      <summary className="cursor-pointer text-sm font-medium text-slate-900">
+                        {q.number}. {q.text}
+                        <span className="ml-1 text-xs font-normal text-slate-500">
+                          ({q.answered} jawaban{q.mean !== null ? `, rata-rata ${q.mean.toFixed(2)}` : ""})
+                        </span>
+                      </summary>
+                      <div className="mt-3 pb-2">
+                        <StatBars items={q.options} />
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </ResultSection>
+
+              <ResultSection title="Masukan dan saran pegawai" hint={suggestions.length > 0 ? `${suggestions.length} saran` : "Belum ada saran"}>
+                <p className="flex items-center gap-1 text-xs text-slate-500">
                   <Info className="h-3 w-3" /> Ditampilkan tanpa nama; fungsi dari kelompok kecil disamarkan.
                 </p>
                 <ul className="mt-3 space-y-2">
-                  {(data.suggestions ?? []).map((s, i) => (
+                  {suggestions.map((s, i) => (
                     <li key={i} className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800">
                       <span className="mr-2 inline-flex rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200">
                         {s.function_label}
@@ -258,9 +287,8 @@ export function SurveyResultsPanel({
                       {s.text}
                     </li>
                   ))}
-                  {(data.suggestions ?? []).length === 0 && <li className="text-xs text-slate-500">Belum ada saran.</li>}
                 </ul>
-              </section>
+              </ResultSection>
             </>
           )}
         </>
